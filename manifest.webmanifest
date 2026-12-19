@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "영고학원 3D 영어 방탈출 — 원장님 영업용 데모",
+  "short_name": "영고 3D 방탈출",
+  "description": "영어로 말하면 3D 아바타가 따라 하는 영어 방탈출! 🏫 영고학원 3D 로비 · ☕ Café Zone · ✈️ Airport Zone · 🎤 Speaking Booth. 스탬프 10개를 모아 EXIT 문을 열어요!",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef5ff",
+  "theme_color": "#0f2547",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

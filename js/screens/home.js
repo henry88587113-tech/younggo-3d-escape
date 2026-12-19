@@ -1,0 +1,231 @@
+// 영고학원 3D 영어 방탈출 — 홈 (프리미엄 영어학원 3D 방탈출 로비)
+import { t, esc, pick } from '../core/i18n.js';
+import { header, bindHeader, sourceButton, bindSource, footer, openHowTo } from './common.js';
+import { PLACES } from '../data/places.js';
+import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
+import { openModal, closeModal } from '../core/ui.js';
+import * as store from '../core/store.js';
+
+export function mountHome(root, { rerender }) {
+  const saved = localStorage.getItem('yg3d_level') === 'inter' ? 'inter' : 'beginner';
+
+  root.innerHTML = `
+  ${header('home')}
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-bg" style="background-image:url('./assets/academy-hero.jpg')"></div>
+      <div class="hero-shade"></div>
+      <div class="hero-inner">
+        <span class="hero-badge">${esc(t('home.badge'))}</span>
+        <h1>${esc(t('home.t1'))}<br><span class="hl">${esc(t('home.t2'))}</span></h1>
+        <p class="lead">${esc(t('home.lead'))}</p>
+        <div class="hero-cta">
+          <button class="btn btn-gold btn-big" id="home-start">${esc(t('home.ctaStart'))}</button>
+          <button class="btn btn-white btn-big" id="home-quiz">${esc(t('home.ctaQuiz'))}</button>
+          <a class="btn btn-white btn-big" href="#/create">${esc(t('home.ctaCreate'))}</a>
+        </div>
+        <div class="hero-stats">
+          <span>${esc(t('home.stat1'))}</span>
+          <span>${esc(t('home.stat2'))}</span>
+          <span>${esc(t('home.stat3'))}</span>
+          <span>${esc(t('home.freeNote'))}</span>
+        </div>
+      </div>
+      <div class="hero-scene-tags">
+        <span>🏫 Reception Lobby</span><span>☕ Café Zone</span><span>✈️ Airport Zone</span><span>🎤 Speaking Booth</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="sec-head">
+        <div>
+          <h2>${esc(t('home.placesTitle'))}</h2>
+          <p>${esc(t('home.placesSub'))}</p>
+        </div>
+        <div class="level-pills" id="home-level">
+          <button data-lv="beginner" class="${saved === 'beginner' ? 'on' : ''}">${esc(t('level.beginner'))}</button>
+          <button data-lv="inter" class="${saved === 'inter' ? 'on' : ''}">${esc(t('level.inter'))}</button>
+        </div>
+      </div>
+      <div class="places-grid">
+        ${PLACES.map((p) => placeCard(p)).join('')}
+      </div>
+      <p class="places-note">${esc(t('home.placesNote'))}</p>
+    </section>
+
+    <section class="section">
+      <div class="sec-head">
+        <div>
+          <h2>${esc(t('home.actionsTitle'))}</h2>
+          <p>${esc(t('home.actionsSub'))}</p>
+        </div>
+      </div>
+      <div class="actions-strip" id="home-actions"></div>
+    </section>
+
+    <section class="section">
+      <div class="feat-grid">
+        <div class="feat">
+          <div class="fi">🧠</div>
+          <h3>${esc(t('home.smartTitle'))}</h3>
+          <ul>
+            <li><b>${esc(t('home.smart1t'))}</b> ${esc(t('home.smart1d'))}</li>
+            <li><b>${esc(t('home.smart2t'))}</b> ${esc(t('home.smart2d'))}</li>
+            <li><b>${esc(t('home.smart3t'))}</b> ${esc(t('home.smart3d'))}</li>
+          </ul>
+        </div>
+        <div class="feat admin-feat">
+          <div class="fi">📊</div>
+          <h3>${esc(t('home.adminTitle'))}</h3>
+          <p>${esc(t('home.adminSub'))}</p>
+          <div style="margin-top:12px"><a class="btn btn-primary" href="#/admin">${esc(t('home.adminCta'))}</a></div>
+        </div>
+        <div class="feat">
+          <div class="fi">🎤</div>
+          <h3>${esc(t('play.avatarDoing'))}</h3>
+          <p>${esc(t('how.s2d'))}</p>
+          <div style="margin-top:12px"><button class="btn btn-white" id="home-how">${esc(t('home.ctaHow'))}</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="director-band">
+        <div class="db-head">
+          <h2>🏫 ${esc(t('admin.brandTitle').replace('🏫 ', ''))}</h2>
+          <p>${esc(t('admin.brandSub'))}</p>
+        </div>
+        <div class="db-grid">
+          <a class="db-item" href="#/admin">
+            <b>📊 ${esc(t('admin.tabDash'))}</b>
+            <span>${esc(t('home.adminSub'))}</span>
+          </a>
+          <a class="db-item" href="#/admin">
+            <b>📚 ${esc(t('admin.researchTitle').replace('📚 ', ''))}</b>
+            <span>${esc(t('admin.researchDisc').replace('※ ', ''))}</span>
+          </a>
+          <a class="db-item" href="#/create">
+            <b>🎮 ${esc(t('nav.create').replace('🎮 ', ''))}</b>
+            <span>${esc(t('create.shareHint'))}</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="sec-head"><div><h2>${esc(t('home.howTitle'))}</h2></div></div>
+      <div class="steps4">
+        ${[1, 2, 3, 4].map((i) => `
+          <div class="stepcard">
+            <div class="num">${i}</div>
+            <b>${esc(t(`home.how${i}t`))}</b>
+            <span>${esc(t(`home.how${i}d`))}</span>
+          </div>`).join('')}
+      </div>
+    </section>
+  </div>
+  ${sourceButton()}
+  ${footer()}
+  <div id="home-rooms"></div>`;
+
+  bindHeader(root, { rerender });
+  bindSource(root);
+
+  let level = saved;
+  root.querySelectorAll('#home-level button').forEach((b) => b.addEventListener('click', () => {
+    level = b.dataset.lv;
+    localStorage.setItem('yg3d_level', level);
+    root.querySelectorAll('#home-level button').forEach((x) => x.classList.toggle('on', x.dataset.lv === level));
+    renderActions();
+  }));
+
+  function renderActions() {
+    const list = level === 'inter' ? INTER_ACTIONS : BEGINNER_ACTIONS;
+    const el = root.querySelector('#home-actions');
+    el.innerHTML = list.map((a) => `
+      <div class="act-tile">
+        <div class="em">${a.emoji}</div>
+        <b>${esc(a.en)}</b>
+        <span>${esc(pick(a.tr))}</span>
+      </div>`).join('');
+  }
+  renderActions();
+
+  root.querySelector('#home-start').addEventListener('click', () => startDemo(level));
+  root.querySelector('#home-quiz').addEventListener('click', () => startQuizOnly(level));
+  root.querySelector('#home-how').addEventListener('click', openHowTo);
+
+  // 장소(구역) 카드
+  root.querySelectorAll('[data-place]').forEach((btn) => btn.addEventListener('click', () => {
+    const id = btn.dataset.place;
+    const p = PLACES.find((x) => x.id === id);
+    if (p.status === 'live') { startDemo(level); return; }
+    openModal(`
+      <button class="x" data-close>✕</button>
+      <h3>${esc(t(p.nameKey))}</h3>
+      <p style="margin-top:6px;font-weight:800;color:var(--gold-d)">${esc(t('place.previewTitle'))}</p>
+      <p style="margin-top:4px">${esc(t(p.descKey))}</p>
+      <div style="border-radius:18px;overflow:hidden;margin-top:12px;box-shadow:var(--shadow2)">
+        <img src="./${esc(p.img)}" alt="" style="width:100%;display:block">
+      </div>
+      <p style="margin-top:10px;font-size:13px">${esc(t('place.previewMsg'))}</p>
+      <div class="row">
+        <button class="btn btn-gold" id="pv-go">${esc(t('place.previewGo'))}</button>
+        <button class="btn btn-white" data-close>${esc(t('common.close'))}</button>
+      </div>`, {
+      wide: true,
+      onMount: () => document.querySelector('#pv-go')?.addEventListener('click', () => { closeModal(); startDemo(level, p.id); }),
+    });
+  }));
+
+  function startDemo(lv, place = 'lobby') {
+    const code = store.makeCode();
+    const room = { code, place, mode: 'escape', people: 'solo', peopleLabel: t('create.peopleSolo'), level: lv, goal: 10, name: '', createdAt: new Date().toISOString() };
+    store.saveRoom(room);
+    location.hash = `#/play/${code}`;
+  }
+
+  // 📝 문제 풀이만 — 음성·미니게임 없이 영어 문제만 집중 풀이
+  function startQuizOnly(lv) {
+    const code = store.makeCode();
+    const room = { code, place: 'quiz', mode: 'quiz', people: 'solo', peopleLabel: t('create.peopleSolo'), level: lv, goal: 10, name: '', createdAt: new Date().toISOString() };
+    store.saveRoom(room);
+    location.hash = `#/play/${code}`;
+  }
+
+  // 내가 만든 방 (있으면)
+  const rooms = store.listRooms();
+  if (rooms.length) {
+    const box = root.querySelector('#home-rooms');
+    box.innerHTML = `<div class="wrap"><section class="section"><div class="sec-head"><div><h2>${esc(t('create.myRooms'))}</h2></div></div>
+      <div class="card">${rooms.slice(0, 4).map((r) => `
+        <div class="room-card">
+          <span class="code">${esc(r.code)}</span>
+          <span class="rmeta">${esc(r.mode === 'quiz' ? t('quiz.titleShort') : t('place.lobby'))} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${r.goal}${esc(t('create.stampsUnit'))}</span>
+          <a class="btn btn-sm btn-gold" href="#/play/${esc(r.code)}">${esc(t('home.enter'))}</a>
+        </div>`).join('')}</div></section></div>`;
+  }
+}
+
+function placeCard(p) {
+  const isLive = p.status === 'live';
+  const statusChip = isLive
+    ? `<span class="chip live">${esc(t('home.live'))}</span>`
+    : `<span class="chip preview">${esc(t('home.preview'))}</span>`;
+  const go = isLive ? t('home.enter') : t('home.previewBtn');
+  const scenes = isLive
+    ? `<div class="pc-scenes">${(p.scenes || []).map((s) => `<span>${esc(s)}</span>`).join('')}</div>`
+    : '';
+  return `
+    <button class="place-card ${p.status}" data-place="${p.id}">
+      <div class="ph" style="background-image:url('./${esc(p.img)}')"></div>
+      <div class="shade"></div>
+      <div class="pc-top">${statusChip}</div>
+      <div class="pc-body">
+        <h3>${esc(t(p.nameKey))}</h3>
+        <p>${esc(t(p.descKey))}</p>
+        ${scenes}
+        <span class="pc-go">${esc(go)}</span>
+      </div>
+    </button>`;
+}

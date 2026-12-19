@@ -1,0 +1,92 @@
+// 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code)
+import { mountHome } from './screens/home.js';
+import { mountCreate } from './screens/create.js';
+import { mountAdmin } from './screens/admin.js';
+import { mountPlay } from './screens/play.js';
+import { mountQuizOnly } from './screens/quiz.js';
+import { closeModal } from './core/ui.js';
+import { getLang } from './core/i18n.js';
+import { initPwa } from './core/pwa.js';
+import * as store from './core/store.js';
+
+const root = document.getElementById('app');
+let cleanup = null;
+let current = { name: 'home' };
+
+function parseHash() {
+  const raw = (location.hash || '#/').replace(/^#/, '');
+  const [pathPart, queryStr] = raw.split('?');
+  const path = pathPart || '/';
+  const query = {};
+  new URLSearchParams(queryStr || '').forEach((v, k) => { query[k] = v; });
+  let m;
+  if (path === '/' || path === '') return { name: 'home', query };
+  if (path.match(/^\/create\/?$/)) return { name: 'create', query };
+  if (path.match(/^\/admin\/?$/)) return { name: 'admin', query };
+  if ((m = path.match(/^\/play\/([A-Za-z0-9_-]+)\/?$/))) return { name: 'play', query, params: { code: m[1] } };
+  if (path.match(/^\/play\/?$/)) return { name: 'play', query, params: {} };
+  return { name: 'home', query };
+}
+
+function render() {
+  if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
+  try { closeModal(); } catch (_) {}
+  document.body.classList.remove('play-mode');
+  const route = parseHash();
+  current = route;
+  const rerender = () => render();
+
+  if (route.name === 'play') {
+    document.body.classList.add('play-mode');
+    // 방 설정 읽기: 저장된 방 → 없으면 기본 데모(로비·Beginner·10개)
+    let room = route.params.code ? store.getRoom(route.params.code) : null;
+    if (!room) {
+      room = {
+        code: route.params.code || 'DEMO', place: 'lobby', people: 'solo', level: route.query.level === 'inter' ? 'inter' : 'beginner',
+        goal: Number(route.query.goal) || 10, learner: route.query.name || store.getSavedName() || '—', demo: true,
+      };
+    }
+    if (route.query.level) room = { ...room, level: route.query.level === 'inter' ? 'inter' : 'beginner' };
+    if (route.query.goal) room = { ...room, goal: Number(route.query.goal) || 10 };
+    room = { ...room, learner: room.name || room.learner || store.getSavedName() || '—' };
+    if (room.mode === 'quiz') {
+      // 📝 문제 풀이만 — 음성·미니게임 없이 영어 문제만 집중 풀이
+      const inst = mountQuizOnly(root, { room, onExit: () => { location.hash = '#/'; } });
+      cleanup = () => inst.cleanup();
+      window.__ygPlay = inst;
+      return;
+    }
+    const inst = mountPlay(root, { room, onExit: () => { location.hash = '#/'; } });
+    cleanup = () => inst.cleanup();
+    window.__ygPlay = inst;
+    return;
+  }
+
+  if (route.name === 'create') { mountCreate(root, { rerender }); cleanup = null; }
+  else if (route.name === 'admin') { mountAdmin(root, { rerender }); cleanup = null; }
+  else { mountHome(root, { rerender }); cleanup = null; }
+
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  window.__ygRoute = route.name;
+}
+
+window.addEventListener('hashchange', render);
+render();
+
+// 부트 로딩 숨김
+setTimeout(() => {
+  const b = document.getElementById('boot-loading');
+  if (b) { b.classList.add('done'); setTimeout(() => b.remove(), 420); }
+}, 220);
+
+initPwa();
+
+// 다국어 초기 언어 적용
+document.documentElement.lang = ({ ko: 'ko', en: 'en', ja: 'ja', zh: 'zh-CN', vi: 'vi', id: 'id', es: 'es' })[getLang()] || 'ko';
+
+// QA · 개발용 훅
+window.__yg = {
+  store,
+  route: () => window.__ygRoute,
+  goto(hash) { location.hash = hash; },
+};
