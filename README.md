@@ -26,7 +26,7 @@
 4. **기본기 · PLAY ON 3D 통합**
    - 상단 헤더 `🏠 홈` → PLAY ON 3D 통합 허브(`https://henry88587113-tech.github.io/playon-3d/#/`), `← PLAY ON 3D` → 대여소(`#/rentals`), 내부 로비는 `🏫 학원 로비`로 구분
    - 7개국어 (`KO · EN · JA · ZH · VI · ID · ES`) + `notranslate` 자동번역 봉인
-   - 히어로 `🎮 다른 영어 3D 게임하러 가기 →` 버튼 → `#/more` 모음 화면 (`🏙️ 리얼 라이프 3D 마을` · `🐾 AI 동물 헌터 3D` · `🏠 우리 집 · 일상 3D`, 새 게임은 `js/screens/more.js`의 `MORE_GAMES` 배열에 1줄 추가)
+   - 히어로 `🎮 다른 영어 3D 게임하러 가기 →` 버튼 → `#/more` 모음 화면 (`🏙️ 리얼 라이프 3D 마을` · `🐾 AI 동물 헌터 3D` · `🏠 우리 집 · 일상 3D` · `🚗 AI 드라이브 · 내비게이션 3D`, 새 게임은 `js/screens/more.js`의 `MORE_GAMES` 배열에 1줄 추가)
    - PWA `📲 앱 설치` (`manifest.webmanifest` + `sw.js` + 192/512 아이콘 + iOS/Android/PC 안내 모달)
 
 ## 📸 사진 · 라이선스
@@ -41,3 +41,4 @@
 - `js/core/tts.js` — 브라우저 내장 기계음(`speechSynthesis`) 대신 무료 성우 서버(`https://younggo-voice-api.vercel.app/api/tts`) **영어 `en-US-JennyNeural`** 로 부드러운 발음 재생(0원)
 - 공용 `js/core/neural-tts.js` 모듈: 메모리 캐시(같은 문장 재요청 0회) · 3초 타임아웃 · 오프라인/오류 시 `window.speechSynthesis` 자동 폴백 · 재생 중 새 호출/중단 시 겹침 0 · 0.75배속은 `rate=-25%` 로 지원
 - 캐시 버스팅 `?v=20261220-tts1`, 서비스워커 `younggo3d-v9-2026-12-20-tts1` (network-first)
+- 이후 `20261220-more4`(SW `younggo3d-v10`): `#/more` 4번째 카드 `🚗 AI 드라이브 · 내비게이션 3D` 추가 + 카운트 배지 `4개`

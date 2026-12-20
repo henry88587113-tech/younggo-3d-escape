@@ -23,6 +23,12 @@ export const MORE_GAMES = [
     href: 'https://henry88587113-tech.github.io/my-home-3d/',
     nameKey: 'more.myHomeName', tagKey: 'more.myHomeTag', descKey: 'more.myHomeDesc', footKey: 'more.myHomeFoot',
   },
+  {
+    id: 'ai-drive', emoji: '🚗',
+    img: './assets/hub/ai-drive.jpg',
+    href: 'https://henry88587113-tech.github.io/ai-drive-3d/',
+    nameKey: 'more.driveName', tagKey: 'more.driveTag', descKey: 'more.driveDesc', footKey: 'more.driveFoot',
+  },
 ];
 
 function gameCard(g) {
