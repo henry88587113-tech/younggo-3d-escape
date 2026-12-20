@@ -7,11 +7,11 @@ import { t, pick, getLang, esc } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261220-aicmd1';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261220-aicmd1';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261220-aicmd1';
+import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261220-polish1';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261220-polish1';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261220-polish1';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261220-aicmd1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261220-polish1';
 import * as store from '../core/store.js';
 import { HUB_URL } from './common.js';
 
