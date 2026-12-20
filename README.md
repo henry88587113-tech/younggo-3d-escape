@@ -36,3 +36,8 @@
 - 코드: Three.js r160 (MIT) · SheetJS Community Edition (Apache-2.0)
 - 3D 공간·아바타·애니메이션·간판·메뉴판·포스터는 자체 제작
 - 연구 인용: Wang, A. I., & Tahir, R. (2020). *The effect of using Kahoot! for learning – A literature review.* Computers & Education, 149, 103818. https://doi.org/10.1016/j.compedu.2020.103818 (자체 측정 결과 아님)
+
+## 2026-12-20 🎙️ 성우 음성(neural TTS) 업그레이드 (v=20261220-tts1)
+- `js/core/tts.js` — 브라우저 내장 기계음(`speechSynthesis`) 대신 무료 성우 서버(`https://younggo-voice-api.vercel.app/api/tts`) **영어 `en-US-JennyNeural`** 로 부드러운 발음 재생(0원)
+- 공용 `js/core/neural-tts.js` 모듈: 메모리 캐시(같은 문장 재요청 0회) · 3초 타임아웃 · 오프라인/오류 시 `window.speechSynthesis` 자동 폴백 · 재생 중 새 호출/중단 시 겹침 0 · 0.75배속은 `rate=-25%` 로 지원
+- 캐시 버스팅 `?v=20261220-tts1`, 서비스워커 `younggo3d-v9-2026-12-20-tts1` (network-first)

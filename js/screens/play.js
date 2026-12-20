@@ -9,7 +9,7 @@ import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
 import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js';
+import { speak, stopSpeak } from '../core/tts.js?v=20261220-tts1';
 import * as store from '../core/store.js';
 import { HUB_URL } from './common.js';
 

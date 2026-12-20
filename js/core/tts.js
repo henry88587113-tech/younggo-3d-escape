@@ -1,34 +1,11 @@
-// 영고학원 3D 영어 방탈출 — 영어 발음 듣기 (브라우저 내장 음성 · 0원 · en-US)
-let voices = [];
-let enVoice = null;
+// 영고학원 3D 영어 방탈출 — 영어 발음 듣기 (성우 음성 neural TTS · 0원 · 실패 시 브라우저 음성 자동 폴백)
+// · 1순위: 무료 성우 서버(en-US-JennyNeural) → 실패/오프라인 시 window.speechSynthesis 자동 폴백
+// · 실제 구현은 3D 월드 공용 ../core/neural-tts.js 한 곳에 모아 둔다.
+import { speak as neuralSpeak, stopSpeak as neuralStop, ttsAvailable as neuralAvailable } from './neural-tts.js?v=20261220-tts1';
 
-function load() {
-  if (!('speechSynthesis' in window)) return;
-  voices = window.speechSynthesis.getVoices() || [];
-  const en = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
-  const us = en.filter((v) => /^en[-_]US/i.test(v.lang));
-  enVoice = us.find((v) => /Samantha|Google US English|Aria|Jenny|Zira|natural|female/i.test(v.name)) || us[0] || en[0] || null;
+export function speak(text, { rate = 0.92, lang = 'en', voice } = {}) {
+  if (!text) return false;
+  return neuralSpeak(text, { lang, voice, rate });
 }
-if ('speechSynthesis' in window) {
-  load();
-  window.speechSynthesis.onvoiceschanged = load;
-  try { window.speechSynthesis.getVoices(); } catch (_) {}
-}
-
-export function speak(text, { rate = 0.9 } = {}) {
-  if (!('speechSynthesis' in window) || !text) return false;
-  try {
-    window.speechSynthesis.cancel();
-    if (!enVoice) load();
-    const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = 'en-US';
-    if (enVoice) u.voice = enVoice;
-    u.rate = rate; u.pitch = 1.02;
-    window.speechSynthesis.speak(u);
-    return true;
-  } catch (_) { return false; }
-}
-export function stopSpeak() {
-  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
-}
-export function ttsAvailable() { return 'speechSynthesis' in window; }
+export function stopSpeak() { neuralStop(); }
+export function ttsAvailable() { return neuralAvailable(); }
