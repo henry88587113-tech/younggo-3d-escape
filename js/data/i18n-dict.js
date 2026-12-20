@@ -478,4 +478,19 @@ export const DICT = {
   'more.driveTag': ["음성 운전 · 내비", "Voice driving · Navi", "音声運転・ナビ", "语音驾驶 · 导航", "Lái xe bằng giọng nói · dẫn đường", "Menyetir dengan suara · navigasi", "Conducción por voz · navegación"],
   'more.driveDesc': ["10종 음성 명령 · 빨간불/보행자 정지 · 면허증 스탬프 · 초1/70대 안심 모드", "10 voice commands · stop at red lights & pedestrians · license stamps · safe mode for all ages", "音声コマンド10種・赤信号/歩行者で停止・免許証スタンプ・小1/70代安心モード", "10种语音指令 · 红灯/行人前停车 · 驾照印章 · 小一/70岁安心模式", "10 lệnh bằng giọng nói · dừng đèn đỏ/người đi bộ · tem giấy phép lái xe · chế độ an tâm lớp 1/70 tuổi", "10 perintah suara · berhenti di lampu merah/pejalan kaki · stempel SIM · mode tenang kelas 1/70 tahun", "10 comandos de voz · parar en semáforo rojo/peatones · sellos de licencia · modo seguro 1.º/70+"],
   'more.driveFoot': ["8개 미션 · 사거리 · 신호등 · 횡단보도 · 주차", "8 missions · Crossroads · Traffic lights · Crosswalks · Parking", "8ミッション・交差点・信号・横断歩道・駐車", "8个任务 · 十字路口 · 红绿灯 · 斑马线 · 停车", "8 nhiệm vụ · ngã tư · đèn giao thông · vạch sang đường · đỗ xe", "8 misi · simpang · lampu lalu lintas · zebra cross · parkir", "8 misiones · cruces · semáforos · pasos de cebra · aparcamiento"],
+
+  // ---------- 20261220-aicmd1: 자유 문장 AI 명령 해석 + 30초 오늘의 표현 3개 복습 ----------
+  'ai.thinking': ["🤖 AI가 이해하는 중...", "🤖 AI is understanding…", "🤖 AIが理解しています…", "🤖 AI正在理解…", "🤖 AI đang hiểu…", "🤖 AI sedang memahami…", "🤖 La IA está entendiendo…"],
+  'ai.failed': ["AI가 못 알아들었어요. “Sit down” “Go to the board”처럼 말해 보세요", "AI didn’t catch that. Try “Sit down” or “Go to the board”", "AIが理解できませんでした。「Sit down」「Go to the board」のように言ってみましょう", "AI没能理解。试试说“Sit down”或“Go to the board”", "AI chưa hiểu. Hãy thử “Sit down” hoặc “Go to the board”", "AI belum paham. Coba “Sit down” atau “Go to the board”", "La IA no lo entendió. Prueba “Sit down” o “Go to the board”"],
+  'ai.ack': ["Sure, on it!", "Sure, on it!", "はい、やります！", "好的，马上来！", "Được, làm ngay!", "Oke, siap!", "¡Claro, en eso!"],
+  'review.title': ["📝 30초 오늘의 표현 3개 복습", "📝 30-second review: 3 expressions today", "📝 30秒で今日の表現3つを復習", "📝 30秒复习今天的3个表达", "📝 Ôn nhanh 3 câu hôm nay trong 30 giây", "📝 Ulasan 30 detik: 3 ungkapan hari ini", "📝 Repaso de 30 s: 3 expresiones de hoy"],
+  'review.sub': ["한 번씩 소리 내어 따라 해 보세요!", "Listen and say each one out loud!", "1回ずつ声に出して言ってみましょう！", "每个都出声跟着说一遍吧！", "Nghe và đọc to từng câu nhé!", "Dengarkan dan ucapkan tiap kalimat!", "¡Escucha y repite cada una en voz alta!"],
+  'review.listen': ["🔊 천천히 듣기", "🔊 Listen slowly", "🔊 ゆっくり聞く", "🔊 慢速听", "🔊 Nghe chậm", "🔊 Dengar pelan", "🔊 Escuchar despacio"],
+  'review.speak': ["🎤 따라 말하기", "🎤 Say it", "🎤 まねして言う", "🎤 跟着说", "🎤 Nói theo", "🎤 Ucapkan", "🎤 Repítelo"],
+  'review.tap': ["✅ 읽었어요", "✅ I said it", "✅ 言えました", "✅ 我读了", "✅ Tôi đã đọc", "✅ Sudah saya baca", "✅ Ya lo dije"],
+  'review.listening': ["🎤 듣고 있어요...", "🎤 Listening…", "🎤 聞いています…", "🎤 正在听…", "🎤 Đang nghe…", "🎤 Mendengarkan…", "🎤 Escuchando…"],
+  'review.noSpeech': ["이 브라우저는 따라 말하기가 안 돼요. [✅ 읽었어요]를 눌러 주세요!", "This browser can’t listen. Tap [✅ I said it] instead!", "このブラウザは音声入力に未対応です。[✅ 言えました]を押してください！", "此浏览器不支持跟读，请点[✅ 我读了]！", "Trình duyệt này không nghe được. Hãy nhấn [✅ Tôi đã đọc]!", "Browser ini tidak bisa mendengar. Tekan [✅ Sudah saya baca]!", "Este navegador no puede escuchar. ¡Pulsa [✅ Ya lo dije]!"],
+  'review.speakNo': ["잘 안 들렸어요. 다시 말하거나 [✅ 읽었어요]를 눌러도 돼요!", "Didn’t catch that. Say it again or tap [✅ I said it]!", "聞き取れませんでした。もう一度言うか[✅ 言えました]を押してください！", "没听清。再说一次，或点[✅ 我读了]！", "Chưa nghe rõ. Hãy nói lại hoặc nhấn [✅ Tôi đã đọc]!", "Belum terdengar. Coba lagi atau tekan [✅ Sudah saya baca]!", "No te escuché. ¡Repítelo o pulsa [✅ Ya lo dije]!"],
+  'review.wrongTag': ["🔁 다시 볼 표현", "🔁 One to review", "🔁 復習したい表現", "🔁 要再看一遍的表达", "🔁 Câu cần ôn lại", "🔁 Perlu diulang", "🔁 Para repasar"],
+  'review.done': ["오늘의 복습 완료! 🎉", "Today’s review complete! 🎉", "今日の復習完了！🎉", "今天的复习完成啦！🎉", "Hoàn thành ôn tập hôm nay! 🎉", "Ulasan hari ini selesai! 🎉", "¡Repaso de hoy completado! 🎉"],
 };

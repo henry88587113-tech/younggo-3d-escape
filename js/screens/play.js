@@ -7,9 +7,11 @@ import { t, pick, getLang, esc } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js';
+import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261220-aicmd1';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261220-aicmd1';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261220-aicmd1';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261220-more4';
+import { speak, stopSpeak } from '../core/tts.js?v=20261220-aicmd1';
 import * as store from '../core/store.js';
 import { HUB_URL } from './common.js';
 
@@ -47,6 +49,13 @@ export function mountPlay(root, { room, onExit }) {
     phase: 'mission', // mission | acting | quiz | answered | exit | done
     running: true, listening: false, attempts: 0, finished: false,
   };
+  // 🎯 30초 오늘의 표현 3개 복습 상태 (라운드 클리어 모달에서 사용)
+  const review = { items: [], idx: 0, done: new Set(), completed: false, recog: null, listening: false, active: false, timer: 0 };
+  function stopReviewRecog() {
+    clearTimeout(review.timer);
+    if (review.recog) { try { review.recog.abort ? review.recog.abort() : review.recog.stop(); } catch (_) {} }
+    review.recog = null; review.listening = false;
+  }
   let timerId = 0;
   let cancelled = false;
   let currentQ = null;
@@ -104,6 +113,7 @@ export function mountPlay(root, { room, onExit }) {
         </div>
       </div>
       <div class="quick-chips" id="pg-quick" aria-label="Quick move"></div>
+      <div class="ai-pill" id="pg-ai-pill" hidden role="status" aria-live="polite"></div>
       <div class="assistant-bubble" id="pg-bubble">${esc(t('play.sayThis'))}</div>
     </div>
     <button type="button" class="panel-slim" id="pg-panelslim" aria-expanded="false"><span class="ps-text" id="pg-panelslim-text"></span><span class="ps-act" id="pg-panelslim-act"></span></button>
@@ -155,6 +165,7 @@ export function mountPlay(root, { room, onExit }) {
   window.addEventListener('resize', onPanelResize);
   applyPanelUi();
   const bubble = root.querySelector('#pg-bubble');
+  const aiPill = root.querySelector('#pg-ai-pill');
   const stampBar = root.querySelector('#pg-stamps');
   const exitHint = root.querySelector('#pg-exit');
 
@@ -533,6 +544,12 @@ export function mountPlay(root, { room, onExit }) {
         return;
       }
     }
+    // 규칙 파서가 못 알아든 자유 문장 → AI 명령 해석 (0원 /api/tutor · 4초 타임아웃). 실패하면 기존처럼 다시 말해 달라고 안내
+    const phrase = String(list[0] || text || '').trim();
+    if (phrase) {
+      handleAiCommand(phrase, { fromSpeak: true });
+      return;
+    }
     state.attempts++;
     setBubble(`${t('play.tryAgain')} (${text || '—'})`);
     sfx.sfxWrong();
@@ -740,27 +757,86 @@ export function mountPlay(root, { room, onExit }) {
     const list = (Array.isArray(alts) ? alts : [alts]).filter(Boolean).map(String);
     const text = list[0] || '';
     if (!list.length) return;
-    if (state.phase === 'mission') {
-      const a = actions[state.idx];
-      for (const alt of list) {
-        const tokens = parseChain(alt);
+    for (const alt of list) {
+      const tokens = parseChain(alt);
+      if (state.phase === 'mission') {
+        const a = actions[state.idx];
         if (a && matchSpoken(alt, a)) {
           const { missionToken, before, extra } = splitMissionTokens(a, tokens);
           successAction(alt, { beforeTokens: before, extraTokens: extra, missionToken });
           return;
         }
-        if (tokens.length) { setBubble(`${t('play.cmdHeard')}${alt}`); runTokens(tokens); return; }
       }
-      sfx.sfxWrong();
-      setBubble(`${t('play.tryAgain')} (${text})`);
-      return;
-    }
-    for (const alt of list) {
-      const tokens = parseChain(alt);
       if (tokens.length) { setBubble(`${t('play.cmdHeard')}${alt}`); runTokens(tokens); return; }
     }
-    sfx.sfxWrong();
-    setBubble(`${t('play.tryAgain')} (${text})`);
+    // 규칙 파서가 못 알아든 자유 문장 → AI 명령 해석 (0원 /api/tutor · 4초 타임아웃 · 실패 시 안내 문구)
+    return handleAiCommand(text);
+  }
+
+  // ---------- 🤖 자유 문장 AI 명령 해석 (플레이어가 만든 토큰만 허용 목록으로 실행) ----------
+  let aiPillTimer = 0;
+  let aiSeq = 0;
+  let aiLast = null;
+  let _aiSpec = null;
+
+  function setAiPill(txt, { sticky = false, ms = 4500 } = {}) {
+    if (!aiPill) return;
+    clearTimeout(aiPillTimer);
+    if (!txt) { aiPill.hidden = true; aiPill.textContent = ''; return; }
+    aiPill.hidden = false;
+    aiPill.textContent = txt;
+    if (!sticky) aiPillTimer = setTimeout(() => { if (!cancelled) { aiPill.hidden = true; aiPill.textContent = ''; } }, ms);
+  }
+  function aiSpec() {
+    if (_aiSpec) return _aiSpec;
+    const dests = Object.keys(DEST_LABELS).map((id) => ({ id, label: DEST_LABELS[id].label || id, emoji: DEST_LABELS[id].emoji || '📍' }));
+    _aiSpec = { dests, sitAllowed: true, sitNear: ['window'] };
+    return _aiSpec;
+  }
+  function aiCacheKey(text) {
+    return ['lobby', level, getLang(), String(text || '').trim().toLowerCase().replace(/\s+/g, ' ')].join('|');
+  }
+  function applyAiTokens(tokens, reply) {
+    if (cancelled || state.finished) return false;
+    const list = Array.isArray(tokens) ? tokens : [];
+    if (!list.length) { setAiPill(''); setBubble(t('ai.failed')); return false; }
+    const say = String(reply || '').trim() || t('ai.ack');
+    clearTimeout(bubbleTimer);
+    setAiPill(`🤖 ${say}`, { ms: 5000 });
+    stopListen(); stopCmdListen();
+    if (state.phase === 'acting') return true;
+    if (list.length === 1 && list[0].t === 'stop') { cancelCommands(); stopMoving(); setBubble(`⏹️ ${t('play.cmdStop')}`); return true; }
+    runTokens(list);
+    return true;
+  }
+  async function handleAiCommand(text, opts = {}) {
+    const raw = String(text || '').trim();
+    if (!raw || raw.length < 2 || raw.length > 120 || cancelled || state.finished) {
+      setBubble(`${t('play.tryAgain')} (${raw || '—'})`);
+      return null;
+    }
+    const key = aiCacheKey(raw);
+    const hit = readCache(key);
+    if (hit && Array.isArray(hit.actions) && hit.actions.length) {
+      aiLast = { text: raw, source: 'cache', ok: true, actions: hit.actions, reply: hit.reply || '', latencyMs: 0, ts: Date.now() };
+      applyAiTokens(hit.actions, hit.reply);
+      return aiLast;
+    }
+    const my = ++aiSeq;
+    setAiPill(t('ai.thinking'), { sticky: true });
+    const res = await requestAI(raw, aiSpec(), { lang: getLang(), timeoutMs: 4000 });
+    if (cancelled || my !== aiSeq || state.finished) return null;
+    if (res.ok && res.actions && res.actions.length) {
+      writeCache(key, { actions: res.actions, reply: res.reply || '' });
+      aiLast = { text: raw, source: 'ai', ok: true, actions: res.actions, reply: res.reply || '', latencyMs: res.latencyMs, provider: res.provider || '', model: res.model || '', reason: '', ts: Date.now() };
+      applyAiTokens(res.actions, res.reply);
+      return aiLast;
+    }
+    aiLast = { text: raw, source: 'ai', ok: false, actions: [], reply: res.reply || '', latencyMs: res.latencyMs, reason: res.reason || 'no_actions', provider: res.provider || '', model: res.model || '', ts: Date.now() };
+    setAiPill('');
+    setBubble(t('ai.failed'));
+    if (opts.fromSpeak && state.phase === 'mission') { state.attempts++; sfx.sfxWrong(); avatar.stop(); }
+    return aiLast;
   }
 
   function runCommand(id) {
@@ -833,7 +909,7 @@ export function mountPlay(root, { room, onExit }) {
         const ok = choice === q.answer;
         state.total++;
         if (ok) { state.correct++; state.score += 10; }
-        state.answers.push({ qid: q.id, cat: q.cat, correct: ok, bonus: true });
+        state.answers.push({ qid: q.id, cat: q.cat, correct: ok, bonus: true, text: String(q.tts || (q.show && q.show.value) || ''), correctText: String((q.options && q.options[q.answer]) || '') });
         const sc = root.querySelector('#pg-score');
         if (sc) sc.textContent = String(state.score);
         opts.forEach((b, i) => { b.disabled = true; if (i === q.answer) b.classList.add('correct'); else if (i === choice) b.classList.add('wrong'); });
@@ -1038,7 +1114,7 @@ export function mountPlay(root, { room, onExit }) {
     state.total++;
     if (ok) state.correct++;
     state.score += ok ? 10 : 0;
-    state.answers.push({ qid: q.id, cat: q.cat, correct: ok });
+    state.answers.push({ qid: q.id, cat: q.cat, correct: ok, text: String(q.tts || (q.show && q.show.value) || ''), correctText: String((q.options && q.options[q.answer]) || '') });
     const sc = root.querySelector('#pg-score');
     if (sc) sc.textContent = String(state.score);
     const fb = panel.querySelector('#pg-fb');
@@ -1124,6 +1200,10 @@ export function mountPlay(root, { room, onExit }) {
     const weak = rows.filter((r) => r.pct < 70).sort((a, b) => a.pct - b.pct);
     const strong = rows.filter((r) => r.pct >= 70).sort((a, b) => b.pct - a.pct);
     const acc = state.total ? Math.round((state.correct / state.total) * 100) : 0;
+    // 🎯 30초 오늘의 표현 3개 복습 — 틀린 문제(오답 우선) → 만난 퀴즈·미션 → 로비 대표 생활 영어
+    const wrongTexts = state.answers.filter((x) => !x.correct).map((x) => `${x.text || ''} ${x.correctText || ''}`);
+    const seenTexts = [...state.missions.map((m) => m.en), ...state.answers.map((x) => `${x.text || ''} ${x.correctText || ''}`)];
+    const reviewItems = pickReviewExpressions({ place: 'lobby', level, wrongTexts, seenTexts, count: 3 });
     openModal(`
       <div class="complete-modal">
         <button class="x" data-close>✕</button>
@@ -1145,21 +1225,133 @@ export function mountPlay(root, { room, onExit }) {
           <a class="btn btn-white" href="#/admin">${esc(t('play.goAdmin'))}</a>
           <button class="btn btn-ghost" id="pg-home">${esc(t('play.goHome'))}</button>
         </div>
+        <div class="review-box" id="pg-review" data-review>
+          <div class="rv-head">
+            <span class="rv-title">${esc(t('review.title'))}</span>
+            <span class="rv-prog" id="rv-prog">1/${reviewItems.length}</span>
+          </div>
+          <div class="rv-sub">${esc(t('review.sub'))}</div>
+          <div class="rv-card" id="rv-card">
+            <div class="rv-tag" id="rv-tag" hidden></div>
+            <div class="rv-text" id="rv-text"></div>
+            <div class="rv-meaning" id="rv-meaning"></div>
+            <div class="rv-tip" id="rv-tip"></div>
+            <div class="rv-actions">
+              <button type="button" class="rv-btn rv-listen" id="rv-listen">${esc(t('review.listen'))}</button>
+              <button type="button" class="rv-btn rv-speak" id="rv-speak">${esc(t('review.speak'))}</button>
+              <button type="button" class="rv-btn rv-tap" id="rv-tap">${esc(t('review.tap'))}</button>
+            </div>
+            <div class="rv-status" id="rv-status" aria-live="polite"></div>
+          </div>
+          <div class="rv-done" id="rv-done" hidden>${esc(t('review.done'))}</div>
+        </div>
       </div>`, {
       onMount: () => {
         document.querySelector('#pg-again')?.addEventListener('click', () => { closeModal(); restart(); });
         document.querySelector('#pg-home')?.addEventListener('click', () => { closeModal(); leave(); });
+        mountReview(reviewItems);
       },
     });
   }
+
+  // ---------- 🎯 30초 오늘의 표현 3개 복습 — 0.75배속 성우 듣기 · 따라 말하기(또는 ✅ 읽었어요) · 1/3→3/3 ----------
+  function mountReview(items) {
+    stopReviewRecog();
+    review.items = Array.isArray(items) ? items : [];
+    review.idx = 0; review.done = new Set(); review.completed = false; review.active = true;
+    const box = document.querySelector('#pg-review');
+    if (!box || !review.items.length) return;
+    const el = {
+      prog: box.querySelector('#rv-prog'), tag: box.querySelector('#rv-tag'), text: box.querySelector('#rv-text'),
+      meaning: box.querySelector('#rv-meaning'), tip: box.querySelector('#rv-tip'), status: box.querySelector('#rv-status'),
+      card: box.querySelector('#rv-card'), done: box.querySelector('#rv-done'),
+      listen: box.querySelector('#rv-listen'), speak: box.querySelector('#rv-speak'), tap: box.querySelector('#rv-tap'),
+    };
+    function draw() {
+      const it = review.items[review.idx];
+      if (!it) return;
+      el.prog.textContent = `${review.idx + 1}/${review.items.length}`;
+      el.tag.hidden = it.tag !== 'wrong';
+      el.tag.textContent = it.tag === 'wrong' ? t('review.wrongTag') : '';
+      el.text.textContent = it.text;
+      el.meaning.textContent = pick(it.meaning);
+      el.tip.textContent = `💡 ${pick(it.tip)}`;
+      el.status.textContent = '';
+      el.speak.textContent = t('review.speak');
+      el.speak.classList.remove('listening');
+    }
+    function advance() {
+      if (!review.active || review.completed) return;
+      review.done.add(review.idx);
+      stopReviewRecog(); stopSpeak();
+      try { sfx.sfxCorrect(); } catch (_) {}
+      if (review.done.size >= review.items.length) {
+        review.completed = true;
+        el.prog.textContent = `${review.items.length}/${review.items.length}`;
+        el.card.hidden = true;
+        el.done.hidden = false;
+        try { sfx.sfxFanfare(); } catch (_) {}
+        return;
+      }
+      review.idx = review.items.findIndex((_, i) => !review.done.has(i));
+      draw();
+    }
+    el.listen.addEventListener('click', () => {
+      const it = review.items[review.idx];
+      if (!it || review.completed) return;
+      try { sfx.sfxTap(); } catch (_) {}
+      try { stopSpeak(); speak(it.text, { rate: 0.75, lang: 'en' }); } catch (_) {}
+    });
+    el.tap.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} advance(); });
+    el.speak.addEventListener('click', () => {
+      const it = review.items[review.idx];
+      if (!it || review.completed) return;
+      if (review.listening) { stopReviewRecog(); draw(); return; }
+      const SRr = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SRr) { el.status.textContent = t('review.noSpeech'); return; }
+      try {
+        stopReviewRecog(); stopSpeak();
+        const r = new SRr();
+        r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
+        r.onstart = () => { review.listening = true; el.speak.classList.add('listening'); el.speak.textContent = t('review.listening'); el.status.textContent = t('review.listening'); };
+        r.onresult = (ev) => {
+          const said = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
+          stopReviewRecog();
+          if (said) el.status.textContent = `🗣️ ${said}`;
+          advance();
+        };
+        r.onerror = (e) => {
+          stopReviewRecog();
+          el.speak.classList.remove('listening');
+          el.speak.textContent = t('review.speak');
+          el.status.textContent = (e && e.error === 'no-speech') ? t('review.speakNo') : t('review.noSpeech');
+        };
+        r.onend = () => { review.listening = false; el.speak.classList.remove('listening'); el.speak.textContent = t('review.speak'); };
+        review.recog = r;
+        // 듣기 시작을 바로 표시(마이크 권한 응답이 늦어도 멈춘 것처럼 보이지 않게) · 9초 동안 아무 응답 없으면 탭 안내로 폴백
+        review.listening = true;
+        el.speak.classList.add('listening'); el.speak.textContent = t('review.listening'); el.status.textContent = t('review.listening');
+        review.timer = setTimeout(() => {
+          if (!review.active || !review.listening) return;
+          stopReviewRecog();
+          el.speak.classList.remove('listening'); el.speak.textContent = t('review.speak');
+          el.status.textContent = t('review.speakNo');
+        }, 9000);
+        r.start();
+      } catch (_) { el.status.textContent = t('review.noSpeech'); }
+    });
+    draw();
+  }
   function barRow(r, good) {
-    const nm = CATEGORY_KEYS[r.cat] ? t(CATEGORY_KEYS[r.cat]) : r.cat;
+    const nm = CATEGORY_KEYS[r.cat] ? t(CATEGORY_KEYS[r.cat]) : t(r.cat);
     return `<div class="cbar-row"><span class="lb">${esc(nm)}</span><span class="bar"><i style="width:${r.pct}%;background:${good ? 'linear-gradient(90deg,#52dfa1,#16a566)' : 'linear-gradient(90deg,#ffb07a,#e8453c)'}"></i></span><span>${r.pct}%</span></div>`;
   }
 
   function restart() {
     state.idx = 0; state.stamps = 0; state.score = 0; state.correct = 0; state.total = 0;
     state.answers = []; state.missions = []; state.phase = 'mission'; state.finished = false; state.attempts = 0;
+    review.active = false; review.items = []; review.done = new Set(); review.completed = false;
+    stopReviewRecog(); cancelAI(); setAiPill('');
     actions = shuffle(getActions(level).slice(0, goal));
     round = generateRound({ level, count: goal, lang: getLang(), custom: store.listCustom() });
     academy.setExitOpen(false);
@@ -1224,8 +1416,12 @@ export function mountPlay(root, { room, onExit }) {
   function cleanup() {
     cancelled = true;
     state.running = false;
+    review.active = false;
     clearInterval(timerId);
     clearTimeout(bubbleTimer);
+    clearTimeout(aiPillTimer);
+    cancelAI();
+    stopReviewRecog();
     stopListen();
     stopCmdListen();
     stopSpeak();
@@ -1284,6 +1480,12 @@ export function mountPlay(root, { room, onExit }) {
       spoken(text, alts = null) { handleSpoken(text, alts || [text]); },
       commandSpoken(text) { handleCommandHeard(Array.isArray(text) ? text : [text]); },
       stop() { stopMoving(); cancelCommands(); },
+      // 🧪 QA · 디버그: 자유 문장 AI 명령 · 복습 상태
+      aiCommand(text) { return handleAiCommand(text); },
+      aiSpec,
+      get lastAi() { return aiLast; },
+      get aiPillText() { return aiPill && !aiPill.hidden ? aiPill.textContent : ''; },
+      get review() { return { items: review.items, idx: review.idx, done: [...review.done], completed: review.completed, listening: review.listening }; },
     },
   };
 }

@@ -743,3 +743,35 @@ table.data tr:hover td { background: #f6faff; }
   .more-hero h1 { font-size: 24px; }
   .more-grid { grid-template-columns: 1fr; gap: 12px; }
 }
+
+/* ---------- 20261220-aicmd1: 🤖 AI 자유 명령 해석 말풍선 + 📝 30초 오늘의 표현 3개 복습 ---------- */
+.ai-pill { position: absolute; top: 104px; left: 50%; transform: translateX(-50%); z-index: 9; max-width: min(92%, 480px); background: rgba(8,20,40,.86); color: #fff; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 800; line-height: 1.35; text-align: center; backdrop-filter: blur(6px); box-shadow: 0 8px 22px rgba(0,0,0,.3); pointer-events: none; word-break: keep-all; }
+.ai-pill[hidden] { display: none; }
+@media (max-width: 980px) { .ai-pill { top: 8px; font-size: 11.5px; padding: 6px 11px; max-width: 94%; border-radius: 16px; } }
+.review-box { margin: 16px auto 0; max-width: 520px; text-align: left; background: linear-gradient(180deg, #f7fbff, #eaf3ff); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 13px; box-shadow: var(--shadow2); }
+.rv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rv-title { font-weight: 900; font-size: 14.5px; color: var(--navy); }
+.rv-prog { flex: none; background: var(--gold); color: #3b2600; font-weight: 900; font-size: 12px; border-radius: 999px; padding: 3px 9px; }
+.rv-sub { font-size: 11.5px; color: var(--ink2); font-weight: 700; margin-top: 3px; }
+.rv-card { margin-top: 9px; background: #ffffff; border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 11px; }
+.rv-card[hidden] { display: none; }
+.rv-tag { display: inline-block; background: #ffe3e0; color: #b3261e; font-weight: 900; font-size: 11px; border-radius: 999px; padding: 2px 9px; margin-bottom: 5px; }
+.rv-tag[hidden] { display: none; }
+.rv-text { font-weight: 900; font-size: 19px; color: var(--ink); line-height: 1.3; word-break: keep-all; }
+.rv-meaning { font-size: 12.5px; color: var(--ink2); font-weight: 700; margin-top: 3px; word-break: keep-all; }
+.rv-tip { font-size: 12px; color: #0c6b48; font-weight: 800; margin-top: 6px; background: #e9fbf1; border: 1px solid #b7efd2; border-radius: 10px; padding: 6px 8px; line-height: 1.4; word-break: keep-all; }
+.rv-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.rv-btn { flex: 1 1 auto; min-height: 38px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-weight: 900; font-size: 12.5px; padding: 7px 10px; white-space: nowrap; }
+.rv-btn:active { transform: scale(.97); }
+.rv-listen { background: #fff6e0; border-color: #f5d48a; color: #8a5a00; }
+.rv-speak { background: #e8f1ff; border-color: #bcd6ff; color: #1c4fb8; }
+.rv-speak.listening { background: #e8453c; border-color: #e8453c; color: #fff; }
+.rv-tap { background: #e6fff2; border-color: #9fe9c4; color: #0c7a4b; }
+.rv-status { min-height: 16px; margin-top: 6px; font-size: 11.5px; font-weight: 800; color: var(--ink2); word-break: keep-all; }
+.rv-done { margin-top: 9px; text-align: center; font-weight: 900; font-size: 16px; color: #0c7a4b; background: #e6fff2; border: 1.5px solid #9fe9c4; border-radius: 14px; padding: 13px 10px; }
+.rv-done[hidden] { display: none; }
+@media (max-width: 720px) {
+  .review-box { padding: 10px 10px; margin-top: 12px; }
+  .rv-text { font-size: 17px; }
+  .rv-btn { font-size: 12px; padding: 7px 8px; min-height: 40px; }
+}
