@@ -1,5 +1,5 @@
 // 영고학원 3D 영어 방탈출 — 공통 헤더 · 출처 버튼 · 사용법 모달
-import { t, getLang, setLang, LANGS, esc } from '../core/i18n.js';
+import { t, getLang, setLang, langInfo, LANGS, esc } from '../core/i18n.js';
 import { openModal, closeModal } from '../core/ui.js';
 import { PHOTO_SOURCES, CODE_SOURCES, RESEARCH_SOURCES } from '../data/sources.js';
 import { installButtonHtml, mountInstallButtons } from '../core/pwa.js';
@@ -12,6 +12,7 @@ export function header(active = 'home') {
   ];
   const playOnUrl = 'https://henry88587113-tech.github.io/playon-3d/#/rentals';
   const playOnHub = 'https://henry88587113-tech.github.io/playon-3d/#/';
+  const cur = langInfo();
   return `
   <header class="topbar notranslate" translate="no">
     <a class="brand" href="#/">
@@ -25,19 +26,71 @@ export function header(active = 'home') {
       <a href="javascript:void(0)" id="nav-how">${esc(t('nav.guide'))}</a>
     </nav>
     <span class="spacer"></span>
-    <div class="langbar" id="langbar">
-      ${LANGS.map((l) => `<button data-lang="${l.code}" class="${getLang() === l.code ? 'on' : ''}" title="${esc(l.name)}">${l.label}</button>`).join('')}
+    <div class="lang-dd" id="lang-dd">
+      <button type="button" class="lang-dd-btn" id="lang-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(t('lang.select'))}">
+        <span class="lang-dd-globe" aria-hidden="true">🌐</span><span class="lang-dd-cur">${esc(cur.name)}</span><span class="lang-dd-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="lang-dd-menu" id="lang-dd-menu" role="listbox" aria-label="${esc(t('lang.select'))}" hidden>
+        ${LANGS.map((l) => `<button type="button" role="option" aria-selected="${getLang() === l.code ? 'true' : 'false'}" data-lang="${l.code}" class="lang-dd-item ${getLang() === l.code ? 'on' : ''}"><span class="lang-dd-name">${esc(l.name)}</span><span class="lang-dd-code">${esc(l.label)}</span>${getLang() === l.code ? '<span class="lang-dd-check" aria-hidden="true">✓</span>' : ''}</button>`).join('')}
+      </div>
     </div>
     <span data-install-slot></span>
   </header>`;
 }
 
+let langOutside = null;
+function clearLangOutside() {
+  if (langOutside) { document.removeEventListener('pointerdown', langOutside, true); langOutside = null; }
+}
+
 export function bindHeader(root, { rerender }) {
-  root.querySelectorAll('#langbar button').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.lang === getLang()) return;
-    setLang(b.dataset.lang);
-    if (rerender) rerender();
-  }));
+  clearLangOutside();
+  const dd = root.querySelector('#lang-dd');
+  const btn = root.querySelector('#lang-dd-btn');
+  const menu = root.querySelector('#lang-dd-menu');
+  const closeLang = () => {
+    if (menu) menu.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (dd) dd.classList.remove('open');
+    clearLangOutside();
+  };
+  if (dd && btn && menu) {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = menu.hidden;
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      dd.classList.toggle('open', open);
+      if (open) {
+        langOutside = (ev) => { if (!dd.contains(ev.target)) closeLang(); };
+        document.addEventListener('pointerdown', langOutside, true);
+      } else {
+        closeLang();
+      }
+    });
+    menu.querySelectorAll('.lang-dd-item').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const code = b.dataset.lang;
+      closeLang();
+      if (code === getLang()) return;
+      setLang(code);
+      if (rerender) rerender();
+    }));
+    dd.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeLang(); btn.focus(); return; }
+      if (menu.hidden) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); btn.click(); const on = menu.querySelector('.lang-dd-item.on') || menu.querySelector('.lang-dd-item'); on?.focus(); }
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const items = [...menu.querySelectorAll('.lang-dd-item')];
+        const i = items.indexOf(document.activeElement);
+        const n = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+        items[n]?.focus();
+      }
+    });
+  }
   root.querySelector('#nav-how')?.addEventListener('click', openHowTo);
   mountInstallButtons(root);
 }
@@ -59,10 +112,10 @@ export function openSources() {
       <td>${esc(lang === 'ko' ? s.ko : s.en)}</td>
       <td><span class="lic-chip">${esc(s.lic)}</span></td>
       <td>${esc(s.author)}</td>
-      <td><a href="${esc(s.page)}" target="_blank" rel="noopener">Wikimedia</a></td>
+      <td>${s.page ? `<a href="${esc(s.page)}" target="_blank" rel="noopener">Wikimedia</a>` : esc(t('src.self'))}</td>
     </tr>`).join('');
   openModal(`
-    <button class="x" data-close>✕</button>
+    <button class="x" data-close aria-label="${esc(t('common.close'))}">✕</button>
     <h3>${esc(t('src.title'))}</h3>
     <p>${esc(t('src.sub'))}</p>
     <p style="margin-top:10px;font-weight:900;color:var(--navy)">${esc(t('src.code'))}</p>
@@ -83,7 +136,7 @@ export function openSources() {
 
 export function openHowTo() {
   openModal(`
-    <button class="x" data-close>✕</button>
+    <button class="x" data-close aria-label="${esc(t('common.close'))}">✕</button>
     <h3>${esc(t('how.title'))}</h3>
     <div class="pwa-steps" style="margin-top:12px">
       ${[1, 2, 3, 4].map((i) => `
@@ -98,6 +151,9 @@ export function openHowTo() {
 export function footer() {
   return `<footer class="site-foot notranslate" translate="no">
     <span>${esc(t('home.foot'))}</span>
-    <span>© 2026 YOUNGGO ACADEMY · 3D ENGLISH ESCAPE</span>
+    <span class="site-foot-right">
+      ${sourceButton()}
+      <span>© 2026 YOUNGGO ACADEMY · 3D ENGLISH ESCAPE</span>
+    </span>
   </footer>`;
 }

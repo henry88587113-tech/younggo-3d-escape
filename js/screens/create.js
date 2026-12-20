@@ -104,7 +104,6 @@ export function mountCreate(root, { rerender }) {
       </aside>
     </div>
   </div>
-  ${sourceButton()}
   ${footer()}`;
 
   bindHeader(root, { rerender });

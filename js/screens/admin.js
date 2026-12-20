@@ -21,35 +21,22 @@ export function mountAdmin(root, { rerender }) {
       <p>${esc(t('admin.sub'))}</p>
       <div id="admin-demo-strip"></div>
     </div>
-    <div class="guide-bar" id="admin-guide">
+    <div class="guide-bar admin-guide" id="admin-guide" role="tablist">
       <span class="gb-title">💡 ${esc(t('admin.guide'))}</span>
-      <span class="gstep on" data-t="dash"><span class="dot">1</span>${esc(t('admin.tabDash'))}</span>
-      <span class="gstep" data-t="students"><span class="dot">2</span>${esc(t('admin.tabStudents'))}</span>
-      <span class="gstep" data-t="log"><span class="dot">3</span>${esc(t('admin.tabLog'))}</span>
-      <span class="gstep" data-t="bank"><span class="dot">4</span>${esc(t('admin.tabBank'))}</span>
-      <span class="gstep" data-t="rooms"><span class="dot">5</span>${esc(t('admin.tabRooms'))}</span>
-    </div>
-    <div class="admin-tabs">
-      <button data-tab="dash" class="on">${esc(t('admin.tabDash'))}</button>
-      <button data-tab="students">${esc(t('admin.tabStudents'))}</button>
-      <button data-tab="log">${esc(t('admin.tabLog'))}</button>
-      <button data-tab="bank">${esc(t('admin.tabBank'))}</button>
-      <button data-tab="rooms">${esc(t('admin.tabRooms'))}</button>
+      <button type="button" class="gstep on" data-t="dash" role="tab"><span class="dot">1</span>${esc(t('admin.tabDash'))}</button>
+      <button type="button" class="gstep" data-t="students" role="tab"><span class="dot">2</span>${esc(t('admin.tabStudents'))}</button>
+      <button type="button" class="gstep" data-t="log" role="tab"><span class="dot">3</span>${esc(t('admin.tabLog'))}</button>
+      <button type="button" class="gstep" data-t="bank" role="tab"><span class="dot">4</span>${esc(t('admin.tabBank'))}</button>
+      <button type="button" class="gstep" data-t="rooms" role="tab"><span class="dot">5</span>${esc(t('admin.tabRooms'))}</button>
     </div>
     <div id="admin-body"></div>
   </div>
-  ${sourceButton()}
   ${footer()}`;
 
   bindHeader(root, { rerender });
   bindSource(root);
 
-  root.querySelectorAll('.admin-tabs button').forEach((b) => b.addEventListener('click', () => {
-    tab = b.dataset.tab;
-    localStorage.setItem('yg3d_admin_tab', tab);
-    paint();
-  }));
-  // 불빛 순서 가이드 칩을 눌러도 해당 탭으로 바로 이동
+  // 불빛 순서 가이드 칩(단계 배너)이 곧 탭 — 눌러서 바로 이동
   root.querySelectorAll('#admin-guide .gstep').forEach((el) => el.addEventListener('click', () => {
     tab = el.dataset.t;
     localStorage.setItem('yg3d_admin_tab', tab);
@@ -58,12 +45,12 @@ export function mountAdmin(root, { rerender }) {
 
   function paint() {
     paintDemoStrip();
-    root.querySelectorAll('.admin-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     root.querySelectorAll('#admin-guide .gstep').forEach((el) => {
       const order = ['dash', 'students', 'log', 'bank', 'rooms'];
       const a = order.indexOf(tab), b2 = order.indexOf(el.dataset.t);
       el.classList.toggle('on', el.dataset.t === tab);
       el.classList.toggle('done', b2 < a);
+      el.setAttribute('aria-selected', el.dataset.t === tab ? 'true' : 'false');
     });
     const body = root.querySelector('#admin-body');
     if (tab === 'dash') body.innerHTML = dashHtml();

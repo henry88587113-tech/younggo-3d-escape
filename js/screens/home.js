@@ -78,7 +78,7 @@ export function mountHome(root, { rerender }) {
           <div class="fi">📊</div>
           <h3>${esc(t('home.adminTitle'))}</h3>
           <p>${esc(t('home.adminSub'))}</p>
-          <div style="margin-top:12px"><a class="btn btn-primary" href="#/admin">${esc(t('home.adminCta'))}</a></div>
+          <div style="margin-top:12px"><a class="btn btn-gold admin-cta" href="#/admin">${esc(t('home.adminCta'))}</a></div>
         </div>
         <div class="feat">
           <div class="fi">🎤</div>
@@ -124,7 +124,6 @@ export function mountHome(root, { rerender }) {
       </div>
     </section>
   </div>
-  ${sourceButton()}
   ${footer()}
   <div id="home-rooms"></div>`;
 
