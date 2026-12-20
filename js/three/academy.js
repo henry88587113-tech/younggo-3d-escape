@@ -144,12 +144,17 @@ export function buildAcademy(scene, { tex, labels = {} } = {}) {
   }
   // 창가 바 카운터 + 스툴
   box(0.52, 0.06, 5.0, woodMat, -HW + 0.55, 0.98, -0.4);
+  const windowSeats = [];
   for (let i = 0; i < 3; i++) {
     const sz = -1.9 + i * 1.5;
     const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.17, 0.07, 16), std('#24497f', { rough: 0.7 }));
     seat.position.set(-HW + 1.1, 0.7, sz); seat.castShadow = true; group.add(seat);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.68, 8), std('#2a3446', { rough: 0.4, metal: 0.5 }));
     pole.position.set(-HW + 1.1, 0.35, sz); group.add(pole);
+    windowSeats.push({
+      id: `stool-${i}`, kind: 'seat', tag: 'window', x: -HW + 1.1, z: sz, y: 0, seatY: 0.735,
+      faceYaw: -Math.PI / 2, label: 'Window seat', emoji: '🪟',
+    });
   }
   // 왼쪽 벽 영어 교실 사진 액자 (창 뒤편)
   frame(tex.load(A('academy-classroom.jpg')), 2.2, 1.5, -HW + 0.13, 2.15, -4.5, Math.PI / 2, '#0f2547');
@@ -339,7 +344,10 @@ export function buildAcademy(scene, { tex, labels = {} } = {}) {
 
   // ---------- 교실: 학생 책상 4개 + 의자 + 소품 ----------
   const deskSpots = [[-4.9, -1.25], [-3.05, -1.25], [-4.9, 0.4], [-3.05, 0.4]];
+  const chairSpots = [];     // 정밀 착석 좌표 (책상 의자 좌판 높이·책상 정면 방향)
+  const deskObstacles = [];
   deskSpots.forEach(([x, z], idx) => {
+    deskObstacles.push({ x: x - 0.31, z, r: 0.36 }, { x: x + 0.31, z, r: 0.36 });
     const d = new THREE.Group(); d.position.set(x, 0, z); group.add(d);
     const top = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.06, 0.62), std('#f3f6fb', { rough: 0.45 }));
     top.position.y = 0.73; top.castShadow = top.receiveShadow = true; d.add(top);
@@ -362,6 +370,10 @@ export function buildAcademy(scene, { tex, labels = {} } = {}) {
     const back = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.06), std('#1c4277', { rough: 0.75 })); back.position.set(0, 0.72, 0.2); back.castShadow = true; ch.add(back);
     [[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]].forEach(([dx, dz]) => {
       const l = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.45, 6), std('#2a3446', { rough: 0.4, metal: 0.5 })); l.position.set(dx, 0.22, dz); ch.add(l);
+    });
+    chairSpots.push({
+      id: `chair-${idx}`, kind: 'seat', x, z: z + 0.62, y: 0, seatY: 0.48,
+      faceYaw: Math.PI, tableX: x, tableZ: z, label: 'Chair', emoji: '🪑',
     });
   });
   // 교사용 책상 + 화분 (교실 왼쪽 구석)
@@ -459,11 +471,16 @@ export function buildAcademy(scene, { tex, labels = {} } = {}) {
   const ctCup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.042, 0.1, 14), std('#ffffff', { rough: 0.3 })); ctCup.position.set(0.16, 0.84, -0.1); ct.add(ctCup);
   const ctCoffee = new THREE.Mesh(new THREE.CircleGeometry(0.04, 12), std('#6b3f21', { rough: 0.35 })); ctCoffee.rotation.x = -Math.PI / 2; ctCoffee.position.set(0.16, 0.892, -0.1); ct.add(ctCoffee);
   [-0.72, 0.72].forEach((dz) => {
-    const ch = new THREE.Group(); ch.position.set(0, 0, dz); ch.rotation.y = dz > 0 ? Math.PI : 0; ct.add(ch);
+    const ch = new THREE.Group(); ch.position.set(0, 0, dz); ch.rotation.y = dz > 0 ? 0 : Math.PI; ct.add(ch);
     const seat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.42), std('#1c4277', { rough: 0.75 })); seat.position.y = 0.45; seat.castShadow = true; ch.add(seat);
     const back = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.06), std('#1c4277', { rough: 0.75 })); back.position.set(0, 0.7, 0.19); ch.add(back);
     [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]].forEach(([dx, dz2]) => {
       const l = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.45, 6), std('#2a3446', { rough: 0.4, metal: 0.5 })); l.position.set(dx, 0.22, dz2); ch.add(l);
+    });
+    chairSpots.push({
+      id: dz > 0 ? 'chair-cafe-s' : 'chair-cafe-n', kind: 'seat',
+      x: 5.25, z: -2.45 + dz, y: 0, seatY: 0.48,
+      faceYaw: dz > 0 ? Math.PI : 0, tableX: 5.25, tableZ: -2.45, label: 'Café chair', emoji: '🪑',
     });
   });
   // 커피 김 파티클
@@ -716,11 +733,44 @@ export function buildAcademy(scene, { tex, labels = {} } = {}) {
     doorPivot.rotation.y = doorAngle;
   });
 
+  // ---------- 정밀 이동 좌표(spots) · 장애물(obstacles) 등록 ----------
+  const standSpots = [
+    { id: 'board', kind: 'stand', x: -5.0, z: -5.35, y: 0, faceYaw: Math.PI, label: 'Whiteboard', emoji: '📋' },
+    { id: 'teacher_desk', kind: 'stand', x: -6.0, z: -2.6, y: 0, faceYaw: -Math.PI / 2, label: "Teacher's desk", emoji: '🧑‍🏫' },
+    { id: 'bookshelf', kind: 'stand', x: 4.1, z: -5.35, y: 0, faceYaw: Math.PI, label: 'Bookshelf', emoji: '📚' },
+    { id: 'door', kind: 'stand', x: 6.35, z: -4.95, y: 0, faceYaw: Math.PI, label: 'Exit door', emoji: '🚪' },
+    { id: 'reception', kind: 'stand', x: -0.5, z: -4.2, y: 0, faceYaw: Math.PI, label: 'Reception', emoji: '🏫' },
+    { id: 'cafe', kind: 'stand', x: 5.85, z: -0.55, y: 0, faceYaw: Math.PI / 2, label: 'Café counter', emoji: '☕' },
+    { id: 'airport', kind: 'stand', x: 5.6, z: 4.0, y: 0, faceYaw: 0.52, label: 'Check-in', emoji: '✈️' },
+    { id: 'booth', kind: 'stand', x: -3.9, z: 4.4, y: 0, faceYaw: -1.38, label: 'Speaking Booth', emoji: '🎤' },
+    { id: 'window', kind: 'stand', x: -5.85, z: -0.4, y: 0, faceYaw: -Math.PI / 2, label: 'Window', emoji: '🪟' },
+  ];
+  const spots = [...chairSpots, ...windowSeats, ...standSpots];
+  const obstacles = [
+    ...deskObstacles,
+    // 리셉션 데스크
+    { x: -2.2, z: -5.42, r: 0.8 }, { x: -0.5, z: -5.42, r: 0.85 }, { x: 1.2, z: -5.42, r: 0.8 },
+    // 책장 · 카페 카운터 · 카페 테이블
+    { x: 4.1, z: -6.2, r: 0.8 },
+    { x: 7.1, z: -2.5, r: 0.9 }, { x: 7.1, z: -1.35, r: 0.9 }, { x: 7.1, z: -0.2, r: 0.9 },
+    { x: 5.25, z: -2.45, r: 0.7 },
+    // 체크인 카운터 · 수하물 · 스탠치온
+    { x: 6.4, z: 5.55, r: 1.05 }, { x: 5.2, z: 4.85, r: 0.55 }, { x: 4.0, z: 4.3, r: 0.5 },
+    // 스피킹 부스 · 화분
+    { x: -6.25, z: 4.85, r: 1.3 }, { x: -3.55, z: 5.95, r: 0.5 },
+    // 교사 책상 · 화분
+    { x: -6.95, z: -2.6, r: 0.62 }, { x: -7.3, z: -5.2, r: 0.55 },
+    // 교실 유리 파티션 (z = 1.62, x -7.15 .. -2.05) — 오른쪽 끝 통로로만 드나듬
+    { barrier: true, x1: -7.15, x2: -2.05, z: 1.62, pad: 0.25, portal: { x: -1.4, z: 1.62 } },
+  ];
+  const walkBounds = { minX: -7.4, maxX: 7.4, minZ: -5.9, maxZ: 6.0 };
+
   return {
     group, updaters, setExitOpen, isExitOpen: () => exitOpen,
     exitPosition: new THREE.Vector3(6.35, 0, -HD + 1.5),
     center: new THREE.Vector3(0, 0, 0),
     bounds: { W, D, H },
+    spots, obstacles, walkBounds,
     update(dt, t) { updaters.forEach((fn) => fn(dt, t)); },
   };
 }

@@ -287,6 +287,8 @@ a { color: inherit; }
 .play-page { position: fixed; inset: 0; display: flex; flex-direction: column; background: #081426; overflow: hidden; z-index: 10; }
 .play-top { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(10,22,42,.95); color: #fff; border-bottom: 1px solid rgba(255,255,255,.1); z-index: 30; flex-wrap: nowrap; overflow-x: auto; }
 .play-top .pt-btn { border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; border-radius: 999px; padding: 7px 11px; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
+.play-top a.pt-btn { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; line-height: 1.2; }
+.play-top .pt-home { background: linear-gradient(135deg, #ffd36a, #f5a524); border-color: transparent; color: #3b2600; font-weight: 900; }
 .play-top .pt-title { font-weight: 900; font-size: 14px; white-space: nowrap; color: #ffd36a; }
 .play-top .pt-pill { background: rgba(255,255,255,.1); border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 800; white-space: nowrap; }
 .play-top .pt-pill b { color: #ffd36a; }
@@ -528,6 +530,45 @@ table.data tr:hover td { background: #f6faff; }
 .cmd-chip { flex: 0 0 auto; border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.1); color: #eaf3ff; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 800; white-space: nowrap; }
 .cmd-chip:hover { background: rgba(255,211,106,.24); border-color: #ffd36a; color: #fff; }
 
+/* ---------- 2모드 조작 선택 + 정밀 동선 음성 바 (2026-12-20 vmove1) ---------- */
+.play-page > .play-top { order: 1; }
+.play-page > .ctrl-bar { order: 2; }
+.play-page > .cmd-bar { order: 3; }
+.play-page > .play-stage { order: 4; }
+.play-page > .play-panel { order: 5; }
+.ctrl-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 6px 10px; background: rgba(12, 30, 58, .97); border-bottom: 1px solid rgba(255,255,255,.1); z-index: 28; }
+.ctrl-switch { display: inline-flex; flex: 0 0 auto; gap: 3px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); }
+.cs-btn { border: 0; background: transparent; color: #eaf3ff; font-weight: 900; font-size: 12.5px; padding: 7px 12px; border-radius: 999px; white-space: nowrap; cursor: pointer; line-height: 1.2; }
+.cs-btn:hover { background: rgba(255,255,255,.1); }
+.cs-btn.on { background: linear-gradient(135deg, #ffd36a, #f5a524); color: #3b2600; box-shadow: 0 3px 10px rgba(245,165,36,.35); }
+.voice-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.play-page.ctrl-keys .voice-bar { display: none; }
+.play-page.ctrl-keys .cmd-bar { display: none; }
+.play-page.ctrl-voice #pg-movedock, .play-page.ctrl-voice #pg-movehint { display: none; }
+.keys-hint { display: none; flex: 1 1 auto; align-items: center; font-size: 12px; font-weight: 800; color: #eaf3ff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 7px 12px; line-height: 1.3; }
+.play-page.ctrl-keys .keys-hint { display: inline-flex; }
+.vb-form { display: flex; align-items: center; gap: 4px; flex: 1 1 260px; min-width: 0; }
+.vb-input { flex: 1 1 auto; min-width: 0; width: 100%; border: 1.5px solid #b9cdea; border-radius: 999px; padding: 9px 13px; font-size: 13px; font-weight: 700; background: #ffffff; color: var(--navy); }
+.vb-input::placeholder { color: #7d93b4; font-weight: 600; }
+.vb-send { flex: 0 0 auto; border: 0; border-radius: 999px; padding: 9px 13px; font-weight: 900; font-size: 13px; background: linear-gradient(135deg, #ffd36a, #f5a524); color: #3b2600; cursor: pointer; }
+.vb-chips { display: flex; gap: 6px; width: 100%; overflow-x: auto; padding: 1px 0 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.vb-chips::-webkit-scrollbar { display: none; }
+.vb-chip { flex: 0 0 auto; border: 1.5px solid #f5c542; background: linear-gradient(180deg, #fffaf0, #ffeec7); color: #3d2a06; border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 900; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.vb-chip:hover { background: #ffe1a8; }
+/* 자유 이동 UI (자판 모드) */
+.move-hint { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 6; background: rgba(8,20,40,.68); color: #eaf3ff; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 800; white-space: nowrap; backdrop-filter: blur(6px); pointer-events: none; }
+.move-dock { position: absolute; right: 14px; bottom: 14px; z-index: 9; }
+.move-pad { display: grid; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); gap: 5px; }
+.mp-btn { border: 1px solid rgba(255,255,255,.35); background: rgba(8,20,40,.68); color: #fff; border-radius: 13px; font-size: 15px; font-weight: 900; display: grid; place-items: center; backdrop-filter: blur(6px); box-shadow: 0 4px 12px rgba(0,0,0,.25); touch-action: none; user-select: none; -webkit-user-select: none; padding: 0; }
+.mp-btn:hover { background: rgba(28,61,110,.85); }
+.mp-btn:active, .mp-btn.active { background: linear-gradient(135deg, #ffd36a, #f5a524); color: #3b2600; border-color: transparent; transform: scale(.96); }
+.mp-up { grid-area: 1 / 2; }
+.mp-left { grid-area: 2 / 1; }
+.mp-center { grid-area: 2 / 2; color: #ffd36a; border-style: dashed; }
+.mp-right { grid-area: 2 / 3; }
+.mp-down { grid-area: 3 / 2; }
+.mp-btn.active.mp-center, .mp-btn:active.mp-center { color: #3b2600; }
+
 /* ---------- quiz-only mode (📝 문제 풀이만) ---------- */
 .quiz-only-page { position: fixed; inset: 0; display: flex; flex-direction: column; background: linear-gradient(180deg, #eef5ff, #dfeaff); overflow-y: auto; z-index: 10; }
 .quiz-top { background: rgba(10,22,42,.97); }
@@ -555,6 +596,17 @@ table.data tr:hover td { background: #f6faff; }
   .cmd-chip { padding: 6px 10px; font-size: 11.5px; }
   .cmd-chips { padding-right: 14px; scroll-snap-type: x proximity; }
   .cmd-chip { scroll-snap-align: end; }
+  .ctrl-bar { padding: 6px 8px; gap: 5px 6px; }
+  .ctrl-switch { flex: 1 1 100%; }
+  .cs-btn { flex: 1; padding: 8px 6px; font-size: 11.5px; }
+  .vb-form { flex: 1 1 100%; }
+  .vb-input { padding: 8px 11px; font-size: 12.5px; }
+  .vb-chip { padding: 6px 10px; font-size: 11.5px; }
+  .keys-hint { font-size: 11px; padding: 6px 10px; }
+  .move-hint { top: 92px; font-size: 10px; padding: 5px 10px; max-width: 94vw; white-space: normal; text-align: center; }
+  .move-dock { right: 8px; bottom: 8px; }
+  .move-pad { grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(3, 34px); gap: 4px; }
+  .mp-btn { border-radius: 10px; font-size: 12.5px; }
   .qz-wrap { padding: 14px 12px 50px; }
   .qz-head h1 { font-size: 19px; }
   .qz-card { padding: 14px; border-radius: 20px; }

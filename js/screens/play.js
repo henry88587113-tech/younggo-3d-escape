@@ -2,14 +2,19 @@
 import { createEngine, makeTextureLoader, attachOrbit, THREE, labelSprite } from '../three/engine.js';
 import { buildAcademy } from '../three/academy.js';
 import { createAvatar } from '../three/avatar.js';
+import { createActionRunner } from '../three/action-queue.js';
 import { t, pick, getLang, esc } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { COMMANDS, matchCommand } from '../data/commands.js';
+import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js';
 import * as sfx from '../core/sfx.js';
 import { speak, stopSpeak } from '../core/tts.js';
 import * as store from '../core/store.js';
+import { HUB_URL } from './common.js';
+
+const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+const CTRL_KEY = 'yg3d_ctrl_mode_v1';
 
 // 로비 바닥 행동 스테이션 (가구 사이 빈 공간)
 const SPOTS = [
@@ -52,7 +57,8 @@ export function mountPlay(root, { room, onExit }) {
   root.innerHTML = `
   <div class="play-page">
     <div class="play-top">
-      <button class="pt-btn" id="pg-back">${esc(t('play.leave'))}</button>
+      <button class="pt-btn pt-home" id="pg-home">🏠 ${esc(t('nav.home'))}</button>
+      <a class="pt-btn" id="pg-hub" href="${HUB_URL}">← PLAY ON 3D</a>
       <span class="pt-title">🏫 ${esc(t('place.lobby').replace('🏫 ', ''))}</span>
       <span class="pt-pill hide-sm">${esc(t('play.room'))} <b>${esc(roomCode)}</b></span>
       <span class="pt-pill hide-sm">👤 <b>${esc(learner)}</b></span>
@@ -68,11 +74,35 @@ export function mountPlay(root, { room, onExit }) {
         ${COMMANDS.map((c) => `<button class="cmd-chip" data-cmd="${c.id}">${c.emoji} ${esc(c.label)}</button>`).join('')}
       </div>
     </div>
+    <div class="ctrl-bar" id="pg-ctrlbar">
+      <div class="ctrl-switch" role="tablist" aria-label="${esc(t('ctrl.aria'))}">
+        <button type="button" class="cs-btn" id="pg-ctrl-voice" data-ctrl="voice" role="tab" aria-selected="true">🎤 ${esc(t('ctrl.voice'))}</button>
+        <button type="button" class="cs-btn" id="pg-ctrl-keys" data-ctrl="keys" role="tab" aria-selected="false">⌨️ ${esc(t('ctrl.keys'))}</button>
+      </div>
+      <div class="voice-bar" id="pg-voicebar">
+        <form class="vb-form" id="pg-cmd-form" autocomplete="off">
+          <input class="vb-input" id="pg-cmd-input" type="text" enterkeyhint="done" placeholder="${esc(t('ctrl.voicePlaceholder'))}" aria-label="${esc(t('ctrl.voicePlaceholder'))}">
+          <button type="submit" class="vb-send" aria-label="${esc(t('ctrl.send'))}">▶</button>
+        </form>
+        <div class="vb-chips" id="pg-chain-chips"></div>
+      </div>
+      <div class="keys-hint" id="pg-keyshint">${esc(t('ctrl.keysHint'))}</div>
+    </div>
     <div class="play-stage" id="pg-stage">
       <div class="play-canvas-wrap" id="pg-canvas"></div>
       <div class="level-badge ${level}" id="pg-level">${esc(level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${goal}${esc(t('create.stampsUnit'))}</div>
       <div class="exit-hint" id="pg-exit">${esc(t('play.exitLocked'))}</div>
       <div class="stamp-bar" id="pg-stamps"></div>
+      <div class="move-hint" id="pg-movehint">${esc(t('play.moveHint'))}</div>
+      <div class="move-dock" id="pg-movedock">
+        <div class="move-pad" id="pg-pad" role="group" aria-label="${esc(t('play.movePad'))}">
+          <button type="button" class="mp-btn mp-up" data-dir="up" aria-label="${esc(t('play.moveUp'))}">▲</button>
+          <button type="button" class="mp-btn mp-left" data-dir="left" aria-label="${esc(t('play.moveLeft'))}">◀</button>
+          <button type="button" class="mp-btn mp-center" data-dir="stop" aria-label="${esc(t('play.moveStop'))}">⏹</button>
+          <button type="button" class="mp-btn mp-right" data-dir="right" aria-label="${esc(t('play.moveRight'))}">▶</button>
+          <button type="button" class="mp-btn mp-down" data-dir="down" aria-label="${esc(t('play.moveBack'))}">▼</button>
+        </div>
+      </div>
       <div class="assistant-bubble" id="pg-bubble">${esc(t('play.sayThis'))}</div>
     </div>
     <div class="play-panel" id="pg-panel"></div>
@@ -100,19 +130,232 @@ export function mountPlay(root, { room, onExit }) {
     startTheta: 0.22, startPolar: isSmall ? 1.32 : 1.34,
     startDist: isSmall ? 8.4 : 7.0, minDist: 3.6, maxDist: isSmall ? 10.5 : 8.8, maxPolar: 1.5, minPolar: 0.6,
   });
+
+  // ---------- 2모드 조작 선택 (🎤 말로 움직이기 | ⌨️ 자판으로 움직이기) ----------
+  let ctrlMode = 'voice';
+  try { ctrlMode = localStorage.getItem(CTRL_KEY) === 'keys' ? 'keys' : 'voice'; } catch (_) {}
+  const playPage = root.querySelector('.play-page');
+  function layoutDesktopPanel() {
+    if (!panel.classList.contains('desktop')) return;
+    const bar = root.querySelector('#pg-ctrlbar');
+    const cmdBar = root.querySelector('#pg-cmd');
+    let bottom = bar ? bar.getBoundingClientRect().bottom : 0;
+    if (ctrlMode === 'voice' && cmdBar && cmdBar.offsetParent) bottom = Math.max(bottom, cmdBar.getBoundingClientRect().bottom);
+    const top = Math.round(bottom + 8);
+    panel.style.top = top + 'px';
+    panel.style.maxHeight = `calc(100vh - ${top + 12}px)`;
+  }
+  function applyCtrlMode(mode) {
+    ctrlMode = mode === 'keys' ? 'keys' : 'voice';
+    playPage.classList.toggle('ctrl-voice', ctrlMode === 'voice');
+    playPage.classList.toggle('ctrl-keys', ctrlMode === 'keys');
+    root.querySelectorAll('.cs-btn').forEach((b) => {
+      const on = b.dataset.ctrl === ctrlMode;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (ctrlMode === 'keys' && typeof stopCmdListen === 'function') stopCmdListen();
+    layoutDesktopPanel();
+  }
+  function setCtrlMode(mode, save = true) {
+    applyCtrlMode(mode);
+    if (save) { try { localStorage.setItem(CTRL_KEY, ctrlMode); } catch (_) {} }
+    return ctrlMode;
+  }
+  window.addEventListener('resize', layoutDesktopPanel);
+
+  // ---------- 정밀 동선 실행기 (좌표 기반 이동 + 연속 행동 체인) ----------
+  const runner = createActionRunner({
+    avatar, engine,
+    spots: academy.spots, obstacles: academy.obstacles, bounds: academy.walkBounds,
+    onBubble: (txt) => { if (txt) setBubble(txt); },
+    onSpeak: (txt) => { if (txt) speak(txt); },
+  });
+  runner.setCameraTarget(orbit.state.target);
+
+  // ---------- 자유 이동 (자판 모드: WASD · 방향키 · 터치 패드 · 바닥 클릭 · 드래그 시점 회전) ----------
+  const move = { keys: new Set(), pad: { x: 0, y: 0, active: false }, walk: null, target: null, moving: false, speed: 2.75 };
+  const WALK_BOUNDS = academy.walkBounds || { minX: -7.4, maxX: 7.4, minZ: -5.9, maxZ: 6.0 };
+  function camBasis() {
+    const cam = engine.camera;
+    const tgt = orbit.state.target;
+    let fx = tgt.x - cam.position.x, fz = tgt.z - cam.position.z;
+    const len = Math.hypot(fx, fz) || 1;
+    fx /= len; fz /= len;
+    return { fx, fz, rx: -fz, rz: fx };
+  }
+  function clampPos(x, z) {
+    return { x: Math.max(WALK_BOUNDS.minX, Math.min(WALK_BOUNDS.maxX, x)), z: Math.max(WALK_BOUNDS.minZ, Math.min(WALK_BOUNDS.maxZ, z)) };
+  }
+  function stopAvatarWalk() {
+    move.moving = false;
+    if (!avatar.moveActive) avatar.setWalking(false);
+  }
+  function stopMoving() {
+    move.pad.active = false; move.pad.x = 0; move.pad.y = 0;
+    move.walk = null; move.target = null;
+    if (avatar.moveActive) avatar.cancelMove();
+    stopAvatarWalk();
+  }
+  function walkTarget(x, z, onDone = null) {
+    move.walk = null;
+    if (avatar.moveActive) avatar.cancelMove();
+    move.target = { x, z, onDone };
+  }
+  function startDirWalk(ix, iz, dist = 2.6, onDone = null) {
+    const b = camBasis();
+    let wx = b.rx * ix + b.fx * iz, wz = b.rz * ix + b.fz * iz;
+    const l = Math.hypot(wx, wz) || 1;
+    move.target = null;
+    if (avatar.moveActive) avatar.cancelMove();
+    move.walk = { dirX: wx / l, dirZ: wz / l, distLeft: dist, onDone };
+  }
+  let lastMoveTs = 0;
+  function applyMove(wx, wz, step, rdt) {
+    const len = Math.hypot(wx, wz) || 1;
+    wx /= len; wz /= len;
+    const p = clampPos(avatar.root.position.x + wx * step, avatar.root.position.z + wz * step);
+    avatar.root.position.x = p.x; avatar.root.position.z = p.z;
+    avatar.faceDir(Math.atan2(wx, wz), rdt);
+    avatar.setWalking(true);
+    move.moving = true;
+  }
+  function updateMove(dt) {
+    if (!state.running || cancelled) return;
+    const nowTs = performance.now();
+    const rdt = lastMoveTs ? Math.min(0.3, (nowTs - lastMoveTs) / 1000) : dt;
+    lastMoveTs = nowTs;
+    const k = move.keys;
+    let ix = 0, iz = 0;
+    if (k.has('KeyW') || k.has('ArrowUp')) iz += 1;
+    if (k.has('KeyS') || k.has('ArrowDown')) iz -= 1;
+    if (k.has('KeyD') || k.has('ArrowRight')) ix += 1;
+    if (k.has('KeyA') || k.has('ArrowLeft')) ix -= 1;
+    if (move.pad.active) { ix += move.pad.x; iz += move.pad.y; }
+    const step = move.speed * rdt;
+    let moved = false;
+    if (ix !== 0 || iz !== 0) {
+      if (move.walk || move.target) { move.walk = null; move.target = null; }
+      if (runner.busy && !runner.state.hold) runner.cancel();
+      if (avatar.seated) avatar.standInstant();
+      if (avatar.moveActive) avatar.cancelMove();
+      const b = camBasis();
+      applyMove(b.rx * ix + b.fx * iz, b.rz * ix + b.fz * iz, step, rdt);
+      moved = true;
+    } else if (move.walk) {
+      if (avatar.moveActive) avatar.cancelMove();
+      const w = move.walk;
+      const s = Math.min(w.distLeft, step);
+      w.distLeft -= s;
+      applyMove(w.dirX, w.dirZ, s, rdt);
+      moved = true;
+      if (w.distLeft <= 0.001) { const cb = w.onDone; move.walk = null; stopAvatarWalk(); if (cb) cb(); }
+    } else if (move.target) {
+      if (avatar.moveActive) avatar.cancelMove();
+      const dx = move.target.x - avatar.root.position.x, dz = move.target.z - avatar.root.position.z;
+      const d = Math.hypot(dx, dz);
+      if (d <= Math.max(0.12, step)) {
+        avatar.root.position.x = move.target.x; avatar.root.position.z = move.target.z;
+        const cb = move.target.onDone; move.target = null;
+        stopAvatarWalk();
+        if (cb) cb();
+      } else { applyMove(dx / d, dz / d, step, rdt); moved = true; }
+    }
+    if (!moved && move.moving) stopAvatarWalk();
+  }
+  function isTypingTarget(el) {
+    if (!el) return false;
+    const tag = (el.tagName || '').toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
+  }
+  function onKeyDown(e) {
+    if (cancelled) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isTypingTarget(e.target)) return;
+    if (!MOVE_KEY_CODES.has(e.code)) return;
+    move.keys.add(e.code);
+    if (e.code.startsWith('Arrow')) e.preventDefault();
+  }
+  function onKeyUp(e) { move.keys.delete(e.code); }
+  function onWindowBlur() { move.keys.clear(); releasePad(); }
+  function releasePad() {
+    move.pad.active = false; move.pad.x = 0; move.pad.y = 0;
+    root.querySelectorAll('.mp-btn.active').forEach((b) => b.classList.remove('active'));
+  }
+  window.addEventListener('keydown', onKeyDown, true);
+  window.addEventListener('keyup', onKeyUp, true);
+  window.addEventListener('blur', onWindowBlur);
+
+  const raycaster = new THREE.Raycaster();
+  const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const pointerDown = { x: 0, y: 0, t: 0, onCanvas: false };
+  const canvasEl = engine.renderer.domElement;
+  function onCanvasDown(e) { pointerDown.x = e.clientX; pointerDown.y = e.clientY; pointerDown.t = performance.now(); pointerDown.onCanvas = true; }
+  function onCanvasUp(e) {
+    if (!pointerDown.onCanvas) return;
+    pointerDown.onCanvas = false;
+    if (e.button != null && e.button !== 0) return;
+    const dist = Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y);
+    if (dist > 8 || performance.now() - pointerDown.t > 650) return;
+    const rect = canvasEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(new THREE.Vector2(nx, ny), engine.camera);
+    const pt = new THREE.Vector3();
+    if (!raycaster.ray.intersectPlane(floorPlane, pt)) return;
+    const p = clampPos(pt.x, pt.z);
+    if (runner.busy && !runner.state.hold) runner.cancel();
+    if (avatar.seated) avatar.standInstant();
+    walkTarget(p.x, p.z);
+    move.keys.clear();
+  }
+  canvasEl.addEventListener('pointerdown', onCanvasDown);
+  canvasEl.addEventListener('pointerup', onCanvasUp);
+
+  const PAD_DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
+  let padHold = null;
+  root.querySelectorAll('#pg-pad .mp-btn').forEach((btn) => {
+    const dir = btn.dataset.dir;
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (dir === 'stop') { stopMoving(); runner.cancel(); runner.state.hold = false; btn.classList.add('active'); return; }
+      const v = PAD_DIRS[dir]; if (!v) return;
+      if (runner.busy && !runner.state.hold) runner.cancel();
+      if (avatar.seated) avatar.standInstant();
+      if (move.walk || move.target) { move.walk = null; move.target = null; }
+      move.pad.x = v[0]; move.pad.y = v[1]; move.pad.active = true;
+      padHold = { dir, startT: performance.now() };
+      btn.classList.add('active');
+    });
+    const end = () => {
+      btn.classList.remove('active');
+      if (dir === 'stop' || !padHold || padHold.dir !== dir) return;
+      const held = performance.now() - padHold.startT;
+      padHold = null;
+      move.pad.active = false; move.pad.x = 0; move.pad.y = 0;
+      if (held < 190) { const v = PAD_DIRS[dir]; if (v) startDirWalk(v[0], v[1], 1.1); }
+    };
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointercancel', () => { btn.classList.remove('active'); if (padHold && padHold.dir === dir) { padHold = null; releasePad(); } });
+    btn.addEventListener('pointerleave', () => { if (padHold && padHold.dir === dir) { padHold = null; releasePad(); } });
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
   engine.onUpdate((dt, time) => {
+    updateMove(dt);
     avatar.update(dt, time);
     academy.update(dt, time);
-    // 카메라 목표를 아바타 쪽으로 부드럽게
+    // 카메라 목표를 아바타 쪽으로 부드럽게 (정밀 동선 중에도 아바타가 화면 가운데 보이게)
     const tgt = orbit.state.target;
-    const ax = Math.max(-1.5, Math.min(2.8, avatar.root.position.x * 0.55 + 0.6));
-    const az = Math.max(-2.2, Math.min(1.6, avatar.root.position.z * 0.3 - 0.2));
-    tgt.lerp(new THREE.Vector3(ax, isSmall ? 1.35 : 1.15, az), Math.min(1, dt * 1.1));
+    const ax = Math.max(-5.2, Math.min(5.2, avatar.root.position.x * 0.85 + 0.25));
+    const az = Math.max(-3.0, Math.min(2.6, avatar.root.position.z * 0.55 - 0.2));
+    tgt.lerp(new THREE.Vector3(ax, isSmall ? 1.35 : 1.15, az), Math.min(1, dt * 1.6));
     orbit.apply();
     // 카메라가 벽 밖으로 나가지 않게 실내로 제한
     const cam = engine.camera;
-    cam.position.x = Math.max(-7.2, Math.min(7.2, cam.position.x));
-    cam.position.z = Math.max(-5.6, Math.min(5.95, cam.position.z));
+    cam.position.x = Math.max(-7.4, Math.min(7.4, cam.position.x));
+    cam.position.z = Math.max(-5.6, Math.min(6.0, cam.position.z));
     cam.position.y = Math.max(0.9, Math.min(3.8, cam.position.y));
     cam.lookAt(tgt);
   });
@@ -231,19 +474,29 @@ export function mountPlay(root, { room, onExit }) {
     const action = actions[state.idx];
     const heardEl = panel.querySelector('#pg-heard');
     if (heardEl) heardEl.textContent = text ? t('play.heard') + text : '';
-    const cmd = alts.map(matchCommand).find(Boolean) || matchCommand(text);
-    // 이동·상호작용 명령(예: Go to Café Zone / Open the door / Start quiz)은 미션보다 먼저 처리
-    if (cmd && cmd.id !== 'sitDown' && cmd.id !== 'standUp') { runCommand(cmd.id); return; }
-    const matched = alts.length ? alts.some((a) => matchSpoken(a, action)) : matchSpoken(text, action);
-    if (matched) { successAction(text); return; }
-    if (cmd) { runCommand(cmd.id); return; }
+    const list = alts.length ? alts : [text];
+    for (const alt of list) {
+      const matched = action && state.phase === 'mission' && matchSpoken(alt, action);
+      const tokens = parseChain(alt);
+      if (matched) {
+        // 미션 문장 + 복합 명령(예: 미션 'Stand up' + "Stand up and go to the board") → 이어서 전부 실행
+        const { missionToken, before, extra } = splitMissionTokens(action, tokens);
+        successAction(alt, { beforeTokens: before, extraTokens: extra, missionToken });
+        return;
+      }
+      if (tokens.length) {
+        setBubble(`${t('play.cmdHeard')}${alt}`);
+        runTokens(tokens);
+        return;
+      }
+    }
     state.attempts++;
     setBubble(`${t('play.tryAgain')} (${text || '—'})`);
     sfx.sfxWrong();
     avatar.stop();
   }
 
-  // ---------- 음성 명령 바 (공간 이동·상호작용 · 원클릭 칩 폴백) ----------
+  // ---------- 음성 명령 바 (공간 이동·상호작용 · 원클릭 칩 폴백 · 복합 명령 체인) ----------
   let cmdRecog = null;
   let cmdListening = false;
   function resetCmdMic() {
@@ -282,14 +535,7 @@ export function mountPlay(root, { room, onExit }) {
         for (let i = 0; i < ev.results.length; i++) for (let j = 0; j < ev.results[i].length; j++) alts.push(ev.results[i][j].transcript);
         const joined = alts.join(' ');
         setBubble(`${t('play.cmdHeard')}${alts[0] || joined}`);
-        const cmd = alts.map(matchCommand).find(Boolean) || matchCommand(joined);
-        const action = actions[state.idx];
-        const hitsMission = alts.some((a) => action && matchSpoken(a, action));
-        if (cmd && cmd.id !== 'sitDown' && cmd.id !== 'standUp') { runCommand(cmd.id); return; }
-        if (hitsMission && state.phase === 'mission') { successAction(joined); return; }
-        if (cmd) { runCommand(cmd.id); return; }
-        sfx.sfxWrong();
-        setBubble(`${t('play.tryAgain')} (${alts[0] || joined})`);
+        handleCommandHeard(alts.length ? alts : [joined]);
       };
       cmdRecog.onerror = (e) => {
         resetCmdMic();
@@ -314,50 +560,194 @@ export function mountPlay(root, { room, onExit }) {
     }, ms);
   }
 
+  // ---------- 토큰 → 정밀 스텝 (좌표 기반 이동 + 연속 행동) ----------
+  function seatSpotFor(near) {
+    if (near === 'window') return runner.nearestSeat(null, 'window') || runner.nearestSeat();
+    return runner.nearestSeat();
+  }
+  function spotSteps(dest, extra = {}) {
+    if (dest === 'chair') {
+      const seat = runner.nearestSeat();
+      if (!seat) return [];
+      const appr = runner.approachPoint(seat);
+      return [{ type: 'walk', x: appr.x, z: appr.z, face: seat.faceYaw, bubble: `🪑 ${t('play.cmdGoing')} ${seat.label}` }];
+    }
+    const sp = runner.getSpot(dest);
+    if (!sp) return [];
+    return [{ type: 'walk', spot: sp.id, face: sp.id, bubble: `${sp.emoji || '📍'} ${t('play.cmdGoing')} ${sp.label}` }];
+  }
+  function handleDoorAfterArrive() {
+    if (academy.isExitOpen()) {
+      setBubble(t('play.doorOpen'));
+      speak('The door is open!');
+      sfx.sfxDoor();
+      if (state.phase === 'exit' && !state.finished) setTimeout(() => { if (!cancelled && state.phase === 'exit' && !state.finished) escapeRun(); }, 800);
+    } else {
+      setBubble(t('play.doorLocked', { have: state.stamps, goal }));
+      speak('The door is locked.');
+      sfx.sfxWrong();
+      restoreBubbleLater(3400);
+    }
+  }
+  function orderSteps(item = 'One iced latte, please!') {
+    return [
+      ...spotSteps('cafe'),
+      { type: 'anim', name: 'orderIced', bubble: `🧋 ${item}`, say: item },
+    ];
+  }
+  function tokenSteps(tk) {
+    if (!tk) return [];
+    const label = tk.label || '';
+    switch (tk.t) {
+      case 'stand': return [{ type: 'stand', bubble: `🧍 ${t('play.standing')}` }];
+      case 'sit': {
+        const seat = seatSpotFor(tk.near);
+        return [{ type: 'sit', spot: seat ? seat.id : null, near: tk.near || null, bubble: `🪑 ${t('play.sitting')}` }];
+      }
+      case 'goto': {
+        if (tk.dest === 'door') return [...spotSteps('door'), { type: 'call', fn: handleDoorAfterArrive }];
+        return spotSteps(tk.dest);
+      }
+      case 'look': {
+        if (tk.dest) return [...spotSteps(tk.dest), { type: 'anim', name: 'look', dur: 2.0, bubble: `👀 ${label}` }];
+        return [{ type: 'anim', name: 'look', faceCamera: true, bubble: `👀 ${label}` }];
+      }
+      case 'point': {
+        if (tk.dest) return [...spotSteps(tk.dest), { type: 'anim', name: 'point', dur: 1.8, bubble: `👉 ${label}` }];
+        return [{ type: 'anim', name: 'point', faceCamera: true, bubble: `👉 ${label}` }];
+      }
+      case 'wave': return [{ type: 'anim', name: 'greet', faceCamera: true, bubble: `👋 ${t('play.waving')}`, say: 'Hello!' }];
+      case 'jump': return [{ type: 'anim', name: 'jump', faceCamera: true, bubble: `🦘 ${t('play.jump')}`, say: 'Jump!' }];
+      case 'clap': return [{ type: 'anim', name: 'clap', faceCamera: true, bubble: `👏 ${t('play.clap')}`, say: 'Clap your hands!' }];
+      case 'raiseHand': return [{ type: 'anim', name: 'raiseHand', faceCamera: true, bubble: `🙋 ${t('play.raiseHand')}`, say: 'Raise your hand.' }];
+      case 'turnAround': return [{ type: 'anim', name: 'turnAround', bubble: `🔄 ${t('play.turnAround')}`, say: 'Turn around.' }];
+      case 'thank': return [{ type: 'anim', name: 'thank', faceCamera: true, bubble: `🙏 ${t('play.thanks')}`, say: 'Thank you!' }];
+      case 'bow': return [{ type: 'anim', name: 'bow', faceCamera: true, bubble: `🙇 ${label}`, say: 'Thank you very much.' }];
+      case 'openBook': return [{ type: 'anim', name: 'openBook', faceCamera: true, bubble: `📖 ${t('play.openBook')}`, say: 'Open your book.' }];
+      case 'read': return [{ type: 'anim', name: 'openBook', faceCamera: true, bubble: `📖 ${label}`, say: 'Let us read.' }];
+      case 'drink': return [{ type: 'anim', name: 'drinkWater', faceCamera: true, bubble: `🥤 ${t('play.drink')}`, say: 'Drink water.' }];
+      case 'order': return orderSteps(tk.item || 'One iced latte, please!');
+      case 'passport': return [...spotSteps('airport'), { type: 'anim', name: 'showPassport', bubble: `🛂 ${t('play.showPassport')}`, say: 'Here is my passport.' }];
+      case 'checkinBag': return [...spotSteps('airport'), { type: 'anim', name: 'checkinBag', bubble: `🧳 ${t('play.checkinBag')}`, say: 'I would like to check in my bag.' }];
+      case 'askReceipt': return [...spotSteps('cafe'), { type: 'anim', name: 'askReceipt', bubble: `🧾 ${t('play.askReceipt')}`, say: 'Can I get a receipt, please?' }];
+      case 'askWifi': return [...spotSteps('reception'), { type: 'anim', name: 'askWifi', bubble: `📶 ${t('play.askWifi')}`, say: 'What is the Wi-Fi password?' }];
+      case 'findRestroom': return [...spotSteps('reception'), { type: 'anim', name: 'findRestroom', bubble: `🚻 ${t('play.findRestroom')}`, say: 'Where is the restroom?' }];
+      case 'borrowPen': return [...spotSteps('teacher_desk'), { type: 'anim', name: 'borrowPen', bubble: `🖊️ ${t('play.borrowPen')}`, say: 'Can I borrow a pen?' }];
+      case 'present': return [...spotSteps('board'), { type: 'anim', name: 'present', dur: 2.8, bubble: `🎤 ${t('play.present')}`, say: 'I would like to give a presentation.' }];
+      case 'bye': return [...spotSteps('door'), { type: 'anim', name: 'bye', bubble: `👋 ${t('play.bye')}`, say: 'See you next class!' }];
+      case 'startQuiz': return [{ type: 'call', fn: () => openQuickQuiz() }];
+      case 'stop': return [];
+      default: return [];
+    }
+  }
+  function tokensToSteps(tokens) {
+    const steps = [];
+    tokens.forEach((tk) => {
+      if (!tk || tk.t === 'stop') return;
+      tokenSteps(tk).forEach((s) => {
+        const last = steps[steps.length - 1];
+        // 같은 목적지로 연달아 걷는 중복 스텝은 하나로 합침 (예: go to the board + point)
+        if (last && s.type === 'walk' && last.type === 'walk' && s.spot && last.spot === s.spot) return;
+        steps.push(s);
+      });
+    });
+    return steps;
+  }
+  function cancelCommands() { runner.cancel(); runner.state.hold = false; }
+  function runTokens(tokens, opts = {}) {
+    if (cancelled || state.finished) return;
+    if (!tokens || !tokens.length) return;
+    if (tokens.length === 1 && tokens[0].t === 'stop') {
+      cancelCommands(); stopMoving();
+      setBubble(`⏹️ ${t('play.cmdStop')}`);
+      return;
+    }
+    const steps = tokensToSteps(tokens);
+    if (!steps.length) return;
+    stopMoving();
+    runner.state.hold = false;
+    runner.run(steps, { onDone: opts.onDone || null });
+  }
+
+  // 미션 문장 ↔ 체인 토큰 매칭
+  function missionTokenTypes(actionId) {
+    const map = {
+      sitDown: ['sit'], standUp: ['stand'], waveHello: ['wave'], openBook: ['openBook'], drinkWater: ['drink'],
+      clapHands: ['clap'], raiseHand: ['raiseHand'], turnAround: ['turnAround'], jumpUp: ['jump'], sayThankYou: ['thank'],
+      orderIcedLatte: ['order'], showPassport: ['passport'], askReceipt: ['askReceipt'], checkinBag: ['checkinBag'],
+      findRestroom: ['findRestroom'], takeSeatWindow: ['sit'], askWifi: ['askWifi'], borrowPen: ['borrowPen'],
+      givePresentation: ['present'], seeYouNextClass: ['bye'],
+    };
+    return map[actionId] || [actionId];
+  }
+  function isMissionToken(actionId, tk) {
+    if (!tk) return false;
+    return missionTokenTypes(actionId).includes(tk.t);
+  }
+  function splitMissionTokens(action, tokens) {
+    const idx = tokens.findIndex((tk) => isMissionToken(action.id, tk));
+    if (idx < 0) return { missionToken: null, before: [], extra: tokens };
+    const missionToken = tokens[idx];
+    const before = tokens.slice(0, idx).filter((tk) => !isMissionToken(action.id, tk));
+    const extra = tokens.slice(idx + 1).filter((tk) => !isMissionToken(action.id, tk));
+    return { missionToken, before, extra };
+  }
+  function handleCommandHeard(alts) {
+    const list = (Array.isArray(alts) ? alts : [alts]).filter(Boolean).map(String);
+    const text = list[0] || '';
+    if (!list.length) return;
+    if (state.phase === 'mission') {
+      const a = actions[state.idx];
+      for (const alt of list) {
+        const tokens = parseChain(alt);
+        if (a && matchSpoken(alt, a)) {
+          const { missionToken, before, extra } = splitMissionTokens(a, tokens);
+          successAction(alt, { beforeTokens: before, extraTokens: extra, missionToken });
+          return;
+        }
+        if (tokens.length) { setBubble(`${t('play.cmdHeard')}${alt}`); runTokens(tokens); return; }
+      }
+      sfx.sfxWrong();
+      setBubble(`${t('play.tryAgain')} (${text})`);
+      return;
+    }
+    for (const alt of list) {
+      const tokens = parseChain(alt);
+      if (tokens.length) { setBubble(`${t('play.cmdHeard')}${alt}`); runTokens(tokens); return; }
+    }
+    sfx.sfxWrong();
+    setBubble(`${t('play.tryAgain')} (${text})`);
+  }
+
   function runCommand(id) {
     if (cancelled || state.finished) return;
     clearTimeout(bubbleTimer);
-    const zone = ZONE_SPOTS[id];
-    if (zone) {
-      setBubble(t(zone.bubbleKey));
-      speak(zone.say);
-      avatar.walkTo(zone.x, zone.z, { onArrive: () => { if (!cancelled) avatar.faceTo(zone.look[0], zone.look[1], true); } });
-      restoreBubbleLater(3200);
-      return;
-    }
-    if (id === 'openDoor') {
-      const ex = academy.exitPosition;
-      avatar.walkTo(ex.x - 0.6, ex.z + 0.4, { onArrive: () => { if (!cancelled) avatar.faceTo(ex.x + 1.5, ex.z, true); } });
-      if (academy.isExitOpen()) {
-        setBubble(t('play.doorOpen'));
-        speak('The door is open!');
-        sfx.sfxDoor();
-        if (state.phase === 'exit' && !state.finished) setTimeout(() => { if (!cancelled && state.phase === 'exit' && !state.finished) escapeRun(); }, 800);
-      } else {
-        setBubble(t('play.doorLocked', { have: state.stamps, goal }));
-        speak('The door is locked.');
-        sfx.sfxWrong();
-        restoreBubbleLater(3400);
-      }
-      return;
-    }
+    if (id === 'startQuiz') { openQuickQuiz(); return; }
+    if (id === 'openDoor') { runTokens([{ t: 'goto', dest: 'door' }]); return; }
     if (id === 'checkExit') {
-      const ex = academy.exitPosition;
-      avatar.faceTo(ex.x, ex.z, true);
       const open = academy.isExitOpen();
       setBubble(open ? t('play.exitStatusOpen') : t('play.exitStatusLocked', { have: state.stamps, goal }));
       speak(open ? 'The exit is open.' : 'The exit is locked.');
       restoreBubbleLater(3000);
       return;
     }
-    if (id === 'startQuiz') { openQuickQuiz(); return; }
+    const map = { gotoCafe: 'cafe', gotoAirport: 'airport', gotoBooth: 'booth', gotoReception: 'reception' };
+    if (map[id]) {
+      const zone = ZONE_SPOTS[id];
+      if (zone) { setBubble(t(zone.bubbleKey)); speak(zone.say); }
+      runTokens([{ t: 'goto', dest: map[id] }]);
+      restoreBubbleLater(3200);
+      return;
+    }
     if (id === 'sitDown') {
       if (state.phase === 'mission' && actions[state.idx] && actions[state.idx].id === 'sitDown') { successAction('Sit down'); return; }
-      avatar.play('sit'); setBubble('🪑 Sit down!'); speak('Sit down.'); restoreBubbleLater(2200); return;
+      runTokens([{ t: 'sit', emoji: '🪑', label: 'Sit down' }]);
+      return;
     }
     if (id === 'standUp') {
       if (state.phase === 'mission' && actions[state.idx] && actions[state.idx].id === 'standUp') { successAction('Stand up'); return; }
-      avatar.play('stand'); setBubble('🧍 Stand up!'); speak('Stand up.'); restoreBubbleLater(2200); return;
+      runTokens([{ t: 'stand', emoji: '🧍', label: 'Stand up' }]);
+      return;
     }
   }
 
@@ -451,11 +841,13 @@ export function mountPlay(root, { room, onExit }) {
     panel.querySelector('#pg-fallback').addEventListener('click', showFallback);
     if (state.idx === 0) setBubble(t('play.sayThis'));
     highlightMarker(state.idx);
-    // 아바타는 스테이션 근처로 이동해 대기
-    const spot = SPOTS[state.idx % SPOTS.length];
-    avatar.walkTo(spot.x, spot.z + 0.55, {});
-    // 카메라 쪽(+z)을 바라보게 해서 아바타의 행동이 정면으로 보이게
-    avatar.faceTo(spot.x * 0.35, spot.z + 0.55 + 6, true);
+    // 아바타는 스테이션 근처로 이동해 대기 (정밀 동선 실행 중에는 방해하지 않음)
+    if (!runner.busy && !avatar.seated) {
+      const spot = SPOTS[state.idx % SPOTS.length];
+      avatar.walkTo(spot.x, spot.z + 0.55, {});
+      // 카메라 쪽(+z)을 바라보게 해서 아바타의 행동이 정면으로 보이게
+      avatar.faceTo(spot.x * 0.35, spot.z + 0.55 + 6, true);
+    }
   }
 
   function showFallback() {
@@ -483,8 +875,35 @@ export function mountPlay(root, { room, onExit }) {
     }));
   }
 
-  // ---------- 행동 성공 ----------
-  function successAction(spokenText) {
+  // ---------- 행동 성공 (정밀 동선 체인으로 실행) ----------
+  function actionSteps(a, missionToken) {
+    const say = a.en;
+    switch (a.id) {
+      case 'sitDown': return [{ type: 'sit', bubble: `🪑 ${t('play.sitting')}` }];
+      case 'standUp': return [{ type: 'stand', bubble: `🧍 ${t('play.standing')}` }];
+      case 'waveHello': return [{ type: 'anim', name: 'greet', faceCamera: true, bubble: `👋 ${say}`, say }];
+      case 'openBook': return [{ type: 'anim', name: 'openBook', faceCamera: true, bubble: `📖 ${say}`, say }];
+      case 'drinkWater': return [{ type: 'anim', name: 'drinkWater', faceCamera: true, bubble: `🥤 ${say}`, say }];
+      case 'clapHands': return [{ type: 'anim', name: 'clap', faceCamera: true, bubble: `👏 ${say}`, say }];
+      case 'raiseHand': return [{ type: 'anim', name: 'raiseHand', faceCamera: true, bubble: `🙋 ${say}`, say }];
+      case 'turnAround': return [{ type: 'anim', name: 'turnAround', bubble: `🔄 ${say}`, say }];
+      case 'jumpUp': return [{ type: 'anim', name: 'jump', faceCamera: true, bubble: `🦘 ${say}`, say }];
+      case 'sayThankYou': return [{ type: 'anim', name: 'thank', faceCamera: true, bubble: `🙏 ${say}`, say }];
+      case 'orderIcedLatte': return orderSteps((missionToken && missionToken.item) || 'One iced latte, please!');
+      case 'showPassport': return [...spotSteps('airport'), { type: 'anim', name: 'showPassport', bubble: `🛂 ${say}`, say: 'Here is my passport.' }];
+      case 'askReceipt': return [...spotSteps('cafe'), { type: 'anim', name: 'askReceipt', bubble: `🧾 ${say}`, say: 'Can I get a receipt, please?' }];
+      case 'checkinBag': return [...spotSteps('airport'), { type: 'anim', name: 'checkinBag', bubble: `🧳 ${say}`, say: 'I would like to check in my bag.' }];
+      case 'findRestroom': return [...spotSteps('reception'), { type: 'anim', name: 'findRestroom', bubble: `🚻 ${say}`, say: 'Where is the restroom?' }];
+      case 'takeSeatWindow': return [{ type: 'sit', near: 'window', bubble: `🪑 ${t('play.sitting')}` }];
+      case 'askWifi': return [...spotSteps('reception'), { type: 'anim', name: 'askWifi', bubble: `📶 ${say}`, say: 'What is the Wi-Fi password?' }];
+      case 'borrowPen': return [...spotSteps('teacher_desk'), { type: 'anim', name: 'borrowPen', bubble: `🖊️ ${say}`, say: 'Can I borrow a pen?' }];
+      case 'givePresentation': return [...spotSteps('board'), { type: 'anim', name: 'present', dur: 2.8, bubble: `🎤 ${say}`, say: 'I would like to give a presentation.' }];
+      case 'seeYouNextClass': return [...spotSteps('door'), { type: 'anim', name: 'bye', bubble: `👋 ${say}`, say: 'See you next class!' }];
+      default: return [{ type: 'anim', name: a.anim, faceCamera: true, bubble: `${a.emoji} ${say}`, say }];
+    }
+  }
+
+  function successAction(spokenText, opts = {}) {
     if (state.phase !== 'mission') return;
     stopListen();
     stopCmdListen();
@@ -494,21 +913,31 @@ export function mountPlay(root, { room, onExit }) {
     state.phase = 'acting';
     panel.querySelectorAll('button').forEach((b) => { b.disabled = true; });
     setBubble(`${a.emoji} ${t('play.avatarDoing')}`);
-    avatar.faceTo(avatar.root.position.x * 0.35, avatar.root.position.z + 6, true);
-    speak(a.en);
-    avatar.play(a.anim, {
-      onEnd: () => {
+    stopMoving();
+    runner.state.hold = true;
+    const steps = [...tokensToSteps(opts.beforeTokens || []), ...actionSteps(a, opts.missionToken || null)];
+    let finished = false;
+    const finish = () => {
+      if (finished || cancelled) return;
+      finished = true;
+      runner.state.hold = false;
+      state.stamps++;
+      state.missions.push({ id: a.id, en: a.en, ko: a.ko });
+      renderStamps();
+      sfx.sfxStamp();
+      burstEmoji(a.emoji);
+      setBubble(`${t('play.stampPlus')} 🎉`);
+      const prog = panel.querySelector('.pp-progress i');
+      if (prog) prog.style.width = `${Math.min(100, (state.stamps / goal) * 100)}%`;
+      const extra = opts.extraTokens || [];
+      setTimeout(() => {
         if (cancelled) return;
-        state.stamps++;
-        state.missions.push({ id: a.id, en: a.en, ko: a.ko });
-        renderStamps();
-        sfx.sfxStamp();
-        burstEmoji(a.emoji);
-        setBubble(`${t('play.stampPlus')} 🎉`);
-        const prog = panel.querySelector('.pp-progress i');
-        if (prog) prog.style.width = `${Math.min(100, (state.stamps / goal) * 100)}%`;
-        setTimeout(() => { if (!cancelled) renderQuiz(); }, 480);
-      },
+        renderQuiz();
+        if (extra.length) setTimeout(() => { if (!cancelled) runTokens(extra); }, 650);
+      }, 480);
+    };
+    runner.run(steps, { onDone: finish }).then((ok) => {
+      if (!ok && !cancelled && state.phase === 'acting' && !finished) finish();
     });
   }
 
@@ -614,8 +1043,11 @@ export function mountPlay(root, { room, onExit }) {
         <button class="btn btn-green btn-big" id="pg-exit-go" style="width:100%">${esc(t('play.exitBtn'))}</button>
       </div>`;
     panel.querySelector('#pg-exit-go').addEventListener('click', escapeRun);
-    avatar.walkTo(academy.exitPosition.x - 0.4, academy.exitPosition.z + 0.3, {});
-    avatar.faceTo(academy.exitPosition.x + 2, academy.exitPosition.z, true);
+    if (avatar.seated) avatar.standInstant();
+    if (!runner.busy) {
+      avatar.walkTo(academy.exitPosition.x - 0.4, academy.exitPosition.z + 0.3, {});
+      avatar.faceTo(academy.exitPosition.x + 2, academy.exitPosition.z, true);
+    }
     setTimeout(() => { if (!cancelled) speak('You escaped! Great job!'); }, 400);
   }
 
@@ -691,7 +1123,10 @@ export function mountPlay(root, { room, onExit }) {
     exitHint.classList.remove('open');
     root.querySelector('#pg-score').textContent = '0';
     buildMarkers(); renderStamps(); renderMission();
+    stopMoving(); cancelCommands(); move.keys.clear();
+    avatar.standInstant();
     avatar.root.position.set(0.2, 0, 1.6);
+    avatar.root.rotation.y = 0;
     avatar.play('idle');
   }
 
@@ -700,7 +1135,7 @@ export function mountPlay(root, { room, onExit }) {
     if (onExit) onExit(); else location.hash = '#/';
   }
 
-  root.querySelector('#pg-back').addEventListener('click', leave);
+  root.querySelector('#pg-home').addEventListener('click', leave);
   root.querySelector('#pg-sound').addEventListener('click', (e) => {
     sfx.setMuted(!sfx.isMuted());
     e.currentTarget.textContent = sfx.isMuted() ? '🔇' : '🔊';
@@ -709,9 +1144,30 @@ export function mountPlay(root, { room, onExit }) {
     const { triggerInstall } = await import('../core/pwa.js');
     triggerInstall();
   });
-  // 말로 이동·행동 명령 바 (원클릭 칩 폴백 + 말로 명령 마이크)
+  // 말로 이동·행동 명령 바 (원클릭 칩 폴백 + 말로 명령 마이크 + 복합 명령 입력창)
   root.querySelectorAll('.cmd-chip').forEach((b) => b.addEventListener('click', () => runCommand(b.dataset.cmd)));
   root.querySelector('#pg-cmd-mic').addEventListener('click', startCmdListen);
+  root.querySelectorAll('.cs-btn').forEach((b) => b.addEventListener('click', () => setCtrlMode(b.dataset.ctrl)));
+  {
+    const chipsEl = root.querySelector('#pg-chain-chips');
+    if (chipsEl) {
+      chipsEl.innerHTML = CHAIN_CHIPS.map((c) => `<button type="button" class="vb-chip" data-chain="${esc(c.text)}">${esc(c.chip)}</button>`).join('');
+      chipsEl.querySelectorAll('.vb-chip').forEach((b) => b.addEventListener('click', () => {
+        setBubble(`${t('play.cmdHeard')}${b.dataset.chain}`);
+        handleCommandHeard([b.dataset.chain]);
+      }));
+    }
+    const form = root.querySelector('#pg-cmd-form');
+    const input = root.querySelector('#pg-cmd-input');
+    if (form) form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const txt = (input.value || '').trim();
+      if (!txt) return;
+      input.value = '';
+      setBubble(`${t('play.cmdHeard')}${txt}`);
+      handleCommandHeard([txt]);
+    });
+  }
 
   // 타이머
   timerId = setInterval(() => {
@@ -728,6 +1184,15 @@ export function mountPlay(root, { room, onExit }) {
     stopListen();
     stopCmdListen();
     stopSpeak();
+    cancelCommands();
+    move.keys.clear();
+    window.removeEventListener('keydown', onKeyDown, true);
+    window.removeEventListener('keyup', onKeyUp, true);
+    window.removeEventListener('blur', onWindowBlur);
+    window.removeEventListener('resize', layoutDesktopPanel);
+    canvasEl.removeEventListener('pointerdown', onCanvasDown);
+    canvasEl.removeEventListener('pointerup', onCanvasUp);
+    runner.dispose();
     orbit.dispose();
     engine.dispose();
     tex.disposeAll();
@@ -744,9 +1209,11 @@ export function mountPlay(root, { room, onExit }) {
   }, 7000);
 
   // 시작
+  applyCtrlMode(ctrlMode);
   renderMission();
   setTimeout(() => { if (!cancelled) { bubble.classList.remove('hide'); } }, 100);
   if (window.innerWidth >= 981) panel.classList.add('desktop');
+  layoutDesktopPanel();
 
   // QA · 개발용 퀵 점프 (스탬프 10개 채운 출구 오픈 상태로)
   function skipToExit() {
@@ -755,7 +1222,23 @@ export function mountPlay(root, { room, onExit }) {
     renderStamps(); openExit();
   }
 
-  return { cleanup, debug: { state, engine, runCommand, matchCommand, skipToExit, get question() { return currentQ; }, get round() { return round; }, get actions() { return actions; }, get academy() { return academy; }, get avatar() { return avatar; } } };
+  return {
+    cleanup,
+    debug: {
+      state, engine, runCommand, matchCommand, skipToExit, runner, orbit, parseChain, move,
+      get question() { return currentQ; },
+      get round() { return round; },
+      get actions() { return actions; },
+      get academy() { return academy; },
+      get avatar() { return avatar; },
+      get ctrlMode() { return ctrlMode; },
+      setCtrlMode,
+      runCommandText(text) { const tokens = parseChain(text); if (tokens.length) runTokens(tokens); return tokens; },
+      spoken(text, alts = null) { handleSpoken(text, alts || [text]); },
+      commandSpoken(text) { handleCommandHeard(Array.isArray(text) ? text : [text]); },
+      stop() { stopMoving(); cancelCommands(); },
+    },
+  };
 }
 
 function shuffle(arr) {

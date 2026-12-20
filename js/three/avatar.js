@@ -223,6 +223,8 @@ export function createAvatar(opts = {}) {
   let pose = { ...IDLE };
   let target = { ...IDLE };
   let anim = { name: 'idle', t: 0, dur: 0, onEnd: null };
+  let sitLift = 0;      // 좌판 높이 보정 (의자 좌판 y - 0.46)
+  let seated = false;   // 의자에 앉아 있는 상태 (sitHold 유지)
 
   function setProps(visibleList) {
     Object.entries(props).forEach(([k, p]) => { p.visible = visibleList.includes(k); });
@@ -246,7 +248,7 @@ export function createAvatar(opts = {}) {
     },
     sit: (p, ph) => {
       const k = Math.min(1, ph * 2.4);
-      p.hipY = 0.88 - 0.34 * k;
+      p.hipY = 0.88 - 0.34 * k + sitLift * k;
       p.thighRX = 1.45 * k; p.thighLX = 1.45 * k;
       p.kneeRX = -1.45 * k; p.kneeLX = -1.45 * k;
       p.torsoX = 0.06 + 0.04 * k;
@@ -254,12 +256,42 @@ export function createAvatar(opts = {}) {
       p.elRX = -0.7 * k; p.elLX = -0.7 * k;
       p.shRZ = 0.22; p.shLZ = -0.22;
     },
+    sitHold: (p, ph, t) => {
+      p.hipY = 0.88 - 0.34 + sitLift;
+      p.thighRX = 1.45; p.thighLX = 1.45; p.kneeRX = -1.45; p.kneeLX = -1.45;
+      p.torsoX = 0.10 + Math.sin(t * 1.25) * 0.012;
+      p.shRX = 0.5; p.shLX = 0.5; p.elRX = -0.7; p.elLX = -0.7;
+      p.shRZ = 0.22; p.shLZ = -0.22;
+      p.headY = Math.sin(t * 0.7) * 0.12;
+      p.headX = Math.sin(t * 1.1) * 0.025;
+    },
     stand: (p, ph) => {
       const k = 1 - Math.min(1, ph * 2.2);
-      p.hipY = 0.88 - 0.34 * k;
+      p.hipY = 0.88 - 0.34 * k + sitLift * k;
       p.thighRX = 1.45 * k; p.thighLX = 1.45 * k;
       p.kneeRX = -1.45 * k; p.kneeLX = -1.45 * k;
-      p.torsoX = 0.04;
+      p.torsoX = 0.04 + 0.06 * k;
+    },
+    point: (p, ph) => {
+      const k = Math.min(1, ph * 3);
+      p.shRX = -1.55 * k; p.shRZ = 0.1; p.elRX = -0.05;
+      p.shLX = 0.1; p.elLX = -0.3;
+      p.headY = 0.08; p.torsoX = 0.03;
+      p.rootY = Math.abs(Math.sin(ph * Math.PI * 2)) * 0.012;
+    },
+    look: (p, ph, t) => {
+      p.headY = Math.sin(t * 2.2) * 0.55;
+      p.headX = 0.05 + Math.sin(t * 1.1) * 0.05;
+      p.torsoY = Math.sin(t * 2.2) * 0.18;
+      p.shRX = 0.06; p.shLX = 0.06;
+    },
+    bow: (p, ph) => {
+      const bow = Math.max(0, Math.sin(Math.min(1, ph * 1.12) * Math.PI));
+      p.torsoX = 0.05 + 0.72 * bow;
+      p.headX = 0.12 + 0.35 * bow;
+      p.hipY = 0.88 - 0.04 * bow;
+      p.shRX = 0.25 * bow; p.shLX = 0.25 * bow; p.elRX = -0.3; p.elLX = -0.3;
+      p.thighRX = -0.12 * bow; p.thighLX = -0.12 * bow;
     },
     greet: (p, ph) => {
       const w = Math.sin(ph * Math.PI * 6);
@@ -424,6 +456,10 @@ export function createAvatar(opts = {}) {
     idle: { props: [], dur: 0, loop: true },
     walk: { props: [], dur: 0, loop: true },
     listen: { props: [], dur: 0, loop: true },
+    sitHold: { props: [], dur: 0, loop: true },
+    point: { props: [], dur: 2.0 },
+    look: { props: [], dur: 2.2 },
+    bow: { props: [], dur: 2.2 },
     sit: { props: [], dur: 1.4 },
     stand: { props: [], dur: 1.2 },
     greet: { props: [], dur: 2.0 },
@@ -450,13 +486,43 @@ export function createAvatar(opts = {}) {
 
   function play(name, { onEnd = null } = {}) {
     const meta = ANIM_META[name] || ANIM_META.idle;
+    if (name !== 'sit' && name !== 'sitHold') seated = false;
     if (name === 'turnAround' && faceTargetY == null) faceTargetY = root.rotation.y;
     anim = { name: ANIMS[name] ? name : 'idle', t: 0, dur: meta.dur, onEnd, loop: !!meta.loop, startT: null, spin: name === 'turnAround' };
     setProps(meta.props || []);
     if (name === 'celebrate') { setProps([]); }
   }
-  function stop(propsClear = true) {
+  // 의자 좌판 높이(seatY)에 맞춰 정확히 앉기 → 앉은 자세 유지 (sitHold)
+  function sit(seatY = 0.485, { onEnd = null } = {}) {
+    sitLift = Math.max(-0.04, Math.min(0.42, (Number(seatY) || 0.485) - 0.46));
+    seated = true;
+    anim = {
+      name: 'sit', t: 0, dur: ANIM_META.sit.dur, loop: false, startT: null,
+      onEnd: () => {
+        if (!seated) { onEnd && onEnd(); return; }
+        anim = { name: 'sitHold', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
+        setProps([]);
+        onEnd && onEnd();
+      },
+    };
+    setProps([]);
+  }
+  function standUp({ onEnd = null } = {}) {
+    seated = false;
+    faceTargetY = null;
+    play('stand', { onEnd: () => { sitLift = 0; onEnd && onEnd(); } });
+  }
+  function standInstant() {
+    seated = false; sitLift = 0; faceTargetY = null;
     anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
+    setProps([]);
+  }
+  function stop(propsClear = true) {
+    if (seated) {
+      anim = { name: 'sitHold', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
+    } else {
+      anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
+    }
     if (propsClear) setProps([]);
   }
 
@@ -469,10 +535,38 @@ export function createAvatar(opts = {}) {
     if (dist < 0.05) { onArrive && onArrive(); return; }
     move.active = true; move.from.copy(from); move.to.set(x, from.y, z);
     move.t = 0; move.startT = null; move.dur = Math.max(0.35, dist / speed); move.onArrive = onArrive;
+    faceTargetY = null;
     anim = { name: 'walk', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
     setProps([]);
   }
+  // 자유 이동 시작 시 자동 이동(walkTo)을 즉시 취소
+  function cancelMove() {
+    move.active = false; move.onArrive = null;
+    if (anim.name === 'walk' && !anim.dur) {
+      anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
+    }
+  }
+  // 제자리 걷기 애니메이션 on/off (키·방향패드·정밀 이동에서 사용). 행동 애니메이션(유한 길이)은 방해하지 않음
+  function setWalking(on) {
+    if (on) {
+      if (anim.name !== 'walk' && !anim.dur) {
+        anim = { name: 'walk', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
+        setProps([]);
+      }
+    } else if (anim.name === 'walk' && !move.active) {
+      anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
+    }
+  }
   let faceTargetY = null;
+  function faceDir(angle, dt = 0.16) {
+    faceTargetY = null;
+    root.rotation.y = lerpAngle(root.rotation.y, angle, Math.min(1, dt * 10));
+  }
+  function faceAngle(yaw, smooth = true) {
+    if (!smooth) { root.rotation.y = yaw; faceTargetY = yaw; return; }
+    faceTargetY = yaw;
+  }
+  function clearFace() { faceTargetY = null; }
   function faceTo(x, z, smooth = true) {
     const a = Math.atan2(x - root.position.x, z - root.position.z);
     if (!smooth) { root.rotation.y = a; faceTargetY = a; return; }
@@ -495,6 +589,7 @@ export function createAvatar(opts = {}) {
       if (k >= 1) {
         move.active = false;
         const cb = move.onArrive; move.onArrive = null;
+        if (anim.name === 'walk') anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
         if (cb) cb();
       }
     }
@@ -503,7 +598,7 @@ export function createAvatar(opts = {}) {
     const at = Math.max(0, t - anim.startT);
     const p = { ...IDLE };
     const fn = ANIMS[anim.name] || ANIMS.idle;
-    const ph = anim.dur ? Math.min(1, at / anim.dur) : (at * 0.5) % 1;
+    const ph = anim.dur ? Math.min(1, at / anim.dur) : (anim.name === 'walk' ? (at * 1.85) % 1 : (at * 0.5) % 1);
     fn(p, ph, t);
     // 부드럽게 보간
     const s = Math.min(1, dt * (anim.name === 'walk' ? 14 : 10));
@@ -554,5 +649,5 @@ export function createAvatar(opts = {}) {
   root.position.set(0, 0, 0);
   root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
 
-  return { root, play, stop, walkTo, faceTo, update, props, get animName() { return anim.name; }, get animT() { return anim.t; }, get animDur() { return anim.dur; }, setShirtColor(c) { mShirt.color.set(c); } };
+  return { root, play, stop, walkTo, faceTo, faceAngle, clearFace, faceDir, cancelMove, setWalking, sit, standUp, standInstant, update, props, get animName() { return anim.name; }, get animT() { return anim.t; }, get animDur() { return anim.dur; }, get moveActive() { return move.active; }, get seated() { return seated; }, get sitLift() { return sitLift; }, get hipsY() { return hips.position.y; }, setShirtColor(c) { mShirt.color.set(c); } };
 }

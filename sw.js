@@ -1,6 +1,6 @@
 // 영고학원 3D 영어 방탈출 — 서비스 워커 (PWA 앱 설치 · 오프라인 재방문용 핵심 파일 캐시)
 // GitHub Pages 하위 경로(/younggo-3d-escape/)에서도 스코프가 정확히 맞도록 모든 경로를 상대 경로로 씁니다.
-const VERSION = 'younggo3d-v4-2026-12-20-desk2b';
+const VERSION = 'younggo3d-v5-2026-12-20-vmove1';
 const CORE = [
   './',
   './index.html',
