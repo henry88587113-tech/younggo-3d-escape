@@ -17,6 +17,12 @@ export const MORE_GAMES = [
     href: 'https://henry88587113-tech.github.io/animal-hunter-3d/',
     nameKey: 'more.animalName', tagKey: 'more.animalTag', descKey: 'more.animalDesc', footKey: 'more.animalFoot',
   },
+  {
+    id: 'my-home', emoji: '🏠',
+    img: './assets/hub/my-home.jpg',
+    href: 'https://henry88587113-tech.github.io/my-home-3d/',
+    nameKey: 'more.myHomeName', tagKey: 'more.myHomeTag', descKey: 'more.myHomeDesc', footKey: 'more.myHomeFoot',
+  },
 ];
 
 function gameCard(g) {

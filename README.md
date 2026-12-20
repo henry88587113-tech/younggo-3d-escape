@@ -26,7 +26,7 @@
 4. **기본기 · PLAY ON 3D 통합**
    - 상단 헤더 `🏠 홈` → PLAY ON 3D 통합 허브(`https://henry88587113-tech.github.io/playon-3d/#/`), `← PLAY ON 3D` → 대여소(`#/rentals`), 내부 로비는 `🏫 학원 로비`로 구분
    - 7개국어 (`KO · EN · JA · ZH · VI · ID · ES`) + `notranslate` 자동번역 봉인
-   - 히어로 `🎮 다른 영어 3D 게임하러 가기 →` 버튼 → `#/more` 모음 화면 (`🏙️ 리얼 라이프 3D 마을` · `🐾 AI 동물 헌터 3D`, 새 게임은 `js/screens/more.js`의 `MORE_GAMES` 배열에 1줄 추가)
+   - 히어로 `🎮 다른 영어 3D 게임하러 가기 →` 버튼 → `#/more` 모음 화면 (`🏙️ 리얼 라이프 3D 마을` · `🐾 AI 동물 헌터 3D` · `🏠 우리 집 · 일상 3D`, 새 게임은 `js/screens/more.js`의 `MORE_GAMES` 배열에 1줄 추가)
    - PWA `📲 앱 설치` (`manifest.webmanifest` + `sw.js` + 192/512 아이콘 + iOS/Android/PC 안내 모달)
 
 ## 📸 사진 · 라이선스
