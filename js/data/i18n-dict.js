@@ -451,4 +451,8 @@ export const DICT = {
   'play.borrowPen': ["펜을 빌려요", "Borrow a pen", "ペンを借ります", "借一支笔", "Mượn một cây bút", "Pinjam pulpen", "Pide un bolígrafo"],
   'play.present': ["발표해요", "Give a presentation", "発表します", "做发表", "Thuyết trình", "Presentasi", "Haz una presentación"],
   'play.bye': ["다음 수업에 만나요", "See you next class", "次の授業で会いましょう", "下节课见", "Hẹn gặp buổi sau", "Sampai jumpa di kelas berikutnya", "Nos vemos en la próxima clase"],
+  // ---------- 20261220-uxfix1: 모바일 심플 내비게이션 패널 토글 ----------
+  'ux.showPanel': ['▲ 펼치기', '▲ Expand', '▲ 開く', '▲ 展开', '▲ Mở rộng', '▲ Buka', '▲ Ampliar'],
+  'ux.hidePanel': ['▼ 접기', '▼ Collapse', '▼ 閉じる', '▼ 收起', '▼ Thu gọn', '▼ Tutup', '▼ Cerrar'],
+
 };

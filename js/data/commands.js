@@ -57,6 +57,10 @@ const DEST_KEYS = [
 
 const VERB_KEYS = [
   ['stop', ['stop', 'freeze', 'halt']],
+  ['dirLeft', ['turn left', 'go left', 'walk left', 'step left', 'move left', 'left']],
+  ['dirRight', ['turn right', 'go right', 'walk right', 'step right', 'move right', 'right']],
+  ['dirForward', ['go forward', 'walk forward', 'move forward', 'go straight', 'forward', 'straight', 'ahead']],
+  ['dirBack', ['go back', 'walk back', 'go backward', 'move back', 'backward', 'back']],
   ['stand', ['stand up', 'get up', 'standup', 'stand']],
   ['sit', ['sit down', 'sit on the chair', 'take a seat', 'sit']],
   ['wave', ['wave hello', 'wave', 'say hello', 'greet']],
@@ -108,6 +112,15 @@ function padText(text) {
  * @returns {Array<object>} 예: "Stand up and go to the board" → [{t:'stand'},{t:'goto',dest:'board'},{t:'point'}]
  */
 export function parseChain(text) {
+  // 한국어 방향 명령도 지원("왼쪽으로가", "앞으로가", "멈춰") — 영어 사이트에서도 한국어 입력 OK
+  const koRaw = String(text || '').toLowerCase();
+  if (/[가-힣]/.test(koRaw) && !/[a-z]/.test(koRaw)) {
+    if (/멈춰|멈춰줘|멈춰요|정지|스톱|그만/.test(koRaw)) return [{ t: 'stop', emoji: '⏹️', label: 'Stop' }];
+    if (/왼쪽|왼편|좌회전|좌측/.test(koRaw)) return [{ t: 'walkDir', vec: [-1, 0], emoji: '⬅️', label: 'Go left' }];
+    if (/오른쪽|오른편|우회전|우측/.test(koRaw)) return [{ t: 'walkDir', vec: [1, 0], emoji: '➡️', label: 'Go right' }];
+    if (/앞으로|앞쪽|직진|전진/.test(koRaw)) return [{ t: 'walkDir', vec: [0, 1], emoji: '⬆️', label: 'Go forward' }];
+    if (/뒤로|뒷쪽|뒤쪽|후진|돌아가/.test(koRaw)) return [{ t: 'walkDir', vec: [0, -1], emoji: '⬇️', label: 'Go back' }];
+  }
   const padded = padText(text);
   if (padded.trim().length < 2) return [];
   const cands = [];
@@ -187,6 +200,10 @@ export function parseChain(text) {
     if (cur.t === 'thank') { merged.push({ t: 'thank', emoji: '🙏', label: 'Say thank you' }); continue; }
     if (cur.t === 'bow') { merged.push({ t: 'bow', emoji: '🙇', label: 'Take a bow' }); continue; }
     if (cur.t === 'stand') { merged.push({ t: 'stand', emoji: '🧍', label: 'Stand up' }); continue; }
+    if (cur.t === 'dirLeft') { merged.push({ t: 'walkDir', vec: [-1, 0], emoji: '⬅️', label: 'Go left' }); continue; }
+    if (cur.t === 'dirRight') { merged.push({ t: 'walkDir', vec: [1, 0], emoji: '➡️', label: 'Go right' }); continue; }
+    if (cur.t === 'dirForward') { merged.push({ t: 'walkDir', vec: [0, 1], emoji: '⬆️', label: 'Go forward' }); continue; }
+    if (cur.t === 'dirBack') { merged.push({ t: 'walkDir', vec: [0, -1], emoji: '⬇️', label: 'Go back' }); continue; }
     if (cur.t === 'stop') { merged.push({ t: 'stop', emoji: '⏹️', label: 'Stop' }); continue; }
     if (cur.t === 'startQuiz') { merged.push({ t: 'startQuiz', emoji: '📝', label: 'Start quiz' }); continue; }
     const prev = merged[merged.length - 1];

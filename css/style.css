@@ -659,3 +659,57 @@ table.data tr:hover td { background: #f6faff; }
 .webgl-fallback-note a { color: var(--navy); font-weight: 800; text-decoration: underline; }
 @media (min-width: 560px) { .webgl-fallback-btns { flex-direction: row; } .webgl-fallback-btns .btn { flex: 1; } }
 .fatal-err { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: var(--navy); }
+
+/* ================= 20261220-uxfix1 — 모바일 심플 내비게이션 ================= */
+@media (max-width: 980px) {
+  .play-panel { max-height: 52vh; }
+  .play-panel.m-collapsed { display: none; }
+  .panel-slim { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; width: 100%; border: 0; border-top: 3px solid #ffcf5a; background: #fff; padding: 11px 13px; font-weight: 900; font-size: 12.5px; color: #152a55; text-align: left; box-shadow: 0 -6px 20px rgba(0,0,0,.25); z-index: 21; }
+  .panel-slim .ps-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .panel-slim .ps-act { flex: none; color: #1d4ed8; font-size: 12px; white-space: nowrap; }
+  .panel-slim.is-open { border-radius: 18px 18px 0 0; }
+  .assistant-bubble, .move-hint { display: none !important; }
+  .ctrl-bar { padding: 5px 8px; gap: 4px 6px; }
+  .ctrl-bar .keys-hint { display: none; }
+  .ctrl-bar .vb-chips { display: none; }
+  .cs-btn { padding: 7px 6px; font-size: 11.5px; }
+  .vb-mic { padding: 7px 10px; font-size: 12px; }
+  .vb-input { padding: 7px 10px; font-size: 12px; }
+  .vb-more { padding: 7px 9px; font-size: 10.5px; }
+  .move-dock { right: 8px; bottom: 58px; opacity: .9; }
+  .move-pad { grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 36px); gap: 3px; padding: 5px; border-radius: 16px; background: rgba(8,16,40,.58); box-shadow: 0 4px 12px rgba(0,0,0,.22); }
+  #toast-root { bottom: 60px; }
+}
+
+/* 황금 레퍼런스(독도 전시관) 모바일 비율 통일 — 상단 슬림 1줄 토글 · 3D 80% 뻥 뚫림 */
+.quick-chips { display: none; }
+@media (max-width: 980px) {
+  .ctrl-bar { padding: 4px 8px; gap: 4px; flex-wrap: nowrap; }
+  .ctrl-bar .ctrl-switch { flex: 0 0 auto; width: auto; display: inline-flex; gap: 2px; }
+  .ctrl-bar .keys-hint, .ctrl-bar .vb-chips, .ctrl-bar .vb-more { display: none !important; }
+  .play-page > .cmd-bar, .cmd-bar { display: none !important; }
+  .cs-btn { padding: 6px 9px; font-size: 11px; border-radius: 999px; }
+  .play-page.ctrl-voice .ctrl-bar .voice-bar { position: fixed; left: 8px; right: 8px; bottom: 52px; z-index: 30; display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; padding: 5px 6px; border-radius: 14px; background: rgba(255,255,255,.88); box-shadow: 0 6px 18px rgba(0,0,0,.25); backdrop-filter: blur(6px); }
+  .vb-mic { padding: 7px 10px; font-size: 11.5px; }
+  .vb-form { flex: 1 1 auto; min-width: 0; }
+  .vb-input { padding: 7px 10px; font-size: 12px; }
+  .vb-send { padding: 7px 10px; font-size: 12px; }
+  .move-dock { left: 8px !important; right: auto !important; bottom: 58px !important; }
+  .move-pad { grid-template-columns: repeat(3, 36px) !important; grid-template-rows: repeat(3, 36px) !important; gap: 3px !important; padding: 5px !important; border-radius: 16px !important; }
+  .quick-chips { position: absolute; right: 8px; bottom: 58px; z-index: 9; flex-direction: column; align-items: flex-end; gap: 5px; max-height: 220px; }
+  .quick-chip { display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 999px; background: rgba(255,255,255,.92); color: #152a55; font-weight: 900; font-size: 11px; padding: 6px 10px; box-shadow: 0 3px 10px rgba(0,0,0,.24); white-space: nowrap; backdrop-filter: blur(4px); }
+  .quick-chip:active { transform: scale(.95); }
+  .play-page.ctrl-voice .quick-chips { display: none !important; }
+  .play-page.ctrl-keys .quick-chips { display: flex; }
+  .level-badge, .stamp-bar, .exit-hint { display: none !important; }
+  .assistant-bubble, .move-hint { display: none !important; }
+  .voice-panel { position: fixed; left: 8px; right: 8px; bottom: 102px; width: auto; max-width: none; max-height: 44vh; z-index: 31; }
+  #toast-root { bottom: 110px; }
+}
+
+/* 데스크톱에서는 슬림 바 숨김(모바일 전용) + flex order (play-top1 · ctrl2 · cmd3 · stage4 · slim5 · panel6) */
+.panel-slim { display: none; }
+@media (max-width: 980px) {
+  .play-page > .panel-slim { order: 5; display: flex; }
+  .play-page > .play-panel { order: 6; }
+}

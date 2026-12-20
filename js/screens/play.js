@@ -103,14 +103,57 @@ export function mountPlay(root, { room, onExit }) {
           <button type="button" class="mp-btn mp-down" data-dir="down" aria-label="${esc(t('play.moveBack'))}">▼</button>
         </div>
       </div>
+      <div class="quick-chips" id="pg-quick" aria-label="Quick move"></div>
       <div class="assistant-bubble" id="pg-bubble">${esc(t('play.sayThis'))}</div>
     </div>
+    <button type="button" class="panel-slim" id="pg-panelslim" aria-expanded="false"><span class="ps-text" id="pg-panelslim-text"></span><span class="ps-act" id="pg-panelslim-act"></span></button>
     <div class="play-panel" id="pg-panel"></div>
   </div>`;
 
   const stage = root.querySelector('#pg-stage');
   const canvasWrap = root.querySelector('#pg-canvas');
   const panel = root.querySelector('#pg-panel');
+  // 우하단 빠른 이동 칩 (독도 전시관 퀵 칩 감성) — 학교 장소로 바로 걷기
+  const quickEl = root.querySelector('#pg-quick');
+  function renderQuickChips() {
+    if (!quickEl) return;
+    const items = [['board', '📋', 'Whiteboard'], ['teacher_desk', '🧑‍🏫', "Teacher's desk"], ['bookshelf', '📚', 'Bookshelf'], ['door', '🚪', 'Exit door'], ['cafe', '☕', 'Café']];
+    quickEl.innerHTML = items.map(([d, ic, lb]) => `<button type="button" class="quick-chip" data-qdest="${d}"><span class="qc-ic">${ic}</span>${esc(lb)}</button>`).join('');
+    quickEl.querySelectorAll('.quick-chip').forEach((b) => b.addEventListener('click', () => {
+      try { b.blur(); } catch (_) {}
+      const d = b.dataset.qdest; if (!d || cancelled) return;
+      stopListen(); stopSpeak();
+      cancelCommands(); stopMoving(); move.keys.clear();
+      const it = items.find((x) => x[0] === d) || ['', '📍', d];
+      runTokens([{ t: 'goto', dest: d, emoji: it[1], label: it[2] }]);
+    }));
+  }
+  renderQuickChips();
+  // ---------- 모바일 심플 내비게이션: 하단 패널 기본 접힘(1줄 슬림 바 + ▲ 펼치기) ----------
+  const panelSlim = root.querySelector('#pg-panelslim');
+  const panelSlimText = root.querySelector('#pg-panelslim-text');
+  const panelSlimAct = root.querySelector('#pg-panelslim-act');
+  let panelExpanded = false;
+  function syncPanelSlim() {
+    const el = panel.querySelector('.mission-phrase') || panel.querySelector('.mission-title') || panel.querySelector('.pp-title') || panel.querySelector('.pp-step');
+    const txt = el && el.textContent ? el.textContent.trim() : '';
+    panelSlimText.textContent = txt ? `📍 ${txt}` : '📍';
+  }
+  function applyPanelUi() {
+    const small = window.innerWidth <= 980;
+    panel.classList.toggle('desktop', window.innerWidth >= 981);
+    panel.classList.toggle('m-collapsed', small && !panelExpanded);
+    panelSlim.classList.toggle('is-open', small && panelExpanded);
+    panelSlim.setAttribute('aria-expanded', panelExpanded ? 'true' : 'false');
+    panelSlimAct.textContent = panelExpanded ? t('ux.hidePanel') : t('ux.showPanel');
+    syncPanelSlim();
+  }
+  panelSlim.addEventListener('click', () => { panelExpanded = !panelExpanded; applyPanelUi(); if (panelExpanded) panel.scrollTop = 0; try { panelSlim.blur(); } catch (_) {} });
+  const panelObserver = new MutationObserver(() => syncPanelSlim());
+  panelObserver.observe(panel, { childList: true, subtree: true, characterData: true });
+  function onPanelResize() { applyPanelUi(); }
+  window.addEventListener('resize', onPanelResize);
+  applyPanelUi();
   const bubble = root.querySelector('#pg-bubble');
   const stampBar = root.querySelector('#pg-stamps');
   const exitHint = root.querySelector('#pg-exit');
@@ -636,6 +679,7 @@ export function mountPlay(root, { room, onExit }) {
       case 'present': return [...spotSteps('board'), { type: 'anim', name: 'present', dur: 2.8, bubble: `🎤 ${t('play.present')}`, say: 'I would like to give a presentation.' }];
       case 'bye': return [...spotSteps('door'), { type: 'anim', name: 'bye', bubble: `👋 ${t('play.bye')}`, say: 'See you next class!' }];
       case 'startQuiz': return [{ type: 'call', fn: () => openQuickQuiz() }];
+      case 'walkDir': return [{ type: 'walkDir', vec: tk.vec, dist: 2.6, bubble: `👣 ${label}` }];
       case 'stop': return [];
       default: return [];
     }
@@ -1164,6 +1208,7 @@ export function mountPlay(root, { room, onExit }) {
       const txt = (input.value || '').trim();
       if (!txt) return;
       input.value = '';
+      try { input.blur(); } catch (_) {} // 입력 후 바로 자판 이동이 되도록 포커스 해제
       setBubble(`${t('play.cmdHeard')}${txt}`);
       handleCommandHeard([txt]);
     });
@@ -1189,6 +1234,8 @@ export function mountPlay(root, { room, onExit }) {
     window.removeEventListener('keydown', onKeyDown, true);
     window.removeEventListener('keyup', onKeyUp, true);
     window.removeEventListener('blur', onWindowBlur);
+    try { panelObserver.disconnect(); } catch (_) {}
+    window.removeEventListener('resize', onPanelResize);
     window.removeEventListener('resize', layoutDesktopPanel);
     canvasEl.removeEventListener('pointerdown', onCanvasDown);
     canvasEl.removeEventListener('pointerup', onCanvasUp);
