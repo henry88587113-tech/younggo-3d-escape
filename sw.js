@@ -1,11 +1,15 @@
 // 영고학원 3D 영어 방탈출 — 서비스 워커 (PWA 앱 설치 · 오프라인 재방문용 핵심 파일 캐시)
-// GitHub Pages 하위 경로(/younggo-3d-escape/)에서도 스코프가 정확히 맞도록 모든 경로를 상대 경로로 씁니다.
-const VERSION = 'younggo3d-v6-2026-12-20-uxfix1';
+// · GitHub Pages 하위 경로(/younggo-3d-escape/)에서도 스코프가 정확히 맞도록 모든 경로를 상대 경로로 씁니다.
+// · HTML·CSS·JS(앱 껍데기)는 항상 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시 사용.
+//   (2026-12-20 more1: 옛 캐시가 폰에 남아 새 배포가 늦게 보이던 문제를 막기 위해 network-first로 전환)
+// · 나머지 요청(이미지 등)은 서비스 워커가 가로채지 않습니다.
+const VERSION = 'younggo3d-v7-2026-12-20-more1';
+const V = '20261220-more1';
 const CORE = [
   './',
   './index.html',
-  './css/style.css',
-  './js/app.js',
+  `./css/style.css?v=${V}`,
+  `./js/app.js?v=${V}`,
   './js/core/i18n.js',
   './js/data/i18n-dict.js',
   './js/core/pwa.js',
@@ -17,10 +21,14 @@ const CORE = [
   './assets/icon-192.png',
   './assets/icon-512.png',
 ];
+const CORE_PATHS = new Set(CORE.map((p) => new URL(p, self.location.href).pathname));
+const SCOPE_PATH = new URL('./', self.location.href).pathname;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())
+    caches.open(VERSION)
+      .then((cache) => Promise.all(CORE.map((u) => cache.add(new Request(u, { cache: 'reload' })).catch(() => {}))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -35,21 +43,16 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // 페이지 이동(HTML)은 네트워크 우선 → 최신 배포를 바로 받고, 오프라인이면 캐시 사용
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req).then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); return res; })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
-    );
-    return;
-  }
-  // 정적 자원은 캐시 우선(빠름) → 없으면 네트워크에서 받아 캐시에 저장
+  const isNav = req.mode === 'navigate' && url.pathname.startsWith(SCOPE_PATH);
+  const isAppCode = url.pathname.startsWith(SCOPE_PATH + 'js/') || url.pathname.startsWith(SCOPE_PATH + 'css/');
+  const isCore = isNav || CORE_PATHS.has(url.pathname) || isAppCode;
+  if (!isCore) return;
   event.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      if (res && res.ok && url.pathname.includes('/younggo-3d-escape/')) {
-        const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy));
-      }
+    fetch(req, CORE_PATHS.has(url.pathname) || isNav ? { cache: 'no-cache' } : undefined).then((res) => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {}); }
       return res;
-    }).catch(() => hit))
+    }).catch(() => caches.match(req)
+      .then((hit) => hit || caches.match(req, { ignoreSearch: true }))
+      .then((hit) => hit || (isNav ? caches.match('./index.html') : undefined)))
   );
 });

@@ -24,6 +24,9 @@ export function mountHome(root, { rerender }) {
           <button class="btn btn-white btn-big" id="home-quiz">${esc(t('home.ctaQuiz'))}</button>
           <a class="btn btn-white btn-big" href="#/create">${esc(t('home.ctaCreate'))}</a>
         </div>
+        <div class="hero-more">
+          <a class="btn btn-more btn-big" id="home-more" href="#/more">${esc(t('home.moreCta'))}</a>
+        </div>
         <div class="hero-stats">
           <span>${esc(t('home.stat1'))}</span>
           <span>${esc(t('home.stat2'))}</span>
