@@ -7,11 +7,11 @@ import { t, pick, getLang, esc } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261221-ctrl1';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261221-ctrl1';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261221-ctrl1';
+import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261221-ctrl4';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261221-ctrl4';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261221-ctrl4';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261221-ctrl1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261221-ctrl4';
 import * as store from '../core/store.js';
 import { HUB_URL } from './common.js';
 
@@ -438,7 +438,7 @@ export function mountPlay(root, { room, onExit }) {
   });
 
   engine.onUpdate((dt, time) => {
-    if (rotHold) { const nowRot = performance.now(); const rdt = Math.min(0.3, Math.max(0, (nowRot - (rotHold.last || nowRot)) / 1000)); rotHold.last = nowRot; const d = rotHold.dir * ROT_SPEED * rdt; orbit.state.theta += d; rotHold.applied += Math.abs(d); }
+    if (rotHold) { const nowRot = performance.now(); const rdt = Math.min(0.12, Math.max(0, (nowRot - (rotHold.last || nowRot)) / 1000)); rotHold.last = nowRot; const d = rotHold.dir * ROT_SPEED * rdt; orbit.state.theta += d; rotHold.applied += Math.abs(d); }
     updateMove(dt);
     avatar.update(dt, time);
     academy.update(dt, time);
