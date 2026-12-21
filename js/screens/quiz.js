@@ -1,7 +1,8 @@
 // 영고학원 3D 영어 방탈출 — 📝 문제 풀이만 (음성·미니게임 없이 영어 문제 집중 풀이)
-import { t, esc, getLang } from '../core/i18n.js';
+import { t, esc, getLang, numUnit } from '../core/i18n.js';
 import { openModal, closeModal, fmtTime } from '../core/ui.js';
 import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
+import { studyBackBoxHtml, missedLessonsHtml, resolveLessonKey } from '../data/study-links.js?v=20261221-nav2';
 import * as sfx from '../core/sfx.js';
 import * as store from '../core/store.js';
 
@@ -37,7 +38,7 @@ export function mountQuizOnly(root, { room, onExit }) {
           <h1>${esc(t('quiz.title'))}</h1>
           <p>${esc(t('quiz.sub'))}</p>
         </div>
-        <span class="qz-chip ${level}">${esc(level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${count}${esc(t('create.stampsUnit'))}</span>
+        <span class="qz-chip ${level}">${esc(level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${esc(numUnit(count, 'create.stampsUnit'))}</span>
       </div>
       <div class="qz-progress-bar"><i id="qz-progress" style="width:0%"></i></div>
       <div id="qz-card"></div>
@@ -84,7 +85,7 @@ export function mountQuizOnly(root, { room, onExit }) {
     const ok = choice === q.answer;
     state.total++;
     if (ok) { state.correct++; state.score += 10; }
-    state.answers.push({ qid: q.id, cat: q.cat, correct: ok });
+    state.answers.push({ qid: q.id, cat: q.cat, correct: ok, lesson: resolveLessonKey(q, level) });
     const sc = root.querySelector('#qz-score');
     if (sc) sc.textContent = String(state.score);
     opts.forEach((b, i) => {
@@ -98,6 +99,8 @@ export function mountQuizOnly(root, { room, onExit }) {
     else {
       fb.textContent = `${t('play.quizWrong')} ${t('play.quizWrong2')} → ${q.answerText || q.options[q.answer]}`;
       fb.className = 'quiz-feedback no'; sfx.sfxWrong();
+      // 📖 오답 직행: 틀린 문제 바로 아래에 '다시 영고에서 공부하세요!' + 해당 영고 교재 링크 박스 (20261221-nav2)
+      fb.insertAdjacentHTML('afterend', studyBackBoxHtml(q, level));
     }
     const last = state.idx >= round.length - 1;
     nextBtn.textContent = last ? t('quiz.finish') : t('play.quizNext');
@@ -155,6 +158,7 @@ export function mountQuizOnly(root, { room, onExit }) {
           ${weak.length ? weak.map((r) => barRow(r)).join('') : `<div style="font-size:13px;color:#0c8a55;font-weight:800;margin-top:6px">${esc(t('play.completeNone'))}</div>`}
           ${strong.length ? `<div style="font-weight:900;color:var(--navy);margin-top:10px">${esc(t('admin.strongTitle'))}</div>${strong.slice(0, 3).map((r) => barRow(r, true)).join('')}` : ''}
         </div>
+        ${missedLessonsHtml(state.answers, level)}
         <div class="row" style="justify-content:center">
           <button class="btn btn-gold" id="qz-again">${esc(t('play.again'))}</button>
           <a class="btn btn-white" href="#/admin">${esc(t('play.goAdmin'))}</a>

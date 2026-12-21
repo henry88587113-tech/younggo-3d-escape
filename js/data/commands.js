@@ -30,16 +30,16 @@ export const CHAIN_CHIPS = [
 ];
 
 export const DEST_LABELS = {
-  board: { emoji: '📋', label: 'Whiteboard' },
-  teacher_desk: { emoji: '🧑‍🏫', label: "Teacher's desk" },
-  bookshelf: { emoji: '📚', label: 'Bookshelf' },
-  door: { emoji: '🚪', label: 'Exit door' },
-  reception: { emoji: '🏫', label: 'Reception' },
-  cafe: { emoji: '☕', label: 'Café counter' },
-  airport: { emoji: '✈️', label: 'Check-in' },
-  booth: { emoji: '🎤', label: 'Speaking Booth' },
-  window: { emoji: '🪟', label: 'Window' },
-  chair: { emoji: '🪑', label: 'Chair' },
+  board: { emoji: '📋', label: 'Whiteboard', labelKey: 'nav.place.board' },
+  teacher_desk: { emoji: '🧑‍🏫', label: "Teacher's desk", labelKey: 'nav.place.teacher_desk' },
+  bookshelf: { emoji: '📚', label: 'Bookshelf', labelKey: 'nav.place.bookshelf' },
+  door: { emoji: '🚪', label: 'Exit door', labelKey: 'nav.place.door' },
+  reception: { emoji: '🏫', label: 'Reception', labelKey: 'nav.place.reception' },
+  cafe: { emoji: '☕', label: 'Café counter', labelKey: 'nav.place.cafe' },
+  airport: { emoji: '✈️', label: 'Check-in', labelKey: 'nav.place.airport' },
+  booth: { emoji: '🎤', label: 'Speaking Booth', labelKey: 'nav.place.booth' },
+  window: { emoji: '🪟', label: 'Window', labelKey: 'nav.place.window' },
+  chair: { emoji: '🪑', label: 'Chair', labelKey: 'nav.place.chair' },
 };
 
 const DEST_KEYS = [

@@ -1,5 +1,5 @@
 // 영고학원 3D 영어 방탈출 — 원장님 전용 학습 분석 관리자 (학습 분석 · 브랜딩 데모 · 연구 근거 · 문제은행 · 방 관리 · 엑셀)
-import { t, esc, getLang } from '../core/i18n.js';
+import { t, esc, getLang, numUnit } from '../core/i18n.js';
 import { header, bindHeader, sourceButton, bindSource, footer } from './common.js';
 import * as store from '../core/store.js';
 import { openModal, toast, fmtDate, fmtDur, fmtTime } from '../core/ui.js';
@@ -317,7 +317,7 @@ export function mountAdmin(root, { rerender }) {
       <h3>${esc(t('admin.roomsTitle'))} <span class="sub">${rooms.length}</span></h3>
       ${rooms.length ? rooms.map((r) => `<div class="room-card">
         <span class="code">${esc(r.code)}</span>
-        <span class="rmeta">${esc(t('place.lobby'))} · ${esc(r.peopleLabel || r.people || '')} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${r.goal}${esc(t('create.stampsUnit'))} · ${esc(fmtDate(r.createdAt))}</span>
+        <span class="rmeta">${esc(t('place.lobby'))} · ${esc(r.peopleLabel || r.people || '')} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${esc(numUnit(r.goal, 'create.stampsUnit'))} · ${esc(fmtDate(r.createdAt))}</span>
         <a class="btn btn-sm btn-gold" href="#/play/${esc(r.code)}">${esc(t('home.enter'))}</a>
         <button class="btn btn-sm btn-ghost" data-del-room="${esc(r.code)}">${esc(t('admin.deleteRoom'))}</button>
       </div>`).join('') : `<p>${esc(t('admin.noRooms'))}</p>`}
@@ -409,7 +409,7 @@ export function mountAdmin(root, { rerender }) {
 
   function doExcel() {
     const res = exportExcel('영고학원');
-    if (!res.ok) { toast('XLSX 라이브러리를 불러오지 못했어요. 새로 고침 후 다시 시도해 주세요.', 3000); return; }
+    if (!res.ok) { toast(t('admin.xlsxFail'), 3000); return; }
     toast(t('admin.excelDone'));
   }
 

@@ -10,7 +10,6 @@ export const HUB_URL = 'https://henry88587113-tech.github.io/playon-3d/#/';
 export function header(active = 'home') {
   const nav = [
     ['create', '#/create', t('nav.create')],
-    ['admin', '#/admin', t('nav.admin')],
   ];
   const cur = langInfo();
   return `
@@ -154,6 +153,7 @@ export function footer() {
     <span class="site-foot-right">
       ${sourceButton()}
       <span>© 2026 YOUNGGO ACADEMY · 3D ENGLISH ESCAPE</span>
+      <a class="foot-admin" href="#/admin" title="${esc(t('nav.admin'))}" aria-label="${esc(t('nav.admin'))}">🔒</a>
     </span>
   </footer>`;
 }

@@ -1,5 +1,5 @@
 // 영고학원 3D 영어 방탈출 — 방 만들기 (구역 · 인원수 · 레벨 · 스탬프 목표 · 불빛 순서 가이드)
-import { t, esc } from '../core/i18n.js';
+import { t, esc, numUnit } from '../core/i18n.js';
 import { header, bindHeader, sourceButton, bindSource, footer } from './common.js';
 import { PLACES } from '../data/places.js';
 import * as store from '../core/store.js';
@@ -78,7 +78,7 @@ export function mountCreate(root, { rerender }) {
         <section class="cstep" data-cs="4">
           <h3><span class="n">4</span>${esc(t('create.s4'))}</h3>
           <div class="opt-grid four" id="opt-goal">
-            ${[5, 8, 10, 12].map((g) => `<button class="opt ${g === cfg.goal ? 'on' : ''}" data-goal="${g}">${g}${esc(t('create.stampsUnit'))}</button>`).join('')}
+            ${[5, 8, 10, 12].map((g) => `<button class="opt ${g === cfg.goal ? 'on' : ''}" data-goal="${g}">${esc(numUnit(g, 'create.stampsUnit'))}</button>`).join('')}
           </div>
           <div class="mission-hint" style="margin-top:10px">${esc(t('create.goalHint'))}</div>
           <div class="field">
@@ -99,7 +99,7 @@ export function mountCreate(root, { rerender }) {
         <div class="sum-row"><span>${esc(t('create.sumPlace'))}</span><b id="sum-place">${esc(t('create.placeLive'))}</b></div>
         <div class="sum-row"><span>${esc(t('create.sumPeople'))}</span><b id="sum-people">${esc(t('create.peopleSolo'))}</b></div>
         <div class="sum-row"><span>${esc(t('create.sumLevel'))}</span><b id="sum-level">${esc(t('level.beginner'))}</b></div>
-        <div class="sum-row"><span>${esc(t('create.sumGoal'))}</span><b id="sum-goal">10${esc(t('create.stampsUnit'))}</b></div>
+        <div class="sum-row"><span>${esc(t('create.sumGoal'))}</span><b id="sum-goal">${esc(numUnit(10, 'create.stampsUnit'))}</b></div>
         <div class="mission-hint" style="margin-top:12px">${esc(t('create.shareHint'))}</div>
       </aside>
     </div>
@@ -132,7 +132,7 @@ export function mountCreate(root, { rerender }) {
     const peopleMap = { solo: 'create.peopleSolo', duo: 'create.peopleDuo', team: 'create.peopleTeam', n: 'create.peopleN' };
     root.querySelector('#sum-people').textContent = cfg.people === 'n' ? `${t('create.peopleN')} · ${cfg.teamCount}${t('common.people')}` : t(peopleMap[cfg.people]);
     root.querySelector('#sum-level').textContent = cfg.level === 'inter' ? t('level.inter') : t('level.beginner');
-    root.querySelector('#sum-goal').textContent = `${cfg.goal}${t('create.stampsUnit')}`;
+    root.querySelector('#sum-goal').textContent = numUnit(cfg.goal, 'create.stampsUnit');
   }
   paintSummary();
 

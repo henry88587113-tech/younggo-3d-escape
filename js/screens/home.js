@@ -1,5 +1,5 @@
 // 영고학원 3D 영어 방탈출 — 홈 (프리미엄 영어학원 3D 방탈출 로비)
-import { t, esc, pick } from '../core/i18n.js';
+import { t, esc, pick, numUnit } from '../core/i18n.js';
 import { header, bindHeader, sourceButton, bindSource, footer, openHowTo } from './common.js';
 import { PLACES } from '../data/places.js';
 import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
@@ -77,40 +77,11 @@ export function mountHome(root, { rerender }) {
             <li><b>${esc(t('home.smart3t'))}</b> ${esc(t('home.smart3d'))}</li>
           </ul>
         </div>
-        <div class="feat admin-feat">
-          <div class="fi">📊</div>
-          <h3>${esc(t('home.adminTitle'))}</h3>
-          <p>${esc(t('home.adminSub'))}</p>
-          <div style="margin-top:12px"><a class="btn btn-gold admin-cta" href="#/admin">${esc(t('home.adminCta'))}</a></div>
-        </div>
         <div class="feat">
           <div class="fi">🎤</div>
           <h3>${esc(t('play.avatarDoing'))}</h3>
           <p>${esc(t('how.s2d'))}</p>
           <div style="margin-top:12px"><button class="btn btn-white" id="home-how">${esc(t('home.ctaHow'))}</button></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="director-band">
-        <div class="db-head">
-          <h2>🏫 ${esc(t('admin.brandTitle').replace('🏫 ', ''))}</h2>
-          <p>${esc(t('admin.brandSub'))}</p>
-        </div>
-        <div class="db-grid">
-          <a class="db-item" href="#/admin">
-            <b>📊 ${esc(t('admin.tabDash'))}</b>
-            <span>${esc(t('home.adminSub'))}</span>
-          </a>
-          <a class="db-item" href="#/admin">
-            <b>📚 ${esc(t('admin.researchTitle').replace('📚 ', ''))}</b>
-            <span>${esc(t('admin.researchDisc').replace('※ ', ''))}</span>
-          </a>
-          <a class="db-item" href="#/create">
-            <b>🎮 ${esc(t('nav.create').replace('🎮 ', ''))}</b>
-            <span>${esc(t('create.shareHint'))}</span>
-          </a>
         </div>
       </div>
     </section>
@@ -203,7 +174,7 @@ export function mountHome(root, { rerender }) {
       <div class="card">${rooms.slice(0, 4).map((r) => `
         <div class="room-card">
           <span class="code">${esc(r.code)}</span>
-          <span class="rmeta">${esc(r.mode === 'quiz' ? t('quiz.titleShort') : t('place.lobby'))} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${r.goal}${esc(t('create.stampsUnit'))}</span>
+          <span class="rmeta">${esc(r.mode === 'quiz' ? t('quiz.titleShort') : t('place.lobby'))} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${esc(numUnit(r.goal, 'create.stampsUnit'))}</span>
           <a class="btn btn-sm btn-gold" href="#/play/${esc(r.code)}">${esc(t('home.enter'))}</a>
         </div>`).join('')}</div></section></div>`;
   }
@@ -216,7 +187,7 @@ function placeCard(p) {
     : `<span class="chip preview">${esc(t('home.preview'))}</span>`;
   const go = isLive ? t('home.enter') : t('home.previewBtn');
   const scenes = isLive
-    ? `<div class="pc-scenes">${(p.scenes || []).map((s) => `<span>${esc(s)}</span>`).join('')}</div>`
+    ? `<div class="pc-scenes">${(p.scenes || []).map((s) => `<span>${esc(t(s))}</span>`).join('')}</div>`
     : '';
   return `
     <button class="place-card ${p.status}" data-place="${p.id}">

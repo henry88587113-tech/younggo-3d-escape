@@ -1,28 +1,29 @@
 // 영고학원 3D 영어 방탈출 — 원장님 시연용 샘플 데모 학습 데이터 (학생 20명 · 결정적 생성)
 // 실제 학습 기록(yg3d_plays_v1)과 섞이지 않고 따로 생성되며, 관리자 화면에서 샘플 배지와 함께 표시됩니다.
 import { BEGINNER_ACTIONS, INTER_ACTIONS } from './actions.js';
+import { getLang } from '../core/i18n.js';
 
 const STUDENTS = [
-  { name: '김민준', level: 'beginner', weak: ['number'], strong: ['color'], n: 5 },
-  { name: '이서연', level: 'beginner', weak: ['day'], strong: ['core'], n: 6 },
-  { name: '박지호', level: 'beginner', weak: ['color'], strong: ['number'], n: 4 },
-  { name: '최수아', level: 'beginner', weak: ['core'], strong: ['school'], n: 5 },
-  { name: '정하윤', level: 'beginner', weak: ['school'], strong: ['day'], n: 4 },
-  { name: '강도윤', level: 'inter', weak: ['sentence'], strong: ['order'], n: 5 },
-  { name: '조시우', level: 'inter', weak: ['request'], strong: ['place'], n: 4 },
-  { name: '윤지아', level: 'inter', weak: ['place'], strong: ['sentence'], n: 6 },
-  { name: '임하은', level: 'inter', weak: ['order'], strong: ['request'], n: 4 },
-  { name: '한유준', level: 'inter', weak: ['sentence', 'request'], strong: ['order'], n: 5 },
-  { name: '오채원', level: 'beginner', weak: ['day', 'number'], strong: ['color'], n: 4 },
-  { name: '서준호', level: 'inter', weak: ['place'], strong: ['sentence'], n: 3 },
-  { name: '신아린', level: 'beginner', weak: ['color'], strong: ['core'], n: 5 },
-  { name: '권예성', level: 'beginner', weak: ['school'], strong: ['number'], n: 4 },
-  { name: '황지민', level: 'inter', weak: ['request'], strong: ['order'], n: 4 },
-  { name: '안소율', level: 'beginner', weak: ['core'], strong: ['day'], n: 4 },
-  { name: '송현우', level: 'beginner', weak: ['number'], strong: ['school'], n: 3 },
-  { name: '배수빈', level: 'inter', weak: ['order'], strong: ['place'], n: 4 },
-  { name: '문지후', level: 'beginner', weak: ['day'], strong: ['color'], n: 4 },
-  { name: '노가은', level: 'inter', weak: ['sentence'], strong: ['request'], n: 5 },
+  { name: '김민준', en: 'Minjun Kim', level: 'beginner', weak: ['number'], strong: ['color'], n: 5 },
+  { name: '이서연', en: 'Seoyeon Lee', level: 'beginner', weak: ['day'], strong: ['core'], n: 6 },
+  { name: '박지호', en: 'Jiho Park', level: 'beginner', weak: ['color'], strong: ['number'], n: 4 },
+  { name: '최수아', en: 'Sua Choi', level: 'beginner', weak: ['core'], strong: ['school'], n: 5 },
+  { name: '정하윤', en: 'Hayun Jung', level: 'beginner', weak: ['school'], strong: ['day'], n: 4 },
+  { name: '강도윤', en: 'Doyun Kang', level: 'inter', weak: ['sentence'], strong: ['order'], n: 5 },
+  { name: '조시우', en: 'Siwoo Cho', level: 'inter', weak: ['request'], strong: ['place'], n: 4 },
+  { name: '윤지아', en: 'Jia Yoon', level: 'inter', weak: ['place'], strong: ['sentence'], n: 6 },
+  { name: '임하은', en: 'Haeun Lim', level: 'inter', weak: ['order'], strong: ['request'], n: 4 },
+  { name: '한유준', en: 'Yujun Han', level: 'inter', weak: ['sentence', 'request'], strong: ['order'], n: 5 },
+  { name: '오채원', en: 'Chaewon Oh', level: 'beginner', weak: ['day', 'number'], strong: ['color'], n: 4 },
+  { name: '서준호', en: 'Junho Seo', level: 'inter', weak: ['place'], strong: ['sentence'], n: 3 },
+  { name: '신아린', en: 'Arin Shin', level: 'beginner', weak: ['color'], strong: ['core'], n: 5 },
+  { name: '권예성', en: 'Yeseong Kwon', level: 'beginner', weak: ['school'], strong: ['number'], n: 4 },
+  { name: '황지민', en: 'Jimin Hwang', level: 'inter', weak: ['request'], strong: ['order'], n: 4 },
+  { name: '안소율', en: 'Soyul An', level: 'beginner', weak: ['core'], strong: ['day'], n: 4 },
+  { name: '송현우', en: 'Hyeonwoo Song', level: 'beginner', weak: ['number'], strong: ['school'], n: 3 },
+  { name: '배수빈', en: 'Subin Bae', level: 'inter', weak: ['order'], strong: ['place'], n: 4 },
+  { name: '문지후', en: 'Jihu Moon', level: 'beginner', weak: ['day'], strong: ['color'], n: 4 },
+  { name: '노가은', en: 'Gaeun Noh', level: 'inter', weak: ['sentence'], strong: ['request'], n: 5 },
 ];
 
 const B_CATS = ['number', 'day', 'color', 'core', 'school'];
@@ -67,7 +68,7 @@ function build(nowMs) {
       const endedAt = Math.min(d.getTime(), nowMs - 1000 * 60 * 20);
       const startedAt = endedAt - durationMs;
       plays.push({
-        id: `demo-${si + 1}-${j + 1}`, demo: true, roomCode: isEscape ? `YG${si % 4 + 1}` : `YN${si % 4 + 1}`,
+        id: `demo-${si + 1}-${j + 1}`, demo: true, _si: si, roomCode: isEscape ? `YG${si % 4 + 1}` : `YN${si % 4 + 1}`,
         learner: st.name, level: st.level, place: isEscape ? 'lobby' : 'quiz', mode, goal,
         stamps, score, correct, total, durationMs,
         completed, startedAt: new Date(startedAt).toISOString(), endedAt: new Date(endedAt).toISOString(),
@@ -83,5 +84,10 @@ function build(nowMs) {
 let cache = null;
 export function getDemoPlays() {
   if (!cache) cache = build(Date.now());
-  return cache;
+  // EN·JA·ZH·VI·ID·ES 에서는 로마자 이름 (한글 누출 0) — 한국어일 때만 한글 이름
+  const ko = getLang() === 'ko';
+  return cache.map((p) => {
+    const st = STUDENTS[p._si];
+    return st && !ko ? { ...p, learner: st.en } : p;
+  });
 }

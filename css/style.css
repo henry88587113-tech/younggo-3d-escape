@@ -180,7 +180,7 @@ a { color: inherit; }
 .level-pills button.on { background: #fff; color: var(--navy); box-shadow: 0 2px 8px rgba(15,37,71,.15); }
 
 /* ---------- feature cards ---------- */
-.feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.feat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 .feat { background: var(--panel); border: 1.5px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow2); }
 .feat .fi { font-size: 30px; }
 .feat h3 { font-size: 17px; margin: 8px 0 6px; color: var(--navy); }
@@ -466,7 +466,7 @@ table.data tr:hover td { background: #f6faff; }
   .topbar { padding: 8px 10px; gap: 6px; flex-wrap: wrap; row-gap: 6px; }
   .brand { font-size: 15px; }
   .brand small { display: none; }
-  .topnav { order: 3; width: 100%; overflow-x: auto; margin-left: 0; padding-bottom: 2px; }
+  .topnav { order: 3; width: 100%; flex-wrap: wrap; overflow-x: visible; margin-left: 0; padding-bottom: 2px; row-gap: 4px; }
   .topnav a, .topnav button { padding: 7px 10px; font-size: 12.5px; }
   .lang-dd { order: 4; width: 100%; }
   .lang-dd-btn { width: 100%; justify-content: flex-start; min-height: 44px; padding: 0 16px; font-size: 15px; }
@@ -535,8 +535,9 @@ table.data tr:hover td { background: #f6faff; }
 .play-page > .play-top { order: 1; }
 .play-page > .ctrl-bar { order: 2; }
 .play-page > .cmd-bar { order: 3; }
-.play-page > .play-stage { order: 4; }
-.play-page > .play-panel { order: 5; }
+.play-page > .nav-strip { order: 4; }
+.play-page > .play-stage { order: 5; }
+.play-page > .play-panel { order: 6; }
 .ctrl-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 6px 10px; background: rgba(12, 30, 58, .97); border-bottom: 1px solid rgba(255,255,255,.1); z-index: 28; }
 .ctrl-switch { display: inline-flex; flex: 0 0 auto; gap: 3px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); }
 .cs-btn { border: 0; background: transparent; color: #eaf3ff; font-weight: 900; font-size: 12.5px; padding: 7px 12px; border-radius: 999px; white-space: nowrap; cursor: pointer; line-height: 1.2; }
@@ -711,8 +712,8 @@ table.data tr:hover td { background: #f6faff; }
 /* 데스크톱에서는 슬림 바 숨김(모바일 전용) + flex order (play-top1 · ctrl2 · cmd3 · stage4 · slim5 · panel6) */
 .panel-slim { display: none; }
 @media (max-width: 980px) {
-  .play-page > .panel-slim { order: 5; display: flex; }
-  .play-page > .play-panel { order: 6; }
+  .play-page > .panel-slim { order: 6; display: flex; }
+  .play-page > .play-panel { order: 7; }
 }
 
 /* ---------- 20261220-more1: 🎮 다른 영어 3D 게임하러 가기 (#/more) ---------- */
@@ -835,3 +836,74 @@ table.data tr:hover td { background: #f6faff; }
   .cam-ctl { bottom: 112px; }
   .cam-ctl .cam-btn { width: 32px; height: 32px; font-size: 12.5px; }
 }
+
+
+/* ================= 20261221-nav2 — 말문 월드 쌍둥이: 실시간 바닥 화살표 · 거리 네비 · 오답 복습 링크 ================= */
+/* 상단 1줄 다음 목표 네비 배너 + 거리/방향 + [바로 안내 / Guide me] */
+.nav-strip { display: flex; align-items: center; gap: 8px; padding: 5px 10px; min-height: 34px; flex: 0 0 auto; box-sizing: border-box; background: linear-gradient(90deg, rgba(10,24,48,.96), rgba(24,52,94,.96)); color: #fff; border-bottom: 1px solid rgba(255,255,255,.1); z-index: 29; position: relative; }
+.nav-strip .nav-badge { flex: 0 0 auto; font-weight: 900; font-size: 11.5px; color: #3f2206; background: linear-gradient(135deg, #ffe066, #ffb347); border-radius: 999px; padding: 3px 8px; white-space: nowrap; line-height: 1.25; }
+.nav-strip .nav-info { flex: 1 1 auto; min-width: 0; text-align: center; font-weight: 900; font-size: 12.5px; color: #ffe9b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.nav-strip.arrived { background: linear-gradient(90deg, rgba(9,52,32,.97), rgba(14,84,52,.97)); }
+.nav-strip.arrived .nav-info { color: #b6ffd9; }
+.nav-strip.arrived .nav-badge { background: linear-gradient(135deg, #8dffc4, #2ed58f); color: #06301b; }
+.nav-strip .nav-go { flex: 0 0 auto; border: 0; border-radius: 999px; padding: 5px 11px; font-weight: 900; font-size: 11.5px; line-height: 1.25; background: linear-gradient(135deg, #3ddc97, #16a566); color: #06301b; box-shadow: 0 2px 8px rgba(22,165,102,.35); white-space: nowrap; cursor: pointer; }
+.nav-strip .nav-go:active { transform: scale(.96); }
+.nav-strip .nav-go:disabled { opacity: .45; cursor: default; }
+.nav-strip.nav-empty .nav-go { display: none; }
+@media (max-width: 720px) {
+  .nav-strip { gap: 5px; padding: 4px 8px; min-height: 30px; }
+  .nav-strip .nav-badge { font-size: 10px; padding: 2px 6px; }
+  .nav-strip .nav-info { font-size: 11.5px; }
+  .nav-strip .nav-go { font-size: 10.5px; padding: 4px 8px; }
+}
+@media (max-width: 430px) {
+  .nav-strip { gap: 4px; padding: 4px 6px; }
+  .nav-strip .nav-badge { font-size: 0; padding: 3px 5px; }
+  .nav-strip .nav-badge::after { content: '👉'; font-size: 12px; }
+  .nav-strip .nav-info { font-size: 10.5px; }
+  .nav-strip .nav-go { font-size: 10px; padding: 4px 6px; }
+}
+
+/* 일반 화면에서 관리자 링크는 상단 메뉴에서 숨기고 푸터의 작은 자물쇠로만 */
+.site-foot .foot-admin { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; min-height: 28px; margin-left: 4px; border-radius: 8px; text-decoration: none; font-size: 13px; opacity: .45; }
+.site-foot .foot-admin:hover, .site-foot .foot-admin:focus { opacity: 1; background: #e9f2ff; }
+
+/* 상단 바 교재 칩 (play) */
+.play-top .pt-btn.wz-top-chip { background: rgba(47,127,216,.35); border-color: rgba(140,200,255,.55); color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; line-height: 1.2; }
+
+/* 📖 오답 직행 — 다시 영고(speak-young-go) 교재로 공부하세요! */
+.wz-study-back { margin-top: 10px; padding: 12px 13px; border-radius: 16px; background: linear-gradient(180deg, #fffdf5, #fff3dc); border: 2px solid #f5b64a; text-align: left; box-shadow: 0 6px 16px rgba(160,100,20,.12); }
+.wz-sb-head { display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 900; color: #8a3d00; }
+.wz-sb-emoji { font-size: 18px; }
+.wz-sb-book { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; font-weight: 900; color: #3d2410; font-size: 14.5px; }
+.wz-sb-book-name { word-break: keep-all; overflow-wrap: anywhere; }
+.wz-sb-sum { font-size: 12.5px; color: #6b5236; font-weight: 700; margin: 3px 0 0; line-height: 1.45; overflow-wrap: anywhere; }
+.wz-go-btn { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, #2f7fd8, #1f5fb8); color: #fff; font-weight: 900; font-size: 14.5px; text-decoration: none; text-align: center; line-height: 1.3; box-shadow: 0 5px 14px rgba(31,95,184,.3); overflow-wrap: anywhere; }
+.wz-go-btn:hover { filter: brightness(1.05); }
+.wz-sb-note { display: block; margin-top: 6px; font-size: 11.5px; color: #8a6a48; font-weight: 700; }
+.wz-missed-card { margin: 14px auto 0; max-width: 520px; padding: 13px 14px; border-radius: 18px; background: linear-gradient(180deg, #fff8ec, #fff1dc); border: 2px solid #f5b64a; text-align: left; box-shadow: 0 4px 14px rgba(90,52,24,.1); }
+.wz-missed-head { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 900; color: #8a3d00; }
+.wz-missed-sub { font-size: 12.5px; color: #6b5236; font-weight: 700; margin: 4px 0 0; }
+.wz-missed-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.wz-missed-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 14px; background: #fff; border: 1.5px solid #f3d9b6; }
+.wz-mr-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 220px; }
+.wz-mr-title { font-size: 14px; color: #3d2410; word-break: keep-all; overflow-wrap: anywhere; }
+.wz-mr-sum { font-size: 12px; color: #6b5236; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.wz-mr-count { font-size: 11.5px; color: #c0211a; font-weight: 900; }
+.wz-missed-link { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 10px 14px; border-radius: 12px; background: linear-gradient(135deg, #2f7fd8, #1f5fb8); color: #fff; font-weight: 900; font-size: 13.5px; text-decoration: none; white-space: nowrap; }
+.wz-missed-link:hover { filter: brightness(1.05); }
+.wz-quick-link { display: block; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(135deg, #2f7fd8, #1f5fb8); color: #fff; font-weight: 900; font-size: 13px; text-decoration: none; text-align: center; line-height: 1.35; overflow-wrap: anywhere; }
+.wz-quick-link small { font-weight: 700; opacity: .85; }
+@media (max-width: 720px) {
+  .wz-go-btn { font-size: 13.5px; padding: 11px 12px; }
+  .wz-missed-link { width: 100%; }
+}
+
+/* 미션 실패(발음·말하기 막힘) 시 패널 안 복습 링크 박스 */
+.mission-study { margin-top: 8px; padding: 9px 10px; border-radius: 14px; background: linear-gradient(180deg, #fffdf5, #fff3dc); border: 1.5px solid #f5b64a; text-align: center; }
+.mission-study[hidden] { display: none; }
+.mission-study .ms-title { font-size: 12px; font-weight: 900; color: #8a3d00; line-height: 1.3; word-break: keep-all; }
+.mission-study .ms-book { font-size: 11px; font-weight: 800; color: #6b5236; margin-top: 2px; overflow-wrap: anywhere; }
+.mission-study .ms-go { display: block; margin-top: 6px; padding: 9px 10px; border-radius: 999px; background: linear-gradient(135deg, #2f7fd8, #1f5fb8); color: #fff; font-weight: 900; font-size: 12.5px; text-decoration: none; line-height: 1.3; overflow-wrap: anywhere; }
+.mission-study .ms-go:hover { filter: brightness(1.05); }
+.mission-study .ms-note { display: block; margin-top: 4px; font-size: 10.5px; color: #8a6a48; font-weight: 700; }

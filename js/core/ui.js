@@ -1,4 +1,5 @@
 // 영고학원 3D 영어 방탈출 — 모달 · 토스트 · 공통 유틸
+import { t, getLang } from './i18n.js';
 export function openModal(html, { cls = '', wide = false, onMount = null } = {}) {
   const root = document.getElementById('modal-root');
   root.style.display = 'flex';
@@ -47,8 +48,9 @@ export function fmtTime(ms) {
 }
 export function fmtDur(ms) {
   const m = Math.floor((ms || 0) / 60000);
-  if (m < 1) return `${Math.round((ms || 0) / 1000)}초`;
-  return `${m}분`;
+  const sp = (getLang() === 'ko' || getLang() === 'ja' || getLang() === 'zh') ? '' : ' ';
+  if (m < 1) return `${Math.round((ms || 0) / 1000)}${sp}${t('common.sec')}`;
+  return `${m}${sp}${t('common.min')}`;
 }
 export function fmtDate(iso) {
   if (!iso) return '—';

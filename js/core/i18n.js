@@ -1,5 +1,5 @@
 // 영고학원 3D 영어 방탈출 — 7개국어(i18n) 엔진 (KO · EN · JA · ZH · VI · ID · ES)
-import { DICT, LANGS } from '../data/i18n-dict.js?v=20261221-ctrl4';
+import { DICT, LANGS } from '../data/i18n-dict.js?v=20261221-nav2';
 
 const IDX = { en: 1, ja: 2, zh: 3, vi: 4, id: 5, es: 6 };
 const LS_KEY = 'yg3d_lang_v1';
@@ -24,7 +24,17 @@ export function setLang(code) {
   lang = code;
   try { localStorage.setItem(LS_KEY, code); } catch (_) {}
   document.documentElement.lang = langInfo().htmlLang;
+  applyDocTitle();
   listeners.forEach((fn) => { try { fn(code); } catch (e) { console.error(e); } });
+}
+// 문서 제목(브라우저 탭)도 현재 언어로 — EN 등에서 한국어 제목 누출 방지 (20261221-nav2)
+export function applyDocTitle() {
+  try { document.title = t('doc.title'); } catch (_) {}
+}
+// 숫자 + 단위 표기: 한국어·일본어·중국어는 붙여 쓰고, 그 밖의 언어는 띄어 쓴다 ("10stamps" → "10 stamps")
+export function numUnit(n, key) {
+  const sep = (lang === 'ko' || lang === 'ja' || lang === 'zh') ? '' : ' ';
+  return `${n}${sep}${t(key)}`;
 }
 export function onLangChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
@@ -45,3 +55,5 @@ export function pick(arr) {
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+try { applyDocTitle(); } catch (_) {}
