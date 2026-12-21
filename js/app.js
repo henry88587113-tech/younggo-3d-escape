@@ -1,10 +1,11 @@
-// 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code)
-import { mountHome } from './screens/home.js?v=20261221-nav2';
-import { mountMore } from './screens/more.js?v=20261221-nav2';
-import { mountCreate } from './screens/create.js?v=20261221-nav2';
-import { mountAdmin } from './screens/admin.js?v=20261221-nav2';
-import { mountPlay } from './screens/play.js?v=20261221-nav2';
-import { mountQuizOnly } from './screens/quiz.js?v=20261221-nav2';
+// 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/verbs)
+import { mountHome } from './screens/home.js?v=20261222-verbs1';
+import { mountMore } from './screens/more.js?v=20261222-verbs1';
+import { mountCreate } from './screens/create.js?v=20261222-verbs1';
+import { mountAdmin } from './screens/admin.js?v=20261222-verbs1';
+import { mountPlay } from './screens/play.js?v=20261222-verbs1';
+import { mountQuizOnly } from './screens/quiz.js?v=20261222-verbs1';
+import { mountVerbs } from './screens/verbs.js?v=20261222-verbs1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
@@ -26,6 +27,7 @@ function parseHash() {
   if (path.match(/^\/more\/?$/)) return { name: 'more', query };
   if (path.match(/^\/create\/?$/)) return { name: 'create', query };
   if (path.match(/^\/admin\/?$/)) return { name: 'admin', query };
+  if (path.match(/^\/verbs\/?$/)) return { name: 'verbs', query };
   if ((m = path.match(/^\/play\/([A-Za-z0-9_-]+)\/?$/))) return { name: 'play', query, params: { code: m[1] } };
   if (path.match(/^\/play\/?$/)) return { name: 'play', query, params: {} };
   return { name: 'home', query };
@@ -71,6 +73,7 @@ function render() {
     if (route.name === 'more') { mountMore(root, { rerender }); cleanup = null; }
     else if (route.name === 'create') { mountCreate(root, { rerender }); cleanup = null; }
     else if (route.name === 'admin') { mountAdmin(root, { rerender }); cleanup = null; }
+    else if (route.name === 'verbs') { document.body.classList.remove('play-mode'); cleanup = mountVerbs(root, { rerender, query: route.query }); return; }
     else { mountHome(root, { rerender }); cleanup = null; }
 
     window.scrollTo({ top: 0, behavior: 'auto' });

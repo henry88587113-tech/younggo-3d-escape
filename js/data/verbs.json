@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-22",
+  "langOrder": ["ko", "en", "ja", "zh", "vi", "id", "es"],
+  "_docs": {
+    "title": "영고학원 3D — 제자리 영어 동사 액션 챌린지 데이터 (Pack 1~3 · 18동사)",
+    "howToAddVerb": "pack.verbs 배열에 객체 1개만 추가하면 끝! (3D 코드 수정 0) 필수 필드: id(고유), pack(팩 번호), en(영어 동사 — 예: eat), ipa(발음 기호), emoji, motionTemplate(아래 목록 중 하나), prop(none 또는 소품 이름), mean(7개국어 뜻 {ko,en,ja,zh,vi,id,es}), distractors(오답 보기 3개 · 서로 다른 영어 동사), letters(눌러서 조립할 글자 타일 순서 배열), blockDistractors(방해 글자 타일 1~2개), 선택: breakAfter(띄어쓰기 칸 번호 — 'wake up'은 4).",
+    "howToAddPack": "packs 배열에 { id: 4, emoji, color, title:[7개국어], subtitle:[7개국어], verbs:[6개] } 를 추가하면 팩 선택 화면·순차 잠금 해제·완료 축하·진행률 저장이 자동으로 이어집니다. 3팩을 깨면 unlocked=4 가 저장되어 4팩이 바로 열립니다.",
+    "motionTemplates": {
+      "HOLD_TO_MOUTH": "손에 든 소품을 입으로 가져가 먹기/마시기/양치 (prop: bowl | cup | toothbrush)",
+      "SLEEP_REST": "바닥에 앉아 베개에 얼굴을 대고 새근새근 (prop: pillow)",
+      "RUN_IN_PLACE": "제자리 달리기 (prop: none)",
+      "WALK_IN_PLACE": "제자리 걷기 (prop: none)",
+      "SIT_DOWN": "의자에 앉기 (prop: chair)",
+      "STAND_WAVE": "일어서서 기지개 + 손 흔들기 (prop: none)",
+      "STAND_TALL": "쭈그려 앉았다가 곧게 일어서기 (prop: none)",
+      "CALL_PHONE": "전화기를 귀에 대고 거는 시늉 (prop: phone)",
+      "ANSWER_PHONE": "울리는 전화기를 들어 귀에 대기 (prop: phone)",
+      "STUDY_READ": "책을 펴 들고 고개 끄덕이며 읽기 (prop: book)",
+      "HAPPY_LAUGH": "배를 잡고 통통 튀며 웃기 (prop: none)",
+      "SPLASH_WASH": "두 손으로 얼굴 씻기 (prop: towel)",
+      "DRESS_UP": "옷을 머리 위로 올려입기 (prop: shirt)",
+      "PAY_BUY": "가방 들고 카드 내밀며 사기 (prop: bag)",
+      "WAVE_HELLO": "양손 흔들며 반갑게 인사 (prop: none)",
+      "TALK_SPEAK": "양손을 움직이며 신나게 말하기 (prop: none)",
+      "TALK_ASK": "손을 들고 몸을 숙이며 묻기 (prop: question)",
+      "WAIT_PATIENT": "팔짱 끼고 발을 까닥이며 좌우를 살피기 (prop: none)"
+    },
+    "props": ["none", "bowl", "cup", "toothbrush", "towel", "pillow", "phone", "book", "chair"],
+    "sequence": "1팩을 모두 깨면 2팩, 2팩을 깨면 3팩, 3팩을 깨면 JSON에 있는 다음 팩(4팩, 5팩…)이 자동으로 열립니다."
+  },
+  "packs": [
+    {
+      "id": 1,
+      "emoji": "🌅",
+      "color": "#f5a524",
+      "title": ["아침 루틴", "Morning Routine", "朝のルーティン", "早晨日常", "Buổi sáng hằng ngày", "Rutinitas Pagi", "Rutina de la mañana"],
+      "subtitle": ["먹고 마시고 씻고 자요 — 아침 준비 완료!", "Eat, drink, wash and sleep — ready for the day!", "食べて、飲んで、洗って、寝る — 朝の準備はこれでバッチリ！", "吃饭、喝水、洗漱、睡觉——早晨准备完成！", "Ăn, uống, rửa mặt và ngủ — sẵn sàng cho buổi sáng!", "Makan, minum, cuci muka, dan tidur — siap untuk pagi hari!", "Comer, beber, lavarse y dormir — ¡lista la mañana!"],
+      "verbs": [
+        {
+          "id": "eat", "pack": 1, "en": "eat", "ipa": "/iːt/", "emoji": "🍚",
+          "motionTemplate": "HOLD_TO_MOUTH", "prop": "bowl",
+          "mean": { "ko": "먹어요", "en": "have some food", "ja": "食べる", "zh": "吃", "vi": "ăn", "id": "makan", "es": "comer" },
+          "distractors": ["drink", "sleep", "read"],
+          "letters": ["e", "a", "t"], "blockDistractors": ["s", "o"]
+        },
+        {
+          "id": "drink", "pack": 1, "en": "drink", "ipa": "/drɪŋk/", "emoji": "🥛",
+          "motionTemplate": "HOLD_TO_MOUTH", "prop": "cup",
+          "mean": { "ko": "마셔요", "en": "have some water", "ja": "飲む", "zh": "喝", "vi": "uống", "id": "minum", "es": "beber" },
+          "distractors": ["eat", "wash", "sleep"],
+          "letters": ["d", "r", "i", "n", "k"], "blockDistractors": ["b", "t"]
+        },
+        {
+          "id": "sleep", "pack": 1, "en": "sleep", "ipa": "/sliːp/", "emoji": "😴",
+          "motionTemplate": "SLEEP_REST", "prop": "pillow",
+          "mean": { "ko": "자요", "en": "rest in bed", "ja": "寝る", "zh": "睡觉", "vi": "ngủ", "id": "tidur", "es": "dormir" },
+          "distractors": ["wake up", "sit", "eat"],
+          "letters": ["s", "l", "e", "e", "p"], "blockDistractors": ["a", "d"]
+        },
+        {
+          "id": "wash", "pack": 1, "en": "wash", "ipa": "/wɑːʃ/", "emoji": "🧼",
+          "motionTemplate": "SPLASH_WASH", "prop": "towel",
+          "mean": { "ko": "씻어요", "en": "wash your face", "ja": "洗う", "zh": "洗漱", "vi": "rửa mặt", "id": "cuci muka", "es": "lavarse" },
+          "distractors": ["brush", "eat", "drink"],
+          "letters": ["w", "a", "s", "h"], "blockDistractors": ["z", "t"]
+        },
+        {
+          "id": "brush", "pack": 1, "en": "brush", "ipa": "/brʌʃ/", "emoji": "🪥",
+          "motionTemplate": "HOLD_TO_MOUTH", "prop": "toothbrush",
+          "mean": { "ko": "이를 닦아요", "en": "brush your teeth", "ja": "歯を磨く", "zh": "刷牙", "vi": "đánh răng", "id": "sikat gigi", "es": "cepillarse los dientes" },
+          "distractors": ["wash", "drink", "eat"],
+          "letters": ["b", "r", "u", "s", "h"], "blockDistractors": ["d", "n"]
+        },
+        {
+          "id": "wake_up", "pack": 1, "en": "wake up", "ipa": "/weɪk ʌp/", "emoji": "🌅",
+          "motionTemplate": "STAND_WAVE", "prop": "none", "breakAfter": 4,
+          "mean": { "ko": "일어나요", "en": "get up from bed", "ja": "起きる", "zh": "起床", "vi": "thức dậy", "id": "bangun tidur", "es": "levantarse" },
+          "distractors": ["sleep", "sit", "wash"],
+          "letters": ["w", "a", "k", "e", "u", "p"], "blockDistractors": ["o", "b"]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "emoji": "🏃",
+      "color": "#2563eb",
+      "title": ["움직임·행동", "Move & Action", "動き・アクション", "动作 · 活动", "Vận động & Hành động", "Gerak & Aksi", "Movimiento y Acción"],
+      "subtitle": ["걷고 뛰고 앉고 서요 — 몸으로 말해요!", "Walk, run, sit and stand — speak with your body!", "歩いて、走って、座って、立つ — 体で話そう！", "走一走、跑一跑、坐下、站起——用身体来说！", "Đi, chạy, ngồi và đứng — nói bằng cả cơ thể!", "Jalan, lari, duduk, dan berdiri — bicara dengan tubuh!", "Caminar, correr, sentarse y ponerse de pie — ¡habla con el cuerpo!"],
+      "verbs": [
+        {
+          "id": "walk", "pack": 2, "en": "walk", "ipa": "/wɔːk/", "emoji": "🚶",
+          "motionTemplate": "WALK_IN_PLACE", "prop": "none",
+          "mean": { "ko": "걸어요", "en": "go on foot, slowly", "ja": "歩く", "zh": "走路", "vi": "đi bộ", "id": "berjalan", "es": "caminar" },
+          "distractors": ["run", "sit", "stand"],
+          "letters": ["w", "a", "l", "k"], "blockDistractors": ["o", "b"]
+        },
+        {
+          "id": "run", "pack": 2, "en": "run", "ipa": "/rʌn/", "emoji": "🏃",
+          "motionTemplate": "RUN_IN_PLACE", "prop": "none",
+          "mean": { "ko": "뛰어요", "en": "go very fast on foot", "ja": "走る", "zh": "跑", "vi": "chạy", "id": "berlari", "es": "correr" },
+          "distractors": ["walk", "sit", "read"],
+          "letters": ["r", "u", "n"], "blockDistractors": ["a", "m"]
+        },
+        {
+          "id": "sit", "pack": 2, "en": "sit", "ipa": "/sɪt/", "emoji": "🪑",
+          "motionTemplate": "SIT_DOWN", "prop": "chair",
+          "mean": { "ko": "앉아요", "en": "rest on a chair", "ja": "座る", "zh": "坐下", "vi": "ngồi xuống", "id": "duduk", "es": "sentarse" },
+          "distractors": ["stand", "run", "walk"],
+          "letters": ["s", "i", "t"], "blockDistractors": ["a", "p"]
+        },
+        {
+          "id": "stand", "pack": 2, "en": "stand", "ipa": "/stænd/", "emoji": "🧍",
+          "motionTemplate": "STAND_TALL", "prop": "none",
+          "mean": { "ko": "서요", "en": "be up on your feet", "ja": "立つ", "zh": "站立", "vi": "đứng", "id": "berdiri", "es": "ponerse de pie" },
+          "distractors": ["sit", "walk", "run"],
+          "letters": ["s", "t", "a", "n", "d"], "blockDistractors": ["e", "m"]
+        },
+        {
+          "id": "wave", "pack": 2, "en": "wave", "ipa": "/weɪv/", "emoji": "👋",
+          "motionTemplate": "WAVE_HELLO", "prop": "none",
+          "mean": { "ko": "손을 흔들어요", "en": "move your hand to say hi", "ja": "手を振る", "zh": "挥手", "vi": "vẫy tay", "id": "melambai", "es": "saludar con la mano" },
+          "distractors": ["walk", "stand", "read"],
+          "letters": ["w", "a", "v", "e"], "blockDistractors": ["b", "t"]
+        },
+        {
+          "id": "read", "pack": 2, "en": "read", "ipa": "/riːd/", "emoji": "📖",
+          "motionTemplate": "STUDY_READ", "prop": "book",
+          "mean": { "ko": "읽어요", "en": "look at a book", "ja": "読む", "zh": "读", "vi": "đọc", "id": "membaca", "es": "leer" },
+          "distractors": ["walk", "wave", "sit"],
+          "letters": ["r", "e", "a", "d"], "blockDistractors": ["b", "t"]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "emoji": "📞",
+      "color": "#7c3aed",
+      "title": ["전화·표현", "Phone & Feelings", "電話・気持ち", "电话 · 心情", "Điện thoại & Cảm xúc", "Telepon & Perasaan", "Teléfono y Emociones"],
+      "subtitle": ["전화하고 웃고 인사해요 — 오늘의 기분!", "Call, smile and say hello — how are you today?", "電話して、笑って、あいさつ — 今日の気分は？", "打电话、微笑、问好——今天心情怎么样？", "Gọi điện, cười và chào hỏi — hôm nay bạn thế nào?", "Menelepon, tersenyum, dan menyapa — bagaimana perasaanmu hari ini?", "Llamar, sonreír y saludar — ¿cómo estás hoy?"],
+      "verbs": [
+        {
+          "id": "call", "pack": 3, "en": "call", "ipa": "/kɔːl/", "emoji": "📞",
+          "motionTemplate": "CALL_PHONE", "prop": "phone",
+          "mean": { "ko": "전화해요", "en": "phone someone", "ja": "電話をかける", "zh": "打电话", "vi": "gọi điện", "id": "menelepon", "es": "llamar por teléfono" },
+          "distractors": ["answer", "hello", "wait"],
+          "letters": ["c", "a", "l", "l"], "blockDistractors": ["b", "t"]
+        },
+        {
+          "id": "answer", "pack": 3, "en": "answer", "ipa": "/ˈænsər/", "emoji": "📱",
+          "motionTemplate": "ANSWER_PHONE", "prop": "phone",
+          "mean": { "ko": "전화를 받아요", "en": "pick up the phone", "ja": "電話に出る", "zh": "接电话", "vi": "nghe máy", "id": "mengangkat telepon", "es": "contestar el teléfono" },
+          "distractors": ["call", "wait", "study"],
+          "letters": ["a", "n", "s", "w", "e", "r"], "blockDistractors": ["d", "t"]
+        },
+        {
+          "id": "smile", "pack": 3, "en": "smile", "ipa": "/smaɪl/", "emoji": "😊",
+          "motionTemplate": "HAPPY_LAUGH", "prop": "none",
+          "mean": { "ko": "웃어요", "en": "make a happy face", "ja": "笑う", "zh": "微笑", "vi": "mỉm cười", "id": "tersenyum", "es": "sonreír" },
+          "distractors": ["study", "wait", "hello"],
+          "letters": ["s", "m", "i", "l", "e"], "blockDistractors": ["a", "n"]
+        },
+        {
+          "id": "study", "pack": 3, "en": "study", "ipa": "/ˈstʌdi/", "emoji": "📚",
+          "motionTemplate": "STUDY_READ", "prop": "book",
+          "mean": { "ko": "공부해요", "en": "learn with a book", "ja": "勉強する", "zh": "学习", "vi": "học bài", "id": "belajar", "es": "estudiar" },
+          "distractors": ["read", "wait", "answer"],
+          "letters": ["s", "t", "u", "d", "y"], "blockDistractors": ["b", "e"]
+        },
+        {
+          "id": "hello", "pack": 3, "en": "hello", "ipa": "/həˈloʊ/", "emoji": "🙋",
+          "motionTemplate": "WAVE_HELLO", "prop": "none",
+          "mean": { "ko": "인사해요", "en": "say hi to someone", "ja": "こんにちは", "zh": "你好", "vi": "xin chào", "id": "halo", "es": "hola" },
+          "distractors": ["smile", "wait", "call"],
+          "letters": ["h", "e", "l", "l", "o"], "blockDistractors": ["a", "t"]
+        },
+        {
+          "id": "wait", "pack": 3, "en": "wait", "ipa": "/weɪt/", "emoji": "⏳",
+          "motionTemplate": "WAIT_PATIENT", "prop": "none",
+          "mean": { "ko": "기다려요", "en": "stay until it's time", "ja": "待つ", "zh": "等待", "vi": "chờ đợi", "id": "menunggu", "es": "esperar" },
+          "distractors": ["walk", "stand", "study"],
+          "letters": ["w", "a", "i", "t"], "blockDistractors": ["e", "b"]
+        }
+      ]
+    }
+  ]
+}

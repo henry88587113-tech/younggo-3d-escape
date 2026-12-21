@@ -39,6 +39,22 @@ export function mountHome(root, { rerender }) {
       </div>
     </section>
 
+    <section class="verb-entry" data-testid="vb-entry-section">
+      <div class="verb-entry-glow" aria-hidden="true"></div>
+      <span class="verb-entry-emoji" aria-hidden="true">🎬</span>
+      <div class="verb-entry-text">
+        <span class="verb-entry-badge">${esc(t('vb.homeBadge'))}</span>
+        <h2>${esc(t('vb.homeTitle'))}</h2>
+        <p>${esc(t('vb.homeDesc'))}</p>
+        <div class="verb-entry-meta">
+          <span class="verb-entry-flow" aria-hidden="true">👀👂 → 👆 → 🧩 → 🎤</span>
+          <span>${esc(t('vb.homeMeta'))}</span>
+          <span id="home-verbs-progress"></span>
+        </div>
+      </div>
+      <a class="btn btn-gold btn-big verb-entry-cta" id="home-verbs" href="#/verbs" data-testid="vb-entry-btn">${esc(t('vb.homeCta'))}</a>
+    </section>
+
     <section class="section">
       <div class="sec-head">
         <div>
@@ -127,6 +143,14 @@ export function mountHome(root, { rerender }) {
   root.querySelector('#home-start').addEventListener('click', () => startDemo(level));
   root.querySelector('#home-quiz').addEventListener('click', () => startQuizOnly(level));
   root.querySelector('#home-how').addEventListener('click', openHowTo);
+
+  // 🎬 영어 동사 액션 챌린지 — 이미 깬 팩이 있으면 홈 카드에 🏆 배지
+  try {
+    const vp = JSON.parse(localStorage.getItem('yg3d_verbs_progress_v1') || '{}') || {};
+    const cleared = Math.max(0, (Number(vp.unlocked) || 1) - 1);
+    const pel = root.querySelector('#home-verbs-progress');
+    if (pel && cleared > 0) pel.textContent = `🏆 ${cleared}`;
+  } catch (_) {}
 
   // 장소(구역) 카드
   root.querySelectorAll('[data-place]').forEach((btn) => btn.addEventListener('click', () => {

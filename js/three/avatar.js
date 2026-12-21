@@ -214,6 +214,52 @@ export function createAvatar(opts = {}) {
 
   const props = { cup, iceCup, receipt, phone, book, passport, pen, suitcase };
 
+  // ---------- 🎬 영어 동사 액션 챌린지용 소품 (재사용 모션 템플릿 + 소품 교체) ----------
+  // verbs.json 의 prop 이름과 1:1 대응. 소품만 바꾸면 같은 몸짓으로 eat/drink/brush 를 구분합니다.
+  const bowl = new THREE.Group(); // 🍚 밥그릇 + 숟가락
+  bowl.add(mesh(new THREE.CylinderGeometry(0.075, 0.05, 0.07, 16), mat('#fffaf0', { rough: 0.4 }), 0, 0.035, 0));
+  bowl.add(mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.012, 16), mat('#ffffff', { rough: 0.5 }), 0, 0.073, 0));
+  const rice = mesh(new THREE.SphereGeometry(0.05, 12, 8), mat('#fffdf5', { rough: 0.9 }), 0, 0.085, 0);
+  rice.scale.set(1, 0.55, 1); bowl.add(rice);
+  const spoon = mesh(new THREE.BoxGeometry(0.018, 0.15, 0.008), mat('#cfd8e3', { rough: 0.25, metal: 0.7 }), 0.05, 0.09, 0.02);
+  spoon.rotation.z = -0.35; bowl.add(spoon);
+  bowl.position.set(0, 0.04, -0.10); bowl.visible = false; propR.add(bowl);
+
+  const toothbrush = new THREE.Group(); // 🪥 칫솔
+  toothbrush.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.19, 8), mat('#58c4ff', { rough: 0.5 }), 0, 0.05, 0));
+  toothbrush.add(mesh(new THREE.BoxGeometry(0.04, 0.024, 0.016), mat('#ffffff', { rough: 0.6 }), 0, 0.15, 0));
+  toothbrush.add(mesh(new THREE.BoxGeometry(0.04, 0.01, 0.02), mat('#5ee2a0', { rough: 0.8 }), 0, 0.162, 0));
+  toothbrush.position.set(0, 0.04, -0.10); toothbrush.visible = false; propR.add(toothbrush);
+
+  const towel = new THREE.Group(); // 🧼 수건
+  towel.add(mesh(new THREE.BoxGeometry(0.16, 0.11, 0.035), mat('#ffe08a', { rough: 0.95 }), 0, 0.02, 0));
+  towel.add(mesh(new THREE.BoxGeometry(0.165, 0.028, 0.04), mat('#7ad0ff', { rough: 0.95 }), 0, 0.06, 0));
+  towel.position.set(0, -0.02, 0.06); towel.visible = false; propR.add(towel);
+
+  const pillow = new THREE.Group(); // 🛏️ 베개
+  pillow.add(mesh(new THREE.BoxGeometry(0.34, 0.12, 0.24), mat('#fff7f0', { rough: 0.95 }), 0, 0, 0));
+  pillow.add(mesh(new THREE.BoxGeometry(0.3, 0.02, 0.2), mat('#ffd1e0', { rough: 0.95 }), 0, 0.065, 0));
+  pillow.position.set(0, -0.02, 0.05); pillow.visible = false; propR.add(pillow);
+
+  const studyBook = new THREE.Group(); // 📖 동사 챌린지 '읽기·공부' 전용 펼친 책 (기존 openBook 미션 소품은 그대로)
+  const sbL = mesh(new THREE.BoxGeometry(0.24, 0.016, 0.17), mat('#fffdf6', { rough: 0.9 }), -0.11, 0, 0);
+  const sbR = mesh(new THREE.BoxGeometry(0.24, 0.016, 0.17), mat('#fffdf6', { rough: 0.9 }), 0.11, 0, 0);
+  sbL.rotation.z = 0.16; sbR.rotation.z = -0.16; studyBook.add(sbL, sbR);
+  studyBook.add(mesh(new THREE.BoxGeometry(0.026, 0.02, 0.19), mat('#e2624a', { rough: 0.8 }), 0, 0, 0));
+  studyBook.position.set(0, -0.02, 0.1); studyBook.rotation.x = -0.35; studyBook.visible = false; propL.add(studyBook);
+
+  Object.assign(props, { bowl, toothbrush, towel, pillow, studyBook });
+
+  // 🪑 의자 — 앉아요(SIT_DOWN) 때 아바타 뒤에 놓이는 바닥 소품
+  const chairProp = new THREE.Group();
+  chairProp.add(mesh(new THREE.BoxGeometry(0.44, 0.05, 0.38), mat('#c98b52', { rough: 0.75 }), 0, 0.42, -0.06));
+  [[-0.18, -0.2], [0.18, -0.2], [-0.18, 0.08], [0.18, 0.08]].forEach(([x, z]) => {
+    chairProp.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.42, 8), mat('#8a5428', { rough: 0.8 }), x, 0.21, z));
+  });
+  chairProp.add(mesh(new THREE.BoxGeometry(0.44, 0.34, 0.05), mat('#c98b52', { rough: 0.75 }), 0, 0.66, -0.27));
+  chairProp.visible = false;
+  root.add(chairProp);
+
   // ---------- 포즈 정의 ----------
   const IDLE = {
     hipY: 0.88, torsoX: 0.02, torsoY: 0, headX: 0, headY: 0, headZ: 0,
@@ -487,10 +533,214 @@ export function createAvatar(opts = {}) {
   function play(name, { onEnd = null } = {}) {
     const meta = ANIM_META[name] || ANIM_META.idle;
     if (name !== 'sit' && name !== 'sitHold') seated = false;
+    if (chairProp) chairProp.visible = false;
+    if (cup) cup.position.set(0, -0.02, 0.03); // 동사 챌린지 HOLD_TO_MOUTH가 옮겨 둔 컵 위치 복원 (drinkWater 미션용)
     if (name === 'turnAround' && faceTargetY == null) faceTargetY = root.rotation.y;
     anim = { name: ANIMS[name] ? name : 'idle', t: 0, dur: meta.dur, onEnd, loop: !!meta.loop, startT: null, spin: name === 'turnAround' };
     setProps(meta.props || []);
     if (name === 'celebrate') { setProps([]); }
+  }
+
+  // ---------- 🎬 제자리 동사 액션 챌린지 — 재사용 모션 템플릿 ----------
+  // verbs.json 의 motionTemplate 이름으로 재생하고, prop 으로 소품만 바꿔 끼웁니다.
+  // 새 동사가 생기면 아래 템플릿 중 하나를 고르고 소품만 바꾸면 됩니다 (애니메이션 하드코딩 0).
+  let activeProp = 'none';
+  const TPL_ANIMS = {
+    HOLD_TO_MOUTH: (p, ph) => {
+      const k = Math.min(1, ph * 3.2);
+      const bite = 0.5 + 0.5 * Math.sin(Math.max(0, (ph - 0.12) * Math.PI * 4));
+      const brush = activeProp === 'toothbrush' ? Math.sin(ph * Math.PI * 14) * 0.16 : 0;
+      p.shRX = -1.16 * k; p.shRZ = 0.3 + brush; p.elRX = -1.98 * k - bite * 0.22 * k;
+      p.headX = -0.17 * bite * k + 0.05 * (1 - k); p.headZ = 0.05 * bite * k;
+      p.torsoX = 0.03; p.shLX = 0.1; p.elLX = -0.4;
+      p.rootY = Math.abs(Math.sin(ph * Math.PI * 2)) * 0.012;
+    },
+    SLEEP_REST: (p, ph, t) => {
+      const k = Math.min(1, ph * 2.4);
+      p.hipY = 0.88 - 0.3 * k;
+      p.thighRX = 1.35 * k; p.thighLX = 1.35 * k; p.kneeRX = -1.35 * k; p.kneeLX = -1.35 * k;
+      p.torsoX = 0.16 * k; p.headX = 0.26 * k; p.headZ = 0.38 * k;
+      p.shRX = -1.25 * k; p.shRZ = 0.55; p.elRX = -1.9 * k;
+      p.shLX = -1.25 * k; p.shLZ = -0.55; p.elLX = -1.9 * k;
+      p.rootY = Math.sin(t * 2) * 0.012;
+    },
+    RUN_IN_PLACE: (p, ph) => {
+      const s = Math.sin(ph * Math.PI * 10);
+      p.thighRX = s * 0.85; p.thighLX = -s * 0.85;
+      p.kneeRX = Math.max(0, -s) * 1.1 + 0.15; p.kneeLX = Math.max(0, s) * 1.1 + 0.15;
+      p.shRX = -s * 0.75 - 0.25; p.shLX = s * 0.75 - 0.25;
+      p.elRX = -1.2; p.elLX = -1.2; p.torsoX = 0.14; p.headX = -0.06;
+      p.rootY = Math.abs(Math.sin(ph * Math.PI * 10)) * 0.05;
+    },
+    WALK_IN_PLACE: (p, ph) => {
+      const s = Math.sin(ph * Math.PI * 6);
+      p.thighRX = s * 0.5; p.thighLX = -s * 0.5;
+      p.kneeRX = Math.max(0, -s) * 0.7 + 0.1; p.kneeLX = Math.max(0, s) * 0.7 + 0.1;
+      p.shRX = -s * 0.4; p.shLX = s * 0.4; p.elRX = -0.4; p.elLX = -0.4;
+      p.rootY = Math.abs(Math.sin(ph * Math.PI * 6)) * 0.025;
+    },
+    SIT_DOWN: (p, ph, t) => {
+      const down = Math.min(1, ph * 3);
+      p.hipY = 0.88 - 0.34 * down;
+      p.thighRX = 1.45 * down; p.thighLX = 1.45 * down; p.kneeRX = -1.45 * down; p.kneeLX = -1.45 * down;
+      p.torsoX = 0.06 + 0.05 * down;
+      p.shRX = 0.45 * down; p.shLX = 0.45 * down; p.elRX = -0.65 * down; p.elLX = -0.65 * down;
+      p.shRZ = 0.2; p.shLZ = -0.2;
+      p.headY = Math.sin(t * 1.5) * 0.12;
+    },
+    STAND_WAVE: (p, ph) => {
+      const rise = Math.min(1, ph * 2.6);
+      p.hipY = 0.88 - 0.26 * (1 - rise);
+      p.thighRX = 0.9 * (1 - rise); p.thighLX = 0.9 * (1 - rise);
+      p.kneeRX = -0.9 * (1 - rise); p.kneeLX = -0.9 * (1 - rise);
+      const w = Math.sin(ph * Math.PI * 5);
+      const armUp = Math.min(1, Math.max(0, (ph - 0.18) / 0.28));
+      p.shRX = -2.5 * armUp; p.shLX = -1.0 * armUp;
+      p.shRZ = 0.35 + w * 0.35 * armUp; p.elRX = -0.4 + w * 0.15;
+      p.headX = -0.1 * armUp; p.torsoX = -0.02;
+      p.rootY = Math.abs(Math.sin(ph * Math.PI * 4)) * 0.015 * rise;
+    },
+    STAND_TALL: (p, ph, t) => {
+      // 쭈그려 앉았다가 곧게 일어서기 — stand
+      const k = Math.min(1, Math.max(0, (ph - 0.05) / 0.35));
+      const rise = 1 - k;
+      p.hipY = 0.88 - 0.24 * rise;
+      p.thighRX = 0.85 * rise; p.thighLX = 0.85 * rise;
+      p.kneeRX = -0.85 * rise; p.kneeLX = -0.85 * rise;
+      p.torsoX = 0.12 * rise;
+      p.shRX = 0.06 + 0.35 * rise; p.shLX = 0.06 + 0.35 * rise;
+      p.elRX = -0.22 - 0.5 * rise; p.elLX = -0.22 - 0.5 * rise;
+      p.shRZ = 0.12 + 0.1 * rise; p.shLZ = -0.12 - 0.1 * rise;
+      p.headX = -0.05 * k + 0.06 * rise;
+      p.rootY = Math.max(0, Math.sin(ph * Math.PI)) * 0.02;
+      p.headY = Math.sin(t * 1.2) * 0.04;
+    },
+    CALL_PHONE: (p, ph) => {
+      const k = Math.min(1, ph * 3);
+      p.shLX = -1.35 * k; p.shLZ = -0.62 * k; p.elLX = -2.15 * k;
+      p.headZ = 0.1 * k; p.headX = 0.04;
+      const talk = Math.sin(ph * Math.PI * 6);
+      p.shRX = -0.55 * k; p.elRX = -0.9; p.shRZ = 0.25 + talk * 0.08;
+      p.torsoY = Math.sin(ph * Math.PI * 2) * 0.1;
+      p.headY = Math.sin(ph * Math.PI * 3) * 0.1;
+    },
+    ANSWER_PHONE: (p, ph) => {
+      const k = Math.min(1, ph * 4);
+      const buzz = Math.sin(ph * Math.PI * 10) * (1 - k);
+      p.shLX = -1.35 * k; p.shLZ = -0.62 * k + buzz * 0.15; p.elLX = -2.1 * k;
+      p.headZ = 0.12 * k; p.headY = 0.05 * k;
+      p.shRX = -0.75 * k; p.elRX = -0.5; p.shRZ = 0.2;
+      p.headX = 0.05 + Math.sin(ph * Math.PI * 5) * 0.06 * k;
+      p.rootY = Math.abs(Math.sin(ph * Math.PI * 5)) * 0.02 * k;
+    },
+    STUDY_READ: (p, ph) => {
+      const k = Math.min(1, ph * 3);
+      p.shRX = -1.25 * k; p.shLX = -1.25 * k; p.shRZ = 0.28; p.shLZ = -0.28;
+      p.elRX = -1.45 * k; p.elLX = -1.45 * k;
+      p.headX = 0.18 + Math.sin(ph * Math.PI * 4) * 0.05; p.torsoX = 0.04;
+      p.headY = Math.sin(ph * Math.PI * 1.5) * 0.12;
+    },
+    HAPPY_LAUGH: (p, ph) => {
+      const j = Math.abs(Math.sin(ph * Math.PI * 5));
+      p.rootY = j * 0.07; p.torsoX = 0.08 - j * 0.12; p.headX = -0.15 * j;
+      p.shRX = -0.9; p.shLX = -0.9; p.shRZ = 0.55 + j * 0.15; p.shLZ = -0.55 - j * 0.15;
+      p.elRX = -1.55; p.elLX = -1.55; p.hipY = 0.88 - 0.03 * (1 - j);
+    },
+    SPLASH_WASH: (p, ph) => {
+      const k = Math.min(1, ph * 3);
+      const rub = Math.sin(ph * Math.PI * 10);
+      p.shRX = -1.5 * k; p.shRZ = 0.34 + rub * 0.14; p.elRX = -2.0 * k;
+      p.shLX = -1.5 * k; p.shLZ = -0.34 + rub * 0.14; p.elLX = -2.0 * k;
+      p.headX = 0.1 + Math.sin(ph * Math.PI * 6) * 0.08; p.headZ = Math.sin(ph * Math.PI * 5) * 0.12;
+      p.torsoX = 0.05;
+    },
+    DRESS_UP: (p, ph) => {
+      const k = Math.min(1, ph * 2.4);
+      const pull = Math.max(0, Math.sin(ph * Math.PI));
+      p.shRX = -2.7 * k + pull * 0.9; p.shLX = -2.7 * k + pull * 0.9;
+      p.shRZ = 0.25; p.shLZ = -0.25;
+      p.elRX = -0.5 - pull * 0.8; p.elLX = -0.5 - pull * 0.8;
+      p.headX = -0.15 * k + pull * 0.25;
+      p.torsoX = Math.sin(ph * Math.PI * 4) * 0.06;
+      p.rootY = Math.abs(Math.sin(ph * Math.PI * 3)) * 0.02;
+    },
+    PAY_BUY: (p, ph) => {
+      const k = Math.min(1, ph * 3);
+      const nod = Math.max(0, Math.sin(ph * Math.PI * 2));
+      p.shRX = -1.5 * k; p.shRZ = 0.18; p.elRX = -0.45 * k;
+      p.headX = 0.08 + nod * 0.18; p.torsoX = 0.04 + nod * 0.1;
+      p.shLX = -0.7 * k; p.elLX = -0.8;
+      p.rootY = Math.abs(nod) * 0.02;
+    },
+    WAVE_HELLO: (p, ph) => {
+      const k = Math.min(1, ph * 3);
+      const w = Math.sin(ph * Math.PI * 8);
+      p.shRX = -2.25 * k; p.shRZ = 0.55 + w * 0.4; p.elRX = -0.45 + w * 0.18;
+      p.shLX = -1.6 * k; p.shLZ = -0.5 - w * 0.3; p.elLX = -0.5;
+      p.headZ = w * 0.06; p.torsoX = -0.03 + Math.max(0, Math.sin(ph * Math.PI * 2)) * 0.25;
+      p.rootY = Math.abs(Math.sin(ph * Math.PI * 4)) * 0.025;
+    },
+    TALK_SPEAK: (p, ph) => {
+      const k = Math.min(1, ph * 3);
+      const g = Math.sin(ph * Math.PI * 5);
+      p.shRX = -1.15 * k - g * 0.2; p.shRZ = 0.35 + g * 0.15; p.elRX = -0.85;
+      p.shLX = -1.05 * k + g * 0.2; p.shLZ = -0.35 - g * 0.15; p.elLX = -0.85;
+      p.headX = -0.02 + Math.sin(ph * Math.PI * 6) * 0.06; p.headY = Math.sin(ph * Math.PI * 2) * 0.16;
+      p.torsoX = -0.02; p.rootY = Math.abs(g) * 0.018;
+    },
+    TALK_ASK: (p, ph) => {
+      const k = Math.min(1, ph * 3);
+      const lean = Math.max(0, Math.sin(ph * Math.PI * 2));
+      p.shRX = -1.65 * k; p.shRZ = 0.22; p.elRX = -0.85 * k;
+      p.headX = -0.08 + lean * 0.22; p.headY = 0.08 * Math.sin(ph * Math.PI * 2);
+      p.torsoX = 0.02 + lean * 0.12;
+      p.shLX = -0.55 * k; p.elLX = -0.7; p.rootY = lean * 0.02;
+    },
+    WAIT_PATIENT: (p, ph, t) => {
+      // 팔짱 끼고 발을 까닥이며 좌우를 살피기 — wait
+      const k = Math.min(1, ph * 4);
+      const tap = Math.max(0, Math.sin(ph * Math.PI * 12));
+      p.shRX = -0.35 * k; p.shRZ = -0.75 * k; p.elRX = -1.55 * k;
+      p.shLX = -0.35 * k; p.shLZ = 0.75 * k; p.elLX = -1.55 * k;
+      p.headY = Math.sin(ph * Math.PI * 3) * 0.3;
+      p.headX = 0.04;
+      p.torsoY = Math.sin(ph * Math.PI * 3) * 0.08;
+      p.headZ = Math.sin(ph * Math.PI * 3) * 0.05;
+      p.thighRX = 0.12 * k; p.kneeRX = 0.1 * k + 0.22 * tap;
+      p.rootY = Math.sin(t * 2.2) * 0.01;
+    },
+  };
+  Object.entries(TPL_ANIMS).forEach(([name, fn]) => { ANIMS['tpl_' + name] = fn; });
+  const TPL_META = {
+    HOLD_TO_MOUTH: { dur: 2.6, prop: null }, SLEEP_REST: { dur: 2.8, prop: 'pillow' },
+    RUN_IN_PLACE: { dur: 2.4, prop: null }, WALK_IN_PLACE: { dur: 2.4, prop: null },
+    SIT_DOWN: { dur: 2.4, prop: null }, STAND_WAVE: { dur: 2.4, prop: null },
+    STAND_TALL: { dur: 2.2, prop: null },
+    CALL_PHONE: { dur: 2.6, prop: 'phone' }, ANSWER_PHONE: { dur: 2.4, prop: 'phone' },
+    STUDY_READ: { dur: 2.6, prop: 'book' }, HAPPY_LAUGH: { dur: 2.2, prop: null },
+    SPLASH_WASH: { dur: 2.6, prop: 'towel' }, DRESS_UP: { dur: 2.4, prop: 'shirt' },
+    PAY_BUY: { dur: 2.4, prop: 'bag' }, WAVE_HELLO: { dur: 2.4, prop: null },
+    TALK_SPEAK: { dur: 2.4, prop: null }, TALK_ASK: { dur: 2.4, prop: 'question' },
+    WAIT_PATIENT: { dur: 2.8, prop: null },
+  };
+  /** 재사용 모션 템플릿 재생: playTemplate('HOLD_TO_MOUTH', 'bowl') */
+  function playTemplate(template, prop = 'none', { onEnd = null, speed = 1 } = {}) {
+    const name = 'tpl_' + template;
+    const meta = TPL_META[template];
+    if (!meta || !ANIMS[name]) { play('idle', { onEnd }); return; }
+    seated = false;
+    activeProp = prop || 'none';
+    // 컵은 drinkWater 미션과 같이 쓰므로 기본 자리로 되돌린 뒤, 먹기/마시기 템플릿에서만 손 앞으로 올린다
+    cup.position.set(0, -0.02, 0.03);
+    let shown = [];
+    if (template === 'HOLD_TO_MOUTH') {
+      shown = (activeProp !== 'none' && props[activeProp]) ? [activeProp] : [];
+      if (activeProp === 'cup') cup.position.set(0, 0.04, -0.10);
+    } else if (template === 'STUDY_READ' && props.studyBook) shown = ['studyBook']; // 책은 양손 앞에 펼쳐 든 전용 소품
+    else if (meta.prop && props[meta.prop]) shown = [meta.prop];
+    setProps(shown);
+    if (chairProp) chairProp.visible = (template === 'SIT_DOWN');
+    anim = { name, t: 0, dur: meta.dur / Math.max(0.5, Number(speed) || 1), onEnd, loop: false, startT: null };
   }
   // 의자 좌판 높이(seatY)에 맞춰 정확히 앉기 → 앉은 자세 유지 (sitHold)
   function sit(seatY = 0.485, { onEnd = null } = {}) {
@@ -523,6 +773,7 @@ export function createAvatar(opts = {}) {
     } else {
       anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
     }
+    if (chairProp) chairProp.visible = false;
     if (propsClear) setProps([]);
   }
 
@@ -634,6 +885,7 @@ export function createAvatar(opts = {}) {
       if (anim.name === 'turnAround' && faceTargetY != null) root.rotation.y = faceTargetY;
       const cb = anim.onEnd;
       anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
+      if (chairProp) chairProp.visible = false;
       setProps([]);
       if (cb) cb();
     }
@@ -649,5 +901,5 @@ export function createAvatar(opts = {}) {
   root.position.set(0, 0, 0);
   root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
 
-  return { root, play, stop, walkTo, faceTo, faceAngle, clearFace, faceDir, cancelMove, setWalking, sit, standUp, standInstant, update, props, get animName() { return anim.name; }, get animT() { return anim.t; }, get animDur() { return anim.dur; }, get moveActive() { return move.active; }, get seated() { return seated; }, get sitLift() { return sitLift; }, get hipsY() { return hips.position.y; }, setShirtColor(c) { mShirt.color.set(c); } };
+  return { root, play, playTemplate, stop, walkTo, faceTo, faceAngle, clearFace, faceDir, cancelMove, setWalking, sit, standUp, standInstant, update, props, get animName() { return anim.name; }, get animT() { return anim.t; }, get animDur() { return anim.dur; }, get moveActive() { return move.active; }, get seated() { return seated; }, get sitLift() { return sitLift; }, get hipsY() { return hips.position.y; }, setShirtColor(c) { mShirt.color.set(c); } };
 }
