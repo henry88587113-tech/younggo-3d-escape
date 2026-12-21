@@ -776,3 +776,48 @@ table.data tr:hover td { background: #f6faff; }
   .rv-text { font-size: 17px; }
   .rv-btn { font-size: 12px; padding: 7px 8px; min-height: 40px; }
 }
+
+/* 📱 20261221-landscape1: 태블릿 가로(1024×600 등 짧은 높이)에서 상단 명령 바를 접어 3D·미션 패널이 넉넉하게 보이게 */
+@media (orientation: landscape) and (max-height: 640px) {
+  .play-page > .cmd-bar, .cmd-bar { display: none !important; }
+}
+
+/* 🔁 20261221-shadow1: 0.75x 천천히 듣기 → 따라 말하기 (쉐도우 스피킹 · 절대 혼내지 않는 격려 코스) */
+.shadow-card { margin-top: 8px; background: linear-gradient(180deg, #fff9ec, #fff3d6); border: 1.5px solid #f5d48a; border-radius: 16px; padding: 8px 9px; }
+.shadow-card[hidden] { display: none; }
+.shadow-card .sh-title { font-size: 12.5px; font-weight: 900; color: #6b4300; line-height: 1.3; word-break: keep-all; }
+.shadow-card.passed { background: linear-gradient(180deg, #eaffef, #d6f8e2); border-color: #8fe0b0; }
+.shadow-card.passed .sh-title { color: #0c6b40; }
+.shadow-card .sh-btns { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.shadow-card .sh-extra { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.shadow-card .sh-extra:empty { display: none; }
+.shadow-card .sh-btn { flex: 1 1 120px; min-height: 40px; border-radius: 999px; border: 1.5px solid #f0c070; background: #fff; color: #7a4a00; font-weight: 900; font-size: 12.5px; padding: 8px 10px; white-space: nowrap; }
+.shadow-card .sh-btn[hidden] { display: none; }
+.shadow-card .sh-listen { background: #fff6e0; }
+.shadow-card .sh-speak { background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-color: transparent; color: #fff; }
+.shadow-card .sh-speak.listening { background: linear-gradient(135deg, #e8453c, #c0211a); animation: micPulse 1s infinite; }
+.shadow-card .sh-normal { background: #eef5ff; border-color: #bcd6ff; color: #1c4fb8; }
+.shadow-card .sh-skip { background: #e9fbf1; border-color: #9fe9c4; color: #0c7a4b; }
+.shadow-card .sh-btn:active { transform: scale(.97); }
+.shadow-card .sh-status { min-height: 16px; margin-top: 5px; font-size: 11.5px; font-weight: 800; color: #6b5a3a; word-break: keep-all; }
+.shadow-card .sh-status.ok { color: #0c7a4b; }
+.rv-btn.rv-normal { background: #fff6e0; border-color: #f5d48a; color: #8a5a00; }
+.rv-btn.rv-skip { background: #e9fbf1; border-color: #9fe9c4; color: #0c7a4b; }
+.rv-btn[hidden] { display: none; }
+.rv-status.ok { color: #0c7a4b; }
+
+/* 📱 20261221-shadow1: 모바일(<=980)에서 미션 패널을 펼쳤을 때 하단 고정 음성 바(bottom 52px)가 마지막 줄을 가리지 않도록 여유 패딩 */
+@media (max-width: 980px) {
+  .play-page.ctrl-voice .play-panel { padding-bottom: 62px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-panel { max-height: calc(100dvh - 148px); }
+}
+
+/* 📱 20261221-shadow1: 모바일(<=980)에서 미션 패널을 펼치면 하단 고정 음성 바를 잠시 숨김(패널 안에 큰 마이크·쉐도우 버튼이 있음) → 카드 버튼이 100% 가리지 않게 */
+@media (max-width: 980px) {
+  .play-page.panel-open .voice-bar { display: none !important; }
+}
+@media (max-width: 980px) and (orientation: landscape) and (max-height: 520px) {
+  .play-page.panel-open .play-panel { padding-bottom: 12px; }
+}
