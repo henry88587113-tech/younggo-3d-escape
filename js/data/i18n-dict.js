@@ -504,4 +504,9 @@ export const DICT = {
   "shadow.normal": ["🔊 1.0x 보통 속도로 듣기", "🔊 Listen at normal 1.0x", "🔊 1.0倍の普通の速さで聞く", "🔊 1.0倍正常速度听", "🔊 Nghe tốc độ bình thường 1.0x", "🔊 Dengar kecepatan normal 1.0x", "🔊 Escuchar a velocidad normal 1.0x"],
   "shadow.skip": ["오늘은 듣고 넘어가기 (✓)", "Listen and move on today (✓)", "今日は聞いて先に進む (✓)", "今天听完就过 (✓)", "Hôm nay nghe rồi chuyển tiếp (✓)", "Hari ini dengar lalu lanjut (✓)", "Hoy escucha y sigue (✓)"],
   "review.listen": ["🔊 0.75x 천천히 듣기", "🔊 Listen slowly at 0.75x", "🔊 0.75倍でゆっくり聞く", "🔊 0.75倍慢速听", "🔊 Nghe chậm 0.75x", "🔊 Dengar pelan 0.75x", "🔊 Escuchar despacio a 0.75x"],
+  // ---------- 20261221-ctrl1: 오른쪽 시선 회전 필 ◀ 🔄 ▶ ----------
+  'cam.group': ['시선 360도 회전', 'Turn view 360°', '視点を360度回す', '视角360度旋转', 'Xoay góc nhìn 360°', 'Putar pandangan 360°', 'Girar vista 360°'],
+  'cam.left': ['왼쪽으로 시선 돌리기', 'Turn view left', '視点を左へ回す', '向左转动视角', 'Xoay góc nhìn sang trái', 'Putar pandangan ke kiri', 'Girar vista a la izquierda'],
+  'cam.right': ['오른쪽으로 시선 돌리기', 'Turn view right', '視点を右へ回す', '向右转动视角', 'Xoay góc nhìn sang phải', 'Putar pandangan ke kanan', 'Girar vista a la derecha'],
+  'cam.reset': ['시선 초기화', 'Reset view', '視点をリセット', '重置视角', 'Đặt lại góc nhìn', 'Atur ulang pandangan', 'Restablecer vista'],
 };

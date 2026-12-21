@@ -7,11 +7,11 @@ import { t, pick, getLang, esc } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261220-polish1';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261220-polish1';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261220-polish1';
+import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261221-ctrl1';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261221-ctrl1';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261221-ctrl1';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261220-polish1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261221-ctrl1';
 import * as store from '../core/store.js';
 import { HUB_URL } from './common.js';
 
@@ -115,6 +115,11 @@ export function mountPlay(root, { room, onExit }) {
         </div>
       </div>
       <div class="quick-chips" id="pg-quick" aria-label="Quick move"></div>
+      <div class="cam-ctl" id="pg-camctl" role="group" aria-label="${esc(t('cam.group'))}">
+        <button type="button" class="cam-btn" data-cam="left" aria-label="${esc(t('cam.left'))}" title="${esc(t('cam.left'))}">◀</button>
+        <button type="button" class="cam-btn cam-reset" data-cam="reset" aria-label="${esc(t('cam.reset'))}" title="${esc(t('cam.reset'))}">🔄</button>
+        <button type="button" class="cam-btn" data-cam="right" aria-label="${esc(t('cam.right'))}" title="${esc(t('cam.right'))}">▶</button>
+      </div>
       <div class="ai-pill" id="pg-ai-pill" hidden role="status" aria-live="polite"></div>
       <div class="assistant-bubble" id="pg-bubble">${esc(t('play.sayThis'))}</div>
     </div>
@@ -186,7 +191,47 @@ export function mountPlay(root, { room, onExit }) {
     target: new THREE.Vector3(0.4, isSmall ? 1.35 : 1.15, -0.6),
     startTheta: 0.22, startPolar: isSmall ? 1.32 : 1.34,
     startDist: isSmall ? 8.4 : 7.0, minDist: 3.6, maxDist: isSmall ? 10.5 : 8.8, maxPolar: 1.5, minPolar: 0.6,
+  
+    onTap: handleCanvasTap,
   });
+  // ---------- 오른쪽 시선 회전 필(◀ 🔄 ▶) — 톡(≈30°) · 꾹(연속) · 🔄 정면 복귀 (20261221-ctrl1) ----------
+  const CAM_HOME = { theta: orbit.state.theta, phi: orbit.state.phi };
+  const ROT_SPEED = 2.1, ROT_TAP_STEP = 0.52;
+  let rotHold = null;
+  const camCtl = root.querySelector('#pg-camctl');
+  function endRotHold(e) {
+    if (!rotHold) return;
+    if (e && e.pointerId != null && rotHold.id != null && e.pointerId !== rotHold.id) return;
+    const { btn, applied, dir } = rotHold;
+    rotHold = null; btn.classList.remove('active');
+    if (applied < ROT_TAP_STEP) orbit.state.theta += dir * (ROT_TAP_STEP - applied);
+  }
+  camCtl?.querySelectorAll('.cam-btn').forEach((btn) => {
+    const kind = btn.dataset.cam;
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    if (kind === 'reset') {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault(); try { btn.blur(); } catch (_) {}
+        try { sfx.sfxTap(); } catch (_) {}
+        orbit.state.theta = CAM_HOME.theta; orbit.state.phi = CAM_HOME.phi;
+        orbit.apply();
+      });
+      return;
+    }
+    const dir = kind === 'left' ? 1 : -1; // ◀ = 시점 왼쪽 · ▶ = 시점 오른쪽
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.button != null && e.button > 0) return;
+      e.preventDefault(); try { sfx.sfxTap(); } catch (_) {}
+      try { btn.setPointerCapture && btn.setPointerCapture(e.pointerId); } catch (_) {}
+      if (rotHold && rotHold.btn) rotHold.btn.classList.remove('active');
+      rotHold = { dir, id: e.pointerId, btn, applied: 0 };
+      btn.classList.add('active');
+    });
+    btn.addEventListener('pointerup', endRotHold);
+    btn.addEventListener('pointercancel', endRotHold);
+    btn.addEventListener('lostpointercapture', endRotHold);
+  });
+
 
   // ---------- 2모드 조작 선택 (🎤 말로 움직이기 | ⌨️ 자판으로 움직이기) ----------
   let ctrlMode = 'voice';
@@ -345,15 +390,10 @@ export function mountPlay(root, { room, onExit }) {
 
   const raycaster = new THREE.Raycaster();
   const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  const pointerDown = { x: 0, y: 0, t: 0, onCanvas: false };
   const canvasEl = engine.renderer.domElement;
-  function onCanvasDown(e) { pointerDown.x = e.clientX; pointerDown.y = e.clientY; pointerDown.t = performance.now(); pointerDown.onCanvas = true; }
-  function onCanvasUp(e) {
-    if (!pointerDown.onCanvas) return;
-    pointerDown.onCanvas = false;
+  // 20261221-ctrl1: 드래그(7px 이상)는 attachOrbit 이 시선 회전으로 처리하고, 짧은 탭만 이 함수(onTap)로 들어온다
+  function handleCanvasTap(e) {
     if (e.button != null && e.button !== 0) return;
-    const dist = Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y);
-    if (dist > 8 || performance.now() - pointerDown.t > 650) return;
     const rect = canvasEl.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -367,8 +407,6 @@ export function mountPlay(root, { room, onExit }) {
     walkTarget(p.x, p.z);
     move.keys.clear();
   }
-  canvasEl.addEventListener('pointerdown', onCanvasDown);
-  canvasEl.addEventListener('pointerup', onCanvasUp);
 
   const PAD_DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
   let padHold = null;
@@ -400,6 +438,7 @@ export function mountPlay(root, { room, onExit }) {
   });
 
   engine.onUpdate((dt, time) => {
+    if (rotHold) { const nowRot = performance.now(); const rdt = Math.min(0.3, Math.max(0, (nowRot - (rotHold.last || nowRot)) / 1000)); rotHold.last = nowRot; const d = rotHold.dir * ROT_SPEED * rdt; orbit.state.theta += d; rotHold.applied += Math.abs(d); }
     updateMove(dt);
     avatar.update(dt, time);
     academy.update(dt, time);
@@ -1631,8 +1670,6 @@ export function mountPlay(root, { room, onExit }) {
     try { panelObserver.disconnect(); } catch (_) {}
     window.removeEventListener('resize', onPanelResize);
     window.removeEventListener('resize', layoutDesktopPanel);
-    canvasEl.removeEventListener('pointerdown', onCanvasDown);
-    canvasEl.removeEventListener('pointerup', onCanvasUp);
     runner.dispose();
     orbit.dispose();
     engine.dispose();
