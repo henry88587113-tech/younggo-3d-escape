@@ -14,13 +14,14 @@
 import { t, pick, getLang, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-loop1';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-loop1';
+import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261223-wadiz1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261223-wadiz1';
 import * as sfx from '../core/sfx.js';
-import { getAuthUser, subscribeAuth, initAuth, signInGoogle, authErrorMessage, preloadGoogleSdk } from '../core/auth.js?v=20261222-loop1';
-import { fetchVerbCloudDoc, saveVerbCloudDoc } from '../core/verb-account.js?v=20261222-loop1';
-import { lessonUrl, STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-loop1';
+import { getAuthUser, subscribeAuth, initAuth, signInGoogle, authErrorMessage, preloadGoogleSdk } from '../core/auth.js?v=20261223-wadiz1';
+import { fetchVerbCloudDoc, saveVerbCloudDoc } from '../core/verb-account.js?v=20261223-wadiz1';
+import { lessonUrl, STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261223-wadiz1';
 import { toast, openModal, closeModal, copyText, siteBase } from '../core/ui.js';
+import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import {
   LEVELS, PLACE_KEYS, MISSION_SIZE, dayStr, addDays, readLevel, writeLevel, levelInfo,
   readHabit, writeHabit, readLookPref, writeLookPref,
@@ -29,7 +30,7 @@ import {
   completedVerbSet, placeStats, skillPct, speechDiff,
   nextLoopPlan,
   sharePayload,
-} from '../core/verbs-habit.js?v=20261222-loop1';
+} from '../core/verbs-habit.js?v=20261223-wadiz1';
 
 const V = '20261222-loop1';
 // 3단계 온보딩 문구 키 (동적 키 대신 표로 — i18n 감사가 모든 키 존재를 확인합니다)
@@ -1615,6 +1616,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
           <a class="vb-study-link vb-history-link" href="${esc(STUDY_DASHBOARD_URL)}" target="_blank" rel="noopener" data-testid="vb-study-history">${esc(t('study.historyBtn'))}</a>
           <a class="vb-study-link vb-guide-link" href="${esc(SENTENCE_GUIDE_URL)}" target="_blank" rel="noopener" data-testid="vb-sentence-guide">${esc(t('study.sentenceGuideBtn'))}</a>
         </div>
+        ${wadizBannerHtml({ testid: 'wadiz-banner-verbs' })}
       </div>`;
     play.querySelector('#vb-start-next')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} startPack(nextPack.id); });
     bindDoneCommon(play, pack);
@@ -1787,6 +1789,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
           <a class="vb-study-link vb-history-link" href="${esc(STUDY_DASHBOARD_URL)}" target="_blank" rel="noopener" data-testid="vb-study-history">${esc(t('study.historyBtn'))}</a>
           <a class="vb-study-link vb-guide-link" href="${esc(SENTENCE_GUIDE_URL)}" target="_blank" rel="noopener" data-testid="vb-sentence-guide">${esc(t('study.sentenceGuideBtn'))}</a>
         </div>
+        ${wadizBannerHtml({ testid: 'wadiz-banner-verbs' })}
       </div>`;
     play.querySelector('#vb-loop-zone')?.addEventListener('click', () => startLoopMission());
     play.querySelector('#vb-loop-scramble')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} location.hash = '#/scramble?focus=' + ids.join(','); });

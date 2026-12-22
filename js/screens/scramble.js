@@ -16,13 +16,14 @@
 import { t, pick, getLang, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-loop1';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-loop1';
+import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261223-wadiz1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261223-wadiz1';
 import * as sfx from '../core/sfx.js';
-import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261222-loop1';
-import { focusIdsFromQuery, loadFocusVerbs, rankFocusSentences } from '../core/loop-focus.js?v=20261222-loop1';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-loop1';
+import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261223-wadiz1';
+import { focusIdsFromQuery, loadFocusVerbs, rankFocusSentences } from '../core/loop-focus.js?v=20261223-wadiz1';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261223-wadiz1';
 import { toast, copyText, siteBase } from '../core/ui.js';
+import { wadizBannerHtml } from '../core/wadiz-banner.js';
 
 const V = '20261222-loop1';
 const DATA_URL = new URL('../data/sentence-scramble.json', import.meta.url).href;
@@ -1254,6 +1255,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
           <a class="vb-study-link vb-history-link" id="sc-history" data-testid="sc-history" href="${esc(STUDY_DASHBOARD_URL)}" target="_blank" rel="noopener">${esc(t('study.historyBtn'))}</a>
           <a class="vb-study-link vb-guide-link" id="sc-guide" data-testid="sc-guide" href="${esc(SENTENCE_GUIDE_URL)}" target="_blank" rel="noopener">${esc(t('study.sentenceGuideBtn'))}</a>
         </div>
+        ${wadizBannerHtml({ testid: 'wadiz-banner-scramble' })}
       </div>`;
     play.querySelector('#sc-next-level')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} if (nextLv) beginLevel(nextLv); });
     play.querySelector('#sc-retry-level')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} beginLevel(lv); });

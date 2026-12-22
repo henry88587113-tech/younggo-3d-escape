@@ -3,13 +3,14 @@
 // · HTML·CSS·JS(앱 껍데기)는 항상 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시 사용.
 //   (2026-12-20 more1: 옛 캐시가 폰에 남아 새 배포가 늦게 보이던 문제를 막기 위해 network-first로 전환)
 // · 나머지 요청(이미지 등)은 서비스 워커가 가로채지 않습니다.
-const VERSION = 'younggo3d-v26-2026-12-22-loop1';
-const V = '20261222-loop1';
+const VERSION = 'younggo3d-v27-2026-12-23-wadiz1';
+const V = '20261223-wadiz1';
 const CORE = [
   './',
   './index.html',
   `./css/style.css?v=${V}`,
   `./js/app.js?v=${V}`,
+  `./js/core/wadiz-banner.js?v=${V}`,
   './js/core/i18n.js',
   './js/data/i18n-dict.js',
   './js/core/pwa.js',

@@ -6,22 +6,23 @@
 // · 혼자 연습 모드: [🚶 자동 이동] (BFS 웨이포인트 · 벽 관통 0 · 문제는 직접!) / 배틀 모드(?mode=battle · ?tournament=1): 자동 이동 숨김·차단 · 문제당 20초
 // · 같은 브라우저 0.1초 실시간 중계: js/core/salon-live.js → #/salon-broadcast
 import { createEngine, makeTextureLoader, attachOrbit, THREE, canvasTex, labelSprite } from '../three/engine.js';
-import { buildSalon } from '../three/salon.js?v=20261222-loop1';
-import { createAvatar } from '../three/avatar.js?v=20261222-loop1';
+import { buildSalon } from '../three/salon.js?v=20261223-wadiz1';
+import { createAvatar } from '../three/avatar.js?v=20261223-wadiz1';
 import {
   MAZE, DOORS, DOOR_OPENING, APPROACH_RADIUS, START_CELL, ZONE_EMOJI,
   QUIZZES, quizForDoor, quizByNo, quizzesForDoor, doorByN, cellCenter, worldToCell, zoneAtWorld, zoneAt,
   computeCollisionBoxes, doorCollisionBox, routeToDoor, findCellPath, nextLockedDoor,
   st, pickLang, SCORE_RULES, BATTLE_SECONDS, SOFT_HINT_MS, isTypingCorrect, normalizeEnAnswer,
   shuffleArr, fmtClock, SALON_I18N, QUESTIONS_PER_DOOR, TOTAL_QUESTIONS, MAX_SCORE,
-} from '../data/salon.js?v=20261222-loop1';
+} from '../data/salon.js?v=20261223-wadiz1';
 import { t, esc, getLang, setLang, LANGS } from '../core/i18n.js';
 import { openModal, closeModal, toast } from '../core/ui.js';
+import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-loop1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261223-wadiz1';
 import * as store from '../core/store.js';
-import { publishLive } from '../core/salon-live.js?v=20261222-loop1';
-import { drawSalonMap } from '../core/salon-map.js?v=20261222-loop1';
+import { publishLive } from '../core/salon-live.js?v=20261223-wadiz1';
+import { drawSalonMap } from '../core/salon-map.js?v=20261223-wadiz1';
 import { HUB_URL } from './common.js';
 
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
@@ -797,6 +798,7 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
           <button type="button" class="sal-btn sal-btn-green sal-btn-big" id="sal-again">${esc(st('done.again'))}</button>
           <button type="button" class="sal-btn sal-btn-white" id="sal-tohome">${esc(st('done.home'))}</button>
         </div>
+        ${wadizBannerHtml({ testid: 'wadiz-banner-salon' })}
       </div>`, {
       onMount: (m) => {
         m.querySelector('#sal-again')?.addEventListener('click', () => { closeModal(); location.reload(); });
@@ -1056,6 +1058,7 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
           <a class="sal-btn sal-btn-amber sal-btn-big" href="#/salon-broadcast" target="_blank" rel="noopener">${esc(st('done.broadcast'))}</a>
           <button type="button" class="sal-btn sal-btn-green sal-btn-big" id="sal-p-again">${esc(st('done.again'))}</button>
         </div>
+        ${wadizBannerHtml({ testid: 'wadiz-banner-salon' })}
       </div>`;
     panel.querySelector('#sal-p-again')?.addEventListener('click', () => location.reload());
   }

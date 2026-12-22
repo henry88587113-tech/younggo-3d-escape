@@ -2056,3 +2056,29 @@ body.sc-in-play .topbar { position: static; }
   .sal-chipbtn.word { font-size: 16px; padding: 0 10px; }
   .sal-tile { font-size: 19px; }
 }
+
+/* ================= 🏆 2026-12-23 wadiz1: 와디즈 #436288 오픈예정 0원 배너 ================= */
+/* 홈 히어로 바로 아래 슬림 리본 · 완료 화면(헤어샵·레스토랑·문장 나열·동사) 결과 맨 아래 */
+.wadiz-banner {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; max-width: 100%; box-sizing: border-box;
+  margin: 12px 0 0; padding: 10px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ff5b3d 0%, #ff7a2f 55%, #ffa62b 100%);
+  color: #fff !important;
+  font-size: 13.5px; font-weight: 900; line-height: 1.3; letter-spacing: -.2px;
+  text-align: center; text-decoration: none; word-break: keep-all;
+  border: 1px solid rgba(255, 255, 255, .42);
+  box-shadow: 0 6px 18px rgba(255, 91, 61, .26);
+  transition: transform .12s ease, filter .12s ease;
+}
+.wadiz-banner:hover { filter: brightness(1.05); }
+.wadiz-banner:active { transform: scale(.99); }
+.wadiz-banner:focus-visible { outline: 3px solid #ffcf5a; outline-offset: 2px; }
+.wadiz-banner.wadiz-home { max-width: 720px; margin: 12px auto 0; }
+.sal-complete .wadiz-banner { margin-top: 12px; }
+.vb-done .wadiz-banner { margin-top: 14px; }
+@media (max-width: 480px) {
+  .wadiz-banner { font-size: 13px; padding: 9px 12px; border-radius: 13px; }
+  .wadiz-banner.wadiz-home { font-size: 12.5px; }
+}

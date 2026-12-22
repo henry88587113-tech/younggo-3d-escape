@@ -930,4 +930,7 @@ export const DICT = {
   "sp.focusOpening": ["AI가 오늘 배운 동사로 첫 질문을 준비하고 있어요…", "AI is preparing a first question with today's verbs…", "AIが今日の動詞で最初の質問を用意しています…", "AI 正在用今天的动词准备第一个问题…", "AI đang chuẩn bị câu hỏi đầu tiên với động từ hôm nay…", "AI sedang menyiapkan pertanyaan pertama dengan kata kerja hari ini…", "La IA está preparando una primera pregunta con los verbos de hoy…"],
   "sp.focusChipAria": ["{w} 발음 듣기", "Hear {w}", "{w} の発音を聞く", "听{w}的发音", "Nghe phát âm {w}", "Dengar {w}", "Escuchar {w}"],
   // ---------- /20261222-loop1 ----------
+  // ---------- 🏆 2026-12-23 wadiz1: 와디즈 #436288 오픈예정 0원 배너 (홈 · 완료 화면) ----------
+  "wadiz.banner": ["🏆 배틀링고 3:3 와디즈 오픈예정 · 무료 알림신청 →", "🏆 BattleLingo 3:3 on Wadiz · Notify me free →", "🏆 バトルリンゴ 3:3 Wadiz 公開予定 · 無料で通知登録 →", "🏆 BattleLingo 3:3 Wadiz 即将开放 · 免费预约通知 →", "🏆 BattleLingo 3:3 sắp ra mắt trên Wadiz · Nhận thông báo miễn phí →", "🏆 BattleLingo 3:3 segera hadir di Wadiz · Daftar notifikasi gratis →", "🏆 BattleLingo 3:3 próximamente en Wadiz · Avisarme gratis →"],
+  "wadiz.aria": ["배틀링고 3:3 와디즈 오픈예정 — 무료 알림신청 (새 창에서 열기)", "BattleLingo 3:3 on Wadiz — notify me free (opens in a new tab)", "バトルリンゴ 3:3 Wadiz 公開予定 — 無料で通知登録（新しいタブで開く）", "BattleLingo 3:3 Wadiz 即将开放 — 免费预约通知（在新标签页打开）", "BattleLingo 3:3 sắp ra mắt trên Wadiz — nhận thông báo miễn phí (mở tab mới)", "BattleLingo 3:3 segera hadir di Wadiz — daftar notifikasi gratis (buka tab baru)", "BattleLingo 3:3 próximamente en Wadiz — avisarme gratis (abre en una pestaña nueva)"],
 };

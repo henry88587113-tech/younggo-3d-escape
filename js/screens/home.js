@@ -4,10 +4,11 @@ import { header, bindHeader, sourceButton, bindSource, footer, openHowTo } from 
 import { PLACES } from '../data/places.js';
 import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
 import { openModal, closeModal } from '../core/ui.js';
+import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as store from '../core/store.js';
-import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261222-loop1';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-loop1';
-import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261222-loop1';
+import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261223-wadiz1';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261223-wadiz1';
+import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261223-wadiz1';
 
 export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('yg3d_level') === 'inter' ? 'inter' : 'beginner';
@@ -45,6 +46,8 @@ export function mountHome(root, { rerender }) {
         <span>🏫 Reception Lobby</span><span>☕ Café Zone</span><span>✈️ Airport Zone</span><span>🎤 Speaking Booth</span>
       </div>
     </section>
+
+    ${wadizBannerHtml({ testid: 'wadiz-banner-home', cls: 'wadiz-home' })}
 
     <section class="verb-entry rs-entry" data-testid="rs-entry-section">
       <div class="verb-entry-glow" aria-hidden="true"></div>
