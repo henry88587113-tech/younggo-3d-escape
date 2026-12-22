@@ -10,13 +10,13 @@
 import { t, pick, getLang, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar } from '../three/avatar.js?v=20261222-verbs1';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-verbs1';
+import { createAvatar } from '../three/avatar.js?v=20261222-share1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261222-share1';
 import * as sfx from '../core/sfx.js';
 import { lessonUrl } from '../data/study-links.js';
-import { toast } from '../core/ui.js';
+import { toast, copyText, siteBase } from '../core/ui.js';
 
-const V = '20261222-verbs1';
+const V = '20261222-share1';
 const K_PROGRESS = 'yg3d_verbs_progress_v1';
 const VERBS_JSON = new URL('../data/verbs.json', import.meta.url).href;
 const SR = (typeof window !== 'undefined') && (window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -838,6 +838,29 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     renderDone(pack);
   }
 
+  // ---------- 📤 팩 완료 → 친구에게 1탭 공유 (?from=share 유입 추적) ----------
+  async function sharePack(pack) {
+    if (!pack) return;
+    const verbs = (pack.verbs || []).map((v) => v.en).filter(Boolean);
+    const url = `${siteBase()}#/verbs?from=share`;
+    const title = t('vb.shareTitle');
+    const text = t('vb.shareText', { n: verbs.length, verbs: verbs.join(' · ') });
+    try { sfx.sfxTap(); } catch (_) {}
+    // ① 모바일: OS 기본 공유 시트(카톡·문자·SNS)
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return; // 사용자가 공유 창을 닫음
+        // 그 밖의 오류(차단·미지원 등)는 클립보드 복사로 이어서 처리
+      }
+    }
+    // ② 데스크톱 등 미지원: 문구+링크 복사 + 토스트 안내
+    const copied = await copyText(`${text} ${url}`);
+    toast(copied ? t('vb.shareCopied') : url, copied ? 2600 : 4000);
+  }
+
   function renderDone(pack) {
     const play = root.querySelector('#vb-play');
     if (!play) return;
@@ -848,23 +871,29 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
         <b>${esc(t('vb.missedTitle'))}</b>
         <span class="vb-missed-chips">${missed.map((v) => `<span class="vb-missed-chip">${esc(v.emoji || '')} ${esc(v.en)} <i>${esc(pickMean(v))}</i></span>`).join('')}</span>
       </div>` : '';
+    // 🔓 열린 자물쇠를 1.4배로 키워 한눈에 "열림"이 보이게 (삼성 🔓 글리프는 작으면 닫힌 자물쇠처럼 보임)
+    const unlockRaw = nextPack ? t('vb.packUnlocked', { n: nextPack.id }) : '';
+    const um = unlockRaw.match(/^(\S+)\s+(.+)$/);
+    const unlockHtml = um ? `<span class="vb-unlock-ico" aria-hidden="true">${esc(um[1])}</span> ${esc(um[2])}` : esc(unlockRaw);
     play.innerHTML = `
       <div class="vb-done" data-testid="vb-done">
         <div class="vb-confetti vb-confetti-done" id="vb-confetti" aria-hidden="true"></div>
         <span class="vb-done-big" aria-hidden="true">🎉</span>
         <h2 data-testid="vb-done-title">${esc(t('vb.packDone', { n: pack.id }))}</h2>
         ${nextPack
-          ? `<p class="vb-done-sub" data-testid="vb-unlock-msg">${esc(t('vb.packUnlocked', { n: nextPack.id }))} — ${esc(pick(nextPack.title))}</p>`
+          ? `<p class="vb-done-sub" data-testid="vb-unlock-msg">${unlockHtml} — ${esc(pick(nextPack.title))}</p>`
           : `<p class="vb-done-sub" data-testid="vb-unlock-msg">${esc(t('vb.packDoneAll'))}</p>`}
         <div class="vb-done-verbs">${(pack.verbs || []).map((v) => `<span class="vb-done-verb">${esc(v.emoji || '')} ${esc(v.en)}</span>`).join('')}</div>
         ${missedHtml}
         <div class="vb-done-actions">
           ${nextPack ? `<button type="button" class="vb-big-btn vb-glow" id="vb-start-next" data-testid="vb-start-next">${esc(t('vb.startNext', { n: nextPack.id }))}</button>` : ''}
+          <button type="button" class="vb-big-btn vb-share-btn" id="vb-share" data-testid="vb-share">${esc(t('vb.share'))}</button>
           <button type="button" class="vb-big-btn vb-white" id="vb-done-packs" data-testid="vb-done-packs">${esc(t('vb.toPacks'))}</button>
           <a class="vb-study-link" href="${esc(lessonUrl('a1'))}" target="_blank" rel="noopener" data-testid="vb-study-link">${esc(t('vb.studyMore'))}</a>
         </div>
       </div>`;
     play.querySelector('#vb-start-next')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} startPack(nextPack.id); });
+    play.querySelector('#vb-share')?.addEventListener('click', () => sharePack(pack));
     play.querySelector('#vb-done-packs')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} renderSelect(); });
     try { sfx.sfxFanfare(); } catch (_) {}
     burstConfetti();
@@ -879,7 +908,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     get engine() { return engine; },
     get progress() { return readVerbsProgress(); },
     current() { return state.current && state.current.verb; },
-    startPack, goStep, skipSay, completeCurrentVerb, renderSelect,
+    startPack, goStep, skipSay, completeCurrentVerb, renderSelect, sharePack,
     resetProgress() { resetVerbsProgress(); if (state.view === 'select') renderSelect(); },
     matchSay,
   };

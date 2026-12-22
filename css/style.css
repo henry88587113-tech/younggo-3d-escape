@@ -1006,6 +1006,10 @@ table.data tr:hover td { background: #f6faff; }
 .vb-big-btn[hidden] { display: none; }
 .vb-big-btn.vb-white { background: #fff; color: var(--navy); border: 2px solid var(--line); box-shadow: var(--shadow2); }
 .vb-big-btn.vb-skip-btn { background: linear-gradient(135deg, #2fd28c, #16a566); color: #fff; box-shadow: 0 10px 22px rgba(22,165,102,.32); }
+/* 📤 20261222-share1: 팩 완료! → 친구에게 공유하기 버튼 (높이 48px+ · vb-big-btn 56~64px) */
+.vb-big-btn.vb-share-btn { background: linear-gradient(135deg, #58b0ff, #2563eb); color: #fff; box-shadow: 0 10px 22px rgba(37,99,235,.32); }
+/* 🔓 20261222-share1: 열린 자물쇠를 1.4배로 강조 (삼성 🔓 글리프는 작으면 닫힌 자물쇠처럼 보임) */
+.vb-unlock-ico { display: inline-block; font-size: 1.4em; line-height: 1; vertical-align: -.14em; }
 .vb-mic-btn.listening { background: linear-gradient(135deg, #e8453c, #c0211a); color: #fff; animation: vbPulse 1s infinite; }
 .vb-glow { animation: vbGlow 1.8s ease-in-out infinite; }
 .vb-mini-btn { align-self: center; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 2px solid #f2d39a; background: #fff9ec; color: #7a4a00; font-weight: 900; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
