@@ -5,6 +5,10 @@
 // · 2회 틀림 막힘 방지 규칙:
 //     1회 틀림 → 힌트 1줄 자동 공개(첫 단어 반짝 + He/She -s/-es 규칙 색깔 표시) + 아바타 oops 표정
 //     2회 틀림 → 정답 공개 + 0.75x 듣기 + [👉 따라 누르고 다음으로] (오답 복습 자동 저장)
+// · 🎤 2회 반복 따라 읽기 (20261222-scread2): 조립 성공(또는 정답 따라 누르기 통과) 직후 → 큰 문장 + 🔊 듣기 / 🐢 0.75x + [🎤 따라 읽기] 2회
+//     · 진행 점 ○ ○ → ● ○ → ● ● (0/2 → 1/2 → 2/2) · 1회차 성공 아바타 happy ^ ^ + "한 번 더 읽어 보세요! (1 / 2)"
+//     · 2회차 성공 happy 폴짝 + 폭죽 + "🎉 2번 완주! 정말 잘했어요!" → 0.8초 뒤(또는 [다음 문장 →]) 다음 문장
+//     · 틀리면 speechDiff 색깔 교정 카드 + "조금만 더! 다시 읽어 보세요!" · 2회 실패/마이크 미지원 → [🐢 0.75x 듣고 넘어가기] 폴백 · 하단 [이번엔 건너뛰기 →]
 // · 듣기: 영고 성우 TTS(en-US-JennyNeural, 0원) → 실패 시 Web Speech 폴백. 🔊 듣기 / 🐢 0.75x 천천히 듣기
 // · 완료 화면: 점수 · 정확도 · [📤 친구에게 공유하기](?from=share#/scramble) · 📚 내 공부 이력 · 🧱 영어 문장 만들기 웹진
 // · 진행도: localStorage yg3d_scramble_progress_v1 (레벨 완료 · 문장별 첫 시도/힌트/정답 확인 · 다시 볼 문장)
@@ -12,14 +16,14 @@
 import { t, pick, getLang, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-scramble1';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-scramble1';
+import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-scread2';
+import { speak, stopSpeak } from '../core/tts.js?v=20261222-scread2';
 import * as sfx from '../core/sfx.js';
-import { readLookPref } from '../core/verbs-habit.js?v=20261222-scramble1';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-scramble1';
+import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261222-scread2';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-scread2';
 import { toast, copyText, siteBase } from '../core/ui.js';
 
-const V = '20261222-scramble1';
+const V = '20261222-scread2';
 const DATA_URL = new URL('../data/sentence-scramble.json', import.meta.url).href;
 const K_PROGRESS = 'yg3d_scramble_progress_v1';
 
@@ -31,6 +35,33 @@ const TENSE_KEY = {
 };
 const TENSES = Object.keys(TENSE_KEY);
 export function normalizeTense(tn) { return TENSES.includes(tn) ? tn : 'present'; }
+
+// ---------- 🎤 따라 읽기 발화 매칭 (동사 챌린지와 같은 관대한 규칙 — 초1도 격려 통과) ----------
+function normEn(s) { return String(s || '').toLowerCase().replace(/[^a-z]/g, ''); }
+function levDist(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+export function matchSentenceSay(heard, target) {
+  const h = normEn(heard), g = normEn(target);
+  if (!h) return false;
+  if (h.includes(g)) return true;
+  if (g.includes(h) && h.length >= Math.max(2, g.length - 1)) return true;
+  const d = levDist(h, g);
+  if (1 - d / Math.max(h.length, g.length, 1) >= 0.6) return true;
+  if (g.length >= 3 && h.startsWith(g.slice(0, Math.max(2, g.length - 1)))) return true;
+  return false;
+}
 
 // ---------- 데이터 로드 (sentence-scramble.json · 무한 확장형) ----------
 let _dataCache = null;
@@ -136,6 +167,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
   let levels = [];
   let engine = null, avatar = null, stageFloor = null, stageRing = null, stageSpark = null;
   let timers = [];
+  let recog = null, listening = false, readTimer = 0, confettiTimer = 0;
 
   const state = {
     view: 'select',       // select | play | done
@@ -158,6 +190,15 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
     sessionDone: [],
     missed: [],           // { id, en, mean, hintNeeded, revealed }
     look: readLookPref() || 'sky',
+    // 🎤 2회 반복 따라 읽기 (20261222-scread2)
+    readOn: false,
+    readCount: 0,         // 성공 횟수 0..2
+    readTries: 0,         // 실패 횟수 (2회 실패 → 0.75x 듣고 넘어가기 폴백)
+    readCorr: null,       // { heard, target } 색깔 교정 카드
+    readDone: false,      // 2회 완주
+    readHeard: '',
+    readNoMic: false,     // 마이크 미지원/거부
+    readLeaving: false,
   };
 
   function later(fn, ms) {
@@ -165,7 +206,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
     timers.push(id);
     return id;
   }
-  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; if (confettiTimer) { clearTimeout(confettiTimer); confettiTimer = 0; } }
 
   // ---------- 첫 골격 ----------
   root.innerHTML = `
@@ -381,7 +422,13 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
       s.style.setProperty('--vb-x', `${(Math.random() * 2 - 1) * 90}px`);
       el.appendChild(s);
     }
-    later(() => { root.querySelectorAll('.vb-confetti').forEach((e2) => { e2.innerHTML = ''; }); }, 2300);
+    // 폭죽 정리 타이머는 하나만 유지 — 연속 축하(조립 성공 → 2회 완주) 때 옛 타이머가 새 폭죽을 지우지 않게
+    if (confettiTimer) clearTimeout(confettiTimer);
+    confettiTimer = setTimeout(() => {
+      confettiTimer = 0;
+      if (cancelled) return;
+      root.querySelectorAll('.vb-confetti').forEach((e2) => { e2.innerHTML = ''; });
+    }, 2300);
   }
 
   // =========================================================
@@ -427,14 +474,21 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
   // =========================================================
   // 플레이 시작
   // =========================================================
+  function setPlayClass(on) {
+    try { document.body.classList.toggle('sc-in-play', !!on); } catch (_) {}
+  }
+
   function leavePlay() {
     clearTimers();
+    stopRecog();
     try { stopSpeak(); } catch (_) {}
     disposeStage();
+    setPlayClass(false);
   }
 
   function beginLevel(lv) {
     leavePlay();
+    setPlayClass(true);
     state.view = 'play';
     state.level = lv;
     state.queue = lv.sentences.slice();
@@ -483,6 +537,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
             </div>
             <div class="vb-status" id="sc-status" data-testid="sc-status" aria-live="polite"></div>
             <div class="vb-next-row" id="sc-next-row"></div>
+            <div class="sc-read" id="sc-read" data-testid="sc-read" hidden></div>
           </div>
         </div>
       </div>`;
@@ -496,6 +551,12 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
       if (!b) return;
       if (b.disabled) return;
       try { sfx.sfxTap(); } catch (_) {}
+      if (b.id === 'sc-follow') {
+        // 2회 틀림 후 정답 따라 누르기 통과 → 바로 넘어가지 않고 2회 반복 따라 읽기 단계로
+        setAvatarMood('idle');
+        enterRead(currentSentence());
+        return;
+      }
       nextQuestion();
     });
     buildStage();
@@ -516,6 +577,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
   // =========================================================
   function startQuestion(i) {
     clearTimers();
+    stopRecog();
     const s = state.queue[i];
     if (!s) return;
     state.qi = i;
@@ -525,6 +587,14 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
     state.followed = 0;
     state.checked = false;
     state.busy = false;
+    state.readOn = false;
+    state.readCount = 0;
+    state.readTries = 0;
+    state.readCorr = null;
+    state.readDone = false;
+    state.readHeard = '';
+    state.readNoMic = false;
+    state.readLeaving = false;
     state.slots = new Array(s.words.length).fill(null);
     const answerTiles = s.words.map((w, idx) => ({ tid: 'w' + idx, word: w, answer: true }));
     const distractorTiles = (s.distractors || []).map((w, idx) => ({ tid: 'd' + idx, word: w, answer: false }));
@@ -534,6 +604,8 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
     if (em) em.textContent = '🧩';
     setStatus(t('sc.tapWords'), '');
     renderQuestion();
+    // 새 문장은 맨 위부터 — 상단 바(Lv · 문제 번호)가 잘리지 않게
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (_) {}
   }
 
   function setStatus(text, cls) {
@@ -604,7 +676,10 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
     if (panel) {
       panel.classList.toggle('is-checked', state.checked);
       panel.classList.toggle('is-revealed', state.revealed);
+      panel.classList.toggle('is-read', !!state.readOn);
     }
+    const readBox = root.querySelector('#sc-read');
+    if (readBox && !state.readOn) { readBox.hidden = true; readBox.innerHTML = ''; }
   }
 
   function slotsHtml(s) {
@@ -633,6 +708,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
   }
 
   function nextRowHtml(s) {
+    if (state.readOn) return '';
     if (state.checked) {
       const isLast = state.qi >= state.queue.length - 1;
       return `<button type="button" class="vb-big-btn vb-skip-btn" id="sc-next" data-testid="sc-next">${esc(isLast ? t('sc.lastNext') : t('sc.next'))}</button>`;
@@ -722,10 +798,11 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
     markSentence(s, { first, wrong: state.wrong, revealed: false });
     if (first) removeReview(s.id);
     setStatus(t('sc.correctStatus'), 'ok');
-    renderQuestion();
     try { sfx.sfxCorrect(); } catch (_) {}
     celebrateAvatar();
     try { speak(s.en, { rate: 0.92 }); } catch (_) {}
+    // 🎤 조립 성공 직후 → 2회 반복 따라 읽기 단계 (바로 다음 문장으로 넘어가지 않음)
+    enterRead(s);
   }
 
   function onWrong(s) {
@@ -763,6 +840,296 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
     try { speak(s.en, { rate: 0.75 }); } catch (_) {}
   }
 
+  // =========================================================
+  // 🎤 2회 반복 따라 읽기 (조립 성공 · 정답 따라 누르기 통과 직후)
+  // =========================================================
+  function getSR() {
+    try { return (typeof window !== 'undefined') && (window.SpeechRecognition || window.webkitSpeechRecognition); } catch (_) { return null; }
+  }
+
+  function enterRead(s) {
+    if (!s) return;
+    stopRecog();
+    state.readOn = true;
+    state.readCount = 0;
+    state.readTries = 0;
+    state.readCorr = null;
+    state.readDone = false;
+    state.readHeard = '';
+    state.readNoMic = !getSR();
+    state.readLeaving = false;
+    renderQuestion();
+    renderRead();
+  }
+
+  // 색깔 교정 카드 (동사 챌린지 speechDiff 재사용 — 초록=맞힘 / 주황 밑줄=빠짐 / 빨강 밑줄=달라짐)
+  function corrCardHtml(corr) {
+    const diff = speechDiff(corr.heard, corr.target);
+    const tChars = (w) => w.chars.map((c) => {
+      const cls = c.state === 'hit' ? 'vb-ch-ok' : (c.state === 'miss' ? 'vb-ch-miss' : 'vb-ch-sub');
+      return `<span class="vb-ch ${cls}">${esc(c.ch)}</span>`;
+    }).join('');
+    const hChars = (w) => w.chars.map((c) => {
+      const cls = c.state === 'hit' ? 'vb-ch-ok' : (c.state === 'sub' ? 'vb-ch-sub' : 'vb-ch-extra');
+      return `<span class="vb-ch ${cls}">${esc(c.ch)}</span>`;
+    }).join('');
+    const heardRow = diff.heardWords.length
+      ? diff.heardWords.map((w) => `<span class="vb-corr-word">${hChars(w)}</span>`).join(' ')
+      : '<span class="vb-corr-none">…</span>';
+    const targetRow = diff.targetWords.map((w) => `<span class="vb-corr-word">${tChars(w)}</span>`).join(' ');
+    const coachTxt = t(diff.coach.key, diff.coach.vars);
+    return `<div class="vb-corr" data-testid="sc-corr" data-coach-key="${esc(diff.coach.key)}" data-ratio="${Math.round((diff.ratio || 0) * 100)}">
+      <div class="vb-corr-row">
+        <span class="vb-corr-label">${esc(t('vb.corrHeard'))}</span>
+        <div class="vb-corr-heard" data-testid="sc-corr-heard">${heardRow}</div>
+      </div>
+      <div class="vb-corr-row">
+        <span class="vb-corr-label">${esc(t('vb.corrTarget'))}</span>
+        <div class="vb-corr-target" data-testid="sc-corr-target">${targetRow}</div>
+      </div>
+      <p class="vb-corr-coach" data-testid="sc-corr-coach">💡 ${esc(coachTxt)}</p>
+    </div>`;
+  }
+
+  function renderRead() {
+    const s = currentSentence();
+    const box = root.querySelector('#sc-read');
+    if (!s || !box) return;
+    const panel = root.querySelector('#sc-panel');
+    if (panel) panel.classList.add('is-read');
+    box.hidden = false;
+
+    const n = Math.max(0, Math.min(2, state.readCount));
+    const dots = [0, 1].map((i) => (i < n ? '●' : '○')).join(' ');
+    const isLast = state.qi >= state.queue.length - 1;
+    const showFallback = state.readTries >= 2 || state.readNoMic;
+
+    let msg = t('sc.readStart');
+    let msgCls = '';
+    if (state.readDone) { msg = t('sc.readFinished'); msgCls = 'ok'; }
+    else if (state.readCorr) { msg = t('sc.readTryAgain'); msgCls = 'no'; }
+    else if (state.readCount >= 1) { msg = t('sc.readOneMore'); msgCls = 'ok'; }
+    else if (state.readNoMic) { msg = t('sc.readNoSpeech'); msgCls = 'no'; }
+
+    let micLabel = micLabelText();
+
+    box.innerHTML = `
+      <div class="sc-read-head">
+        <span class="sc-read-badge">${esc(t('sc.readBadge'))}</span>
+        <span class="sc-read-progress">
+          <span class="sc-read-dots" id="sc-read-dots" data-testid="sc-read-dots" data-count="${n}" aria-label="${esc(t('sc.readCountAria', { i: n, n: 2 }))}">${dots}</span>
+          <span class="sc-read-count" id="sc-read-count" data-testid="sc-read-count">${n} / 2</span>
+        </span>
+      </div>
+      <p class="sc-read-sentence" id="sc-read-sentence" data-testid="sc-read-sentence" lang="en">${esc(s.en)}</p>
+      <div class="sc-listen-row">
+        <button type="button" class="sc-listen-btn" id="sc-read-listen" data-testid="sc-read-listen">${esc(t('sc.listen'))}</button>
+        <button type="button" class="sc-listen-btn sc-slow" id="sc-read-slow" data-testid="sc-read-slow">${esc(t('sc.slow'))}</button>
+      </div>
+      ${state.readCorr ? corrCardHtml(state.readCorr) : ''}
+      <p class="sc-read-msg${msgCls ? ' ' + msgCls : ''}" id="sc-read-msg" data-testid="sc-read-msg" aria-live="polite">${esc(msg)}</p>
+      <div class="vb-next-row" id="sc-read-actions">
+        ${state.readDone
+          ? `<button type="button" class="vb-big-btn vb-glow" id="sc-next" data-testid="sc-next">${esc(isLast ? t('sc.lastNext') : t('sc.next'))}</button>`
+          : `<button type="button" class="vb-big-btn vb-glow vb-mic-btn${listening ? ' listening' : ''}" id="sc-mic" data-testid="sc-mic">${esc(micLabel)}</button>`}
+      </div>
+      <button type="button" class="vb-big-btn vb-skip-btn" id="sc-read-fallback" data-testid="sc-read-fallback"${showFallback && !state.readDone ? '' : ' hidden'}>${esc(t('sc.readFallback'))}</button>
+      ${state.readDone ? '' : `<button type="button" class="sc-read-skip-link" id="sc-read-skip" data-testid="sc-read-skip">${esc(t('sc.readSkip'))}</button>`}
+    `;
+
+    box.querySelector('#sc-read-listen')?.addEventListener('click', () => {
+      try { sfx.sfxTap(); } catch (_) {}
+      try { stopSpeak(); speak(s.en, { rate: 0.92 }); } catch (_) {}
+    });
+    box.querySelector('#sc-read-slow')?.addEventListener('click', () => {
+      try { sfx.sfxTap(); } catch (_) {}
+      try { stopSpeak(); speak(s.en, { rate: 0.75 }); } catch (_) {}
+    });
+    box.querySelector('#sc-mic')?.addEventListener('click', startRead);
+    box.querySelector('#sc-next')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} nextQuestion(); });
+    box.querySelector('#sc-read-fallback')?.addEventListener('click', fallbackRead);
+    box.querySelector('#sc-read-skip')?.addEventListener('click', skipRead);
+  }
+
+  function micLabelText() {
+    if (listening) return t('sc.readListening');
+    if (state.readCorr) return t('sc.readMicRetry');
+    if (state.readCount >= 1) return t('sc.readMicAgain');
+    return t('sc.readMic');
+  }
+
+  function setMicListening(on) {
+    const mb = root.querySelector('#sc-mic');
+    if (!mb) return;
+    mb.classList.toggle('listening', !!on);
+    mb.textContent = micLabelText();
+  }
+
+  function stopRecog() {
+    if (readTimer) { clearTimeout(readTimer); readTimer = 0; }
+    if (recog) {
+      try { recog._settled = true; } catch (_) {}
+      try { recog.abort ? recog.abort() : recog.stop(); } catch (_) {}
+    }
+    recog = null;
+    listening = false;
+    const mb = root.querySelector('#sc-mic');
+    if (mb) {
+      mb.classList.remove('listening');
+      if (!state.readDone) mb.textContent = micLabelText();
+    }
+  }
+
+  function startRead() {
+    if (cancelled || state.view !== 'play' || !state.readOn || state.readDone || state.readLeaving) return;
+    const s = currentSentence();
+    if (!s) return;
+    const SRC = getSR();
+    if (!SRC) { micUnavailable(); return; }
+    if (listening) { stopRecog(); return; }
+    stopSpeak();
+    let r;
+    try { r = new SRC(); } catch (_) { micUnavailable(); return; }
+    r.lang = 'en-US';
+    r.interimResults = true;
+    r.maxAlternatives = 3;
+    r.continuous = false;
+    r._settled = false;
+    recog = r;
+    r.onstart = () => { if (recog === r) { listening = true; setMicListening(true); } };
+    r.onresult = (ev) => {
+      let finalText = '', interim = '';
+      const alts = [];
+      try {
+        for (let i = 0; i < ev.results.length; i++) {
+          const res = ev.results[i];
+          for (let j = 0; j < res.length; j++) alts.push(res[j].transcript);
+          if (res.isFinal) finalText += (res[0] && res[0].transcript) || '';
+          else if (res[0] && res[0].transcript) interim += res[0].transcript;
+        }
+      } catch (_) {}
+      const msgEl = root.querySelector('#sc-read-msg');
+      if (interim && msgEl && !finalText) msgEl.textContent = `🎤 ${interim}`;
+      if (finalText) {
+        r._settled = true;
+        if (readTimer) { clearTimeout(readTimer); readTimer = 0; }
+        finishRead(finalText.trim(), alts);
+      }
+    };
+    r.onerror = (e) => {
+      r._settled = true;
+      const code = e && e.error;
+      stopRecog();
+      if (cancelled || state.view !== 'play' || !state.readOn || state.readDone || state.readLeaving) return;
+      if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture' || code === 'language-not-supported' || code === 'network') {
+        micUnavailable();
+        return;
+      }
+      if (code === 'no-speech' || code === 'aborted') readAttemptFail('');
+    };
+    r.onend = () => {
+      if (recog === r) { listening = false; recog = null; setMicListening(false); }
+      if (!r._settled && !cancelled && state.view === 'play' && state.readOn && !state.readDone && !state.readLeaving) {
+        r._settled = true;
+        if (readTimer) { clearTimeout(readTimer); readTimer = 0; }
+        readAttemptFail('');
+      }
+    };
+    listening = true;
+    setMicListening(true);
+    try { r.start(); } catch (_) { stopRecog(); micUnavailable(); return; }
+    if (readTimer) clearTimeout(readTimer);
+    readTimer = setTimeout(() => {
+      if (listening && recog === r) {
+        r._settled = true;
+        stopRecog();
+        if (!cancelled && state.view === 'play' && state.readOn && !state.readDone && !state.readLeaving) readAttemptFail('');
+      }
+    }, 8000);
+  }
+
+  function finishRead(said, alts = []) {
+    if (cancelled || state.view !== 'play' || !state.readOn || state.readDone || state.readLeaving) return;
+    const s = currentSentence();
+    if (!s) return;
+    const list = [said, ...(Array.isArray(alts) ? alts : [])].filter(Boolean);
+    const ok = list.some((x) => matchSentenceSay(x, s.en));
+    if (readTimer) { clearTimeout(readTimer); readTimer = 0; }
+    if (recog) {
+      try { recog._settled = true; } catch (_) {}
+      try { recog.abort ? recog.abort() : recog.stop(); } catch (_) {}
+    }
+    recog = null;
+    listening = false;
+    if (!ok) { readAttemptFail(said); return; }
+
+    // 통과!
+    state.readCorr = null;
+    state.readHeard = said;
+    state.readCount += 1;
+    try { sfx.sfxCorrect(); } catch (_) {}
+    if (state.readCount >= 2) {
+      // 🎉 2회 완주 — 아바타 happy 폴짝 + 폭죽 + 0.8초 뒤(또는 [다음 문장 →]) 다음 문장
+      state.readDone = true;
+      celebrateAvatar();
+      try { sfx.sfxFanfare(); } catch (_) {}
+      renderRead();
+      const target = s;
+      later(() => {
+        if (cancelled || state.view !== 'play' || !state.readOn || !state.readDone) return;
+        if (currentSentence() !== target) return;
+        nextQuestion();
+      }, 800);
+    } else {
+      // 1회차 성공 — 아바타 happy ^ ^ + [🎤 한 번 더 읽기] 강조
+      setAvatarMood('happy');
+      renderRead();
+    }
+  }
+
+  function readAttemptFail(heard) {
+    if (cancelled || state.view !== 'play' || !state.readOn || state.readDone || state.readLeaving) return;
+    const s = currentSentence();
+    if (!s) return;
+    state.readTries += 1;
+    state.readHeard = heard || '';
+    state.readCorr = { heard: state.readHeard, target: s.en };
+    try { sfx.sfxWrong(); } catch (_) {}
+    oopsAvatar();
+    renderRead();
+    // 2회 실패 → [🐢 0.75x 듣고 넘어가기] 폴백이 화면 밖이어도 보이도록 살짝 끌어올림
+    if (state.readTries >= 2) {
+      later(() => { try { root.querySelector('#sc-read-fallback')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {} }, 80);
+    }
+  }
+
+  function micUnavailable() {
+    stopRecog();
+    if (cancelled || state.view !== 'play' || !state.readOn || state.readDone || state.readLeaving) return;
+    state.readNoMic = true;
+    renderRead();
+    later(() => { try { root.querySelector('#sc-read-fallback')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {} }, 80);
+  }
+
+  function skipRead() {
+    if (cancelled || state.view !== 'play' || !state.readOn || state.readLeaving) return;
+    try { sfx.sfxTap(); } catch (_) {}
+    stopRecog();
+    try { stopSpeak(); } catch (_) {}
+    nextQuestion();
+  }
+
+  function fallbackRead() {
+    if (cancelled || state.view !== 'play' || !state.readOn || state.readLeaving || state.readDone) return;
+    const s = currentSentence();
+    try { sfx.sfxTap(); } catch (_) {}
+    stopRecog();
+    state.readLeaving = true;
+    try { stopSpeak(); } catch (_) {}
+    try { speak(s ? s.en : '', { rate: 0.75 }); } catch (_) {}
+    later(() => { if (!cancelled && state.view === 'play' && state.readOn) nextQuestion(); }, 1100);
+  }
+
   function nextQuestion() {
     if (cancelled || state.view !== 'play') return;
     if (state.qi + 1 >= state.queue.length) { finishLevel(); return; }
@@ -774,6 +1141,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
   // =========================================================
   function finishLevel() {
     clearTimers();
+    stopRecog();
     try { stopSpeak(); } catch (_) {}
     const lv = state.level;
     const total = state.queue.length;
@@ -861,6 +1229,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
     get levels() { return levels; },
     get avatar() { return avatar; },
     get engine() { return engine; },
+    get listening() { return listening; },
     current() { return currentSentence(); },
     progress() { return readScrambleProgress(); },
     startLevel(n) { const lv = levels.find((l) => l.level === Number(n)); if (!lv) return null; beginLevel(lv); return lv.level; },
@@ -876,6 +1245,8 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
   return () => {
     cancelled = true;
     clearTimers();
+    stopRecog();
+    setPlayClass(false);
     try { stopSpeak(); } catch (_) {}
     disposeStage();
     try { delete window.__ygScramble; } catch (_) { window.__ygScramble = null; }

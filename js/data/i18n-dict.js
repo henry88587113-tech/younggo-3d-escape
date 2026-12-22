@@ -758,7 +758,7 @@ export const DICT = {
   'vb.coachListen': ['먼저 듣고 따라 해 봐요!', 'Listen first, then say it!', 'まず聞いてからまねしてね！', '先听一遍再跟着说吧！', 'Nghe trước rồi nói theo nhé!', 'Dengar dulu, lalu ucapkan!', '¡Escucha primero y luego repítelo!'],
   'autoMove.off': ['🚶 자동 이동', '🚶 Auto Move', '🚶 自動移動', '🚶 自动移动', '🚶 Tự động đi', '🚶 Gerak Otomatis', '🚶 Moverse solo'],
   // ---------- /20261222-twin ----------
-  // ---------- 🧩 20261222-scramble1: 영어 문장 나열 (Lv 1 기초 → 무한 확장형 JSON) ----------
+  // ---------- 🧩 20261222-scread2: 영어 문장 나열 (Lv 1 기초 → 무한 확장형 JSON) ----------
   "sc.homeBadge": ["🧩 NEW · 단어를 톡톡 눌러 문장 완성", "🧩 NEW · Tap the words to build a sentence", "🧩 NEW・単語をタップして文を完成", "🧩 NEW · 点一点单词组成句子", "🧩 MỚI · Chạm từ để ghép câu", "🧩 BARU · Ketuk kata untuk menyusun kalimat", "🧩 NUEVO · Toca las palabras para formar la frase"],
   "sc.homeTitle": ["🧩 영어 문장 나열 (NEW)", "🧩 English Sentence Scramble (NEW)", "🧩 英語の文ならべ (NEW)", "🧩 英语句子排序 (NEW)", "🧩 Ghép câu tiếng Anh (NEW)", "🧩 Susun Kalimat Bahasa Inggris (NEW)", "🧩 Ordena la frase en inglés (NEW)"],
   "sc.homeDesc": ["큰 단어 블록을 순서대로 톡톡 누르면 영어 문장이 완성돼요! Lv 1 기초부터 차근차근, 막히면 힌트와 0.75x 천천히 듣기가 도와줘요. 드래그·타이핑 없이 초1도 1탭으로!", "Tap the big word blocks in order and the English sentence builds itself! Start from Lv 1 Basic, and hints plus 0.75x slow listening help whenever you get stuck. No dragging or typing — one tap is all it takes!", "大きな単語ブロックを順番にタップすると、英語の文が完成！Lv 1 基礎から少しずつ、つまずいたらヒントと0.75倍のゆっくり音声が助けます。ドラッグも入力も不要、1タップでOK！", "按顺序点一点大单词块，英语句子就拼好了！从Lv 1基础慢慢来，卡住时有提示和0.75倍慢速听帮你。不用拖拽也不用打字，一年级小朋友点一下就玩！", "Chạm lần lượt các khối từ lớn là câu tiếng Anh tự hoàn thành! Bắt đầu từ Lv 1 Cơ bản, khi bí có gợi ý và nghe chậm 0.75x giúp bạn. Không kéo thả, không gõ phím — chỉ một chạm!", "Ketuk blok kata besar secara berurutan dan kalimat bahasa Inggris pun tersusun! Mulai dari Lv 1 Dasar, ada petunjuk dan dengar pelan 0.75x saat bingung. Tanpa seret atau mengetik — cukup satu ketukan!", "¡Toca los bloques de palabras en orden y la frase en inglés se arma sola! Empieza en Lv 1 Básico; si te atoras, tienes pistas y escucha lenta a 0.75x. ¡Sin arrastrar ni escribir, todo con un toque!"],
@@ -818,5 +818,19 @@ export const DICT = {
   "sc.retryLevel": ["🔁 이 레벨 다시 하기", "🔁 Play this level again", "🔁 このレベルをもう一度", "🔁 重玩这一关", "🔁 Chơi lại cấp độ này", "🔁 Main level ini lagi", "🔁 Jugar este nivel otra vez"],
   "sc.toLevels": ["← 다른 레벨 고르기", "← Pick another level", "← 別のレベルを選ぶ", "← 选别的关卡", "← Chọn cấp độ khác", "← Pilih level lain", "← Elegir otro nivel"],
   "sc.nextLevel": ["▶ Lv {n} 도전하기", "▶ Try Lv {n}", "▶ Lv {n} に挑戦", "▶ 挑战 Lv {n}", "▶ Thử thách Lv {n}", "▶ Tantang Lv {n}", "▶ Probar Lv {n}"],
-  // ---------- /20261222-scramble1 ----------
+  // ---------- 🎤 20261222-scread2: 문장 나열 — 2회 반복 따라 읽기 ----------
+  "sc.readBadge": ["🎤 2회 반복 따라 읽기", "🎤 Read aloud twice", "🎤 2回くり返して音読", "🎤 大声跟读两遍", "🎤 Đọc to 2 lần", "🎤 Baca nyaring 2 kali", "🎤 Lee en voz alta 2 veces"],
+  "sc.readStart": ["듣고 소리 내어 따라 읽어 보세요! (0 / 2)", "Listen and read it aloud! (0 / 2)", "聞いて声に出して読んでみよう！(0 / 2)", "听一听，大声跟读吧！(0 / 2)", "Nghe rồi đọc to theo nhé! (0 / 2)", "Dengar lalu baca dengan suara nyaring! (0 / 2)", "¡Escucha y léelo en voz alta! (0 / 2)"],
+  "sc.readMic": ["🎤 따라 읽기", "🎤 Read aloud", "🎤 音読する", "🎤 大声跟读", "🎤 Đọc to", "🎤 Baca nyaring", "🎤 Leer en voz alta"],
+  "sc.readMicAgain": ["🎤 한 번 더 읽기", "🎤 Read it once more", "🎤 もう一度読む", "🎤 再读一遍", "🎤 Đọc thêm lần nữa", "🎤 Baca sekali lagi", "🎤 Leer una vez más"],
+  "sc.readMicRetry": ["🎤 다시 읽어 보세요", "🎤 Try reading again", "🎤 もう一度読んでみよう", "🎤 再试着读一遍", "🎤 Đọc lại nào", "🎤 Coba baca lagi", "🎤 Intenta leer otra vez"],
+  "sc.readListening": ["🎤 듣고 있어요… 말해 주세요!", "🎤 Listening… say it now!", "🎤 聞いています… 話してね！", "🎤 正在听… 请说吧！", "🎤 Đang nghe… hãy nói đi!", "🎤 Mendengarkan… ayo ucapkan!", "🎤 Escuchando… ¡dilo ahora!"],
+  "sc.readOneMore": ["잘했어요! 한 번 더 읽어 보세요! (1 / 2)", "Great! Read it one more time! (1 / 2)", "よくできた！もう一度読んでみよう！(1 / 2)", "做得好！再读一遍吧！(1 / 2)", "Giỏi lắm! Đọc thêm một lần nữa nhé! (1 / 2)", "Bagus! Baca sekali lagi ya! (1 / 2)", "¡Muy bien! ¡Léelo una vez más! (1 / 2)"],
+  "sc.readFinished": ["🎉 2번 완주! 정말 잘했어요!", "🎉 Two times done! Fantastic!", "🎉 2回クリア！とても上手！", "🎉 两遍完成！真棒！", "🎉 Xong 2 lần! Tuyệt vời!", "🎉 Selesai 2 kali! Hebat sekali!", "🎉 ¡Dos veces hecho! ¡Genial!"],
+  "sc.readTryAgain": ["조금만 더! 다시 읽어 보세요!", "Almost there! Try reading again!", "あと少し！もう一度読んでみよう！", "就差一点点！再读一遍吧！", "Gần đúng rồi! Hãy đọc lại nhé!", "Sedikit lagi! Coba baca lagi!", "¡Casi! ¡Intenta leer otra vez!"],
+  "sc.readNoSpeech": ["🎤 마이크를 쓸 수 없어요 — 0.75x로 듣고 넘어가요!", "🎤 Mic is not available — listen at 0.75x and move on!", "🎤 マイクが使えません — 0.75倍で聞いて次へ！", "🎤 无法使用麦克风 — 听0.75倍速然后继续！", "🎤 Không dùng được micro — nghe 0.75x rồi đi tiếp!", "🎤 Mikrofon tidak tersedia — dengar 0.75x lalu lanjut!", "🎤 Micrófono no disponible: ¡escucha a 0.75x y sigue!"],
+  "sc.readFallback": ["🐢 0.75x 듣고 넘어가기", "🐢 Listen at 0.75x and move on", "🐢 0.75倍で聞いて次へ", "🐢 听0.75倍速然后继续", "🐢 Nghe 0.75x rồi đi tiếp", "🐢 Dengar 0.75x lalu lanjut", "🐢 Escuchar a 0.75x y seguir"],
+  "sc.readSkip": ["이번엔 건너뛰기 →", "Skip for now →", "今回はスキップ →", "这次跳过 →", "Bỏ qua lần này →", "Lewati dulu →", "Saltar por ahora →"],
+  "sc.readCountAria": ["{i} / {n}회 읽음", "{i} of {n} read", "{i} / {n} 回読んだ", "已读 {i} / {n} 次", "Đã đọc {i} / {n} lần", "Sudah membaca {i} / {n} kali", "{i} de {n} leído"],
+  // ---------- /20261222-scread2 ----------
 };

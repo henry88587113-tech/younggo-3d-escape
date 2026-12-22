@@ -34,6 +34,8 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
+/* 📱 20261222-scread2: overflow-x: clip 은 스크롤 컨테이너를 만들지 않아 position: sticky(상단 바)가 모바일 웹뷰에서도 확실히 동작 */
+@supports (overflow-x: clip) { body { overflow-x: clip; } }
 button { font-family: inherit; cursor: pointer; }
 input, select { font-family: inherit; }
 h1, h2, h3, h4 { margin: 0; line-height: 1.2; }
@@ -1391,7 +1393,7 @@ table.data tr:hover td { background: #f6faff; }
 .complete-study-links a.cs-history { background: linear-gradient(135deg, #2f7fd8, #1f5fb8); color: #fff; }
 .complete-study-links a.cs-guide { background: linear-gradient(135deg, #fff3dc, #ffe2b8); color: #7a3c00; border: 2px solid #f5b64a; }
 
-/* ================= 🧩 20261222-scramble1: 영어 문장 나열 (Lv 1 기초 → 무한 확장형 JSON) ================= */
+/* ================= 🧩 20261222-scread2: 영어 문장 나열 (Lv 1 기초 → 무한 확장형 JSON) ================= */
 /* 홈 진입 카드 — 동사 챌린지 카드와 쌍둥이, 시원한 블루 톤 */
 .verb-entry.sc-entry { border-color: #b9c7ff; background: linear-gradient(135deg, #eef4ff 0%, #dbe7ff 52%, #c9dcff 100%); box-shadow: 0 12px 30px rgba(59, 130, 246, .16); }
 .verb-entry.sc-entry .verb-entry-emoji { background: linear-gradient(145deg, #6aa7ff, #3b5bdb); box-shadow: 0 10px 22px rgba(59, 91, 219, .35); }
@@ -1506,3 +1508,44 @@ table.data tr:hover td { background: #f6faff; }
   .sc-review-row { font-size: 13.5px; }
 }
 .sc-dots i.cur { background: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, .25); }
+
+/* ================= 🎤 20261222-scread2: 문장 나열 — 2회 반복 따라 읽기 + 상단 바 잘림 방지 ================= */
+/* 상단 바 잘림 방지: 문장 나열 플레이 중에는 공통 헤더 고정을 풀고, sc-top(Lv · 문제 번호)을 화면 맨 위에 고정 */
+body.sc-in-play .topbar { position: static; }
+.sc-play .sc-top {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(241, 246, 255, .97);
+  backdrop-filter: blur(8px);
+  padding: 8px 4px 8px; margin: -4px -4px 8px;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 4px 10px rgba(15, 37, 71, .06);
+}
+.sc-panel.is-read > .sc-slots,
+.sc-panel.is-read > .sc-bank,
+.sc-panel.is-read > .sc-listen-row,
+.sc-panel.is-read > .vb-status,
+.sc-panel.is-read > .vb-next-row { display: none; }
+.sc-read { display: flex; flex-direction: column; gap: 10px; }
+.sc-read[hidden] { display: none; }
+.sc-read-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sc-read-badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px; background: linear-gradient(135deg, #93c5fd, #3b82f6); color: #fff; font-weight: 900; font-size: 12.5px; box-shadow: 0 4px 12px rgba(59, 130, 246, .3); white-space: nowrap; }
+.sc-read-progress { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.sc-read-dots { font-size: 20px; font-weight: 900; letter-spacing: 2px; color: #3b82f6; line-height: 1; white-space: nowrap; }
+.sc-read-count { font-size: 14px; font-weight: 900; color: #1d4ed8; background: #eef4ff; border: 1.5px solid #c3d2ff; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.sc-read-sentence { font-size: 32px; font-weight: 900; line-height: 1.2; letter-spacing: -.5px; color: #17356b; text-align: center; word-break: keep-all; overflow-wrap: anywhere; padding: 4px 2px; }
+.sc-read-msg { min-height: 26px; font-size: 17px; font-weight: 900; text-align: center; color: var(--ink2); padding: 0 4px; word-break: keep-all; }
+.sc-read-msg.ok { color: #0c8a55; }
+.sc-read-msg.no { color: #b25d00; }
+.sc-read .vb-next-row .vb-big-btn { width: 100%; }
+.sc-read-skip-link { align-self: center; background: transparent; border: 0; padding: 6px 10px; min-height: 36px; color: #6b7f9e; font-weight: 800; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.sc-read-skip-link:active { opacity: .7; }
+@media (max-width: 640px) {
+  .sc-play .sc-top { padding: 8px 2px 6px; margin: -4px -2px 6px; }
+  .sc-read { gap: 8px; }
+  .sc-read-badge { font-size: 11.5px; padding: 4px 10px; }
+  .sc-read-dots { font-size: 18px; }
+  .sc-read-count { font-size: 12.5px; padding: 2px 8px; }
+  .sc-read-sentence { font-size: 25px; }
+  .sc-read-msg { font-size: 15px; }
+  .sc-read-skip-link { min-height: 40px; font-size: 12.5px; }
+}
