@@ -1,15 +1,16 @@
 // 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/verbs)
-import { mountHome } from './screens/home.js?v=20261222-twin';
-import { mountMore } from './screens/more.js?v=20261222-twin';
-import { mountCreate } from './screens/create.js?v=20261222-twin';
-import { mountAdmin } from './screens/admin.js?v=20261222-twin';
-import { mountPlay } from './screens/play.js?v=20261222-twin';
-import { mountQuizOnly } from './screens/quiz.js?v=20261222-twin';
-import { mountVerbs } from './screens/verbs.js?v=20261222-twin';
+import { mountHome } from './screens/home.js?v=20261222-scramble1';
+import { mountMore } from './screens/more.js?v=20261222-scramble1';
+import { mountCreate } from './screens/create.js?v=20261222-scramble1';
+import { mountAdmin } from './screens/admin.js?v=20261222-scramble1';
+import { mountPlay } from './screens/play.js?v=20261222-scramble1';
+import { mountQuizOnly } from './screens/quiz.js?v=20261222-scramble1';
+import { mountVerbs } from './screens/verbs.js?v=20261222-scramble1';
+import { mountScramble } from './screens/scramble.js?v=20261222-scramble1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
-import { initAuth } from './core/auth.js?v=20261222-twin';
+import { initAuth } from './core/auth.js?v=20261222-scramble1';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
 import * as store from './core/store.js';
 
@@ -29,6 +30,7 @@ function parseHash() {
   if (path.match(/^\/create\/?$/)) return { name: 'create', query };
   if (path.match(/^\/admin\/?$/)) return { name: 'admin', query };
   if (path.match(/^\/verbs\/?$/)) return { name: 'verbs', query };
+  if (path.match(/^\/scramble\/?$/)) return { name: 'scramble', query };
   if ((m = path.match(/^\/play\/([A-Za-z0-9_-]+)\/?$/))) return { name: 'play', query, params: { code: m[1] } };
   if (path.match(/^\/play\/?$/)) return { name: 'play', query, params: {} };
   return { name: 'home', query };
@@ -75,6 +77,7 @@ function render() {
     else if (route.name === 'create') { mountCreate(root, { rerender }); cleanup = null; }
     else if (route.name === 'admin') { mountAdmin(root, { rerender }); cleanup = null; }
     else if (route.name === 'verbs') { document.body.classList.remove('play-mode'); cleanup = mountVerbs(root, { rerender, query: route.query }); return; }
+    else if (route.name === 'scramble') { document.body.classList.remove('play-mode'); cleanup = mountScramble(root, { rerender, query: route.query }); return; }
     else { mountHome(root, { rerender }); cleanup = null; }
 
     window.scrollTo({ top: 0, behavior: 'auto' });

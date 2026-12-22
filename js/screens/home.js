@@ -5,8 +5,8 @@ import { PLACES } from '../data/places.js';
 import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
 import { openModal, closeModal } from '../core/ui.js';
 import * as store from '../core/store.js';
-import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261222-twin';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-twin';
+import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261222-scramble1';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-scramble1';
 
 export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('yg3d_level') === 'inter' ? 'inter' : 'beginner';
@@ -61,6 +61,22 @@ export function mountHome(root, { rerender }) {
         </div>
       </div>
       <a class="btn btn-gold btn-big verb-entry-cta" id="home-verbs" href="${vLv ? '#/verbs?start=1' : '#/verbs'}" data-testid="vb-entry-btn">${esc(vLv ? t('vb.ctaToday') : t('vb.homeCta'))}</a>
+    </section>
+
+    <section class="verb-entry sc-entry" data-testid="sc-entry-section">
+      <div class="verb-entry-glow" aria-hidden="true"></div>
+      <span class="verb-entry-emoji sc-entry-emoji" aria-hidden="true">🧩</span>
+      <div class="verb-entry-text">
+        <span class="verb-entry-badge">${esc(t('sc.homeBadge'))}</span>
+        <h2>${esc(t('sc.homeTitle'))}</h2>
+        <p>${esc(t('sc.homeDesc'))}</p>
+        <div class="verb-entry-meta">
+          <span class="verb-entry-flow" aria-hidden="true">👆 → 🧱 → 🔊</span>
+          <span>${esc(t('sc.homeMeta'))}</span>
+          <span id="home-scramble-progress" data-testid="sc-home-progress"></span>
+        </div>
+      </div>
+      <a class="btn btn-gold btn-big verb-entry-cta" id="home-scramble" href="#/scramble" data-testid="sc-entry-btn">${esc(t('sc.homeCta'))}</a>
     </section>
 
     <section class="study-links-row" data-testid="home-study-links">
@@ -156,6 +172,14 @@ export function mountHome(root, { rerender }) {
   root.querySelector('#home-start').addEventListener('click', () => startDemo(level));
   root.querySelector('#home-quiz').addEventListener('click', () => startQuizOnly(level));
   root.querySelector('#home-how').addEventListener('click', openHowTo);
+
+  // 🧩 영어 문장 나열 — 완료한 레벨이 있으면 홈 카드에 🏆 배지
+  try {
+    const sp = JSON.parse(localStorage.getItem('yg3d_scramble_progress_v1') || '{}') || {};
+    const clearedLv = Object.keys(sp.levelDone || {}).length;
+    const spel = root.querySelector('#home-scramble-progress');
+    if (spel && clearedLv > 0) spel.textContent = `🏆 ${clearedLv}`;
+  } catch (_) {}
 
   // 🎬 영어 동사 액션 챌린지 — 이미 깬 팩이 있으면 홈 카드에 🏆 배지
   try {

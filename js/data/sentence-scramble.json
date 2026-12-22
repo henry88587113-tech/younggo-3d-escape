@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-22",
+  "title": "영고학원 3D — 🧩 영어 문장 나열 (Sentence Scramble · Lv 1 기초 → 무한 확장형)",
+  "langOrder": ["ko", "en", "ja", "zh", "vi", "id", "es"],
+  "meanOrder": ["ko", "ja", "zh", "vi", "id", "es"],
+  "hintOrder": ["ko", "en", "ja", "zh", "vi", "id", "es"],
+  "_docs": {
+    "howToAddSentence": "sentences 배열 끝에 객체 1개만 추가하면 끝! 필수 필드: id(고유 문자열), level(숫자 — 없던 레벨 번호를 쓰면 레벨 카드가 자동으로 생깁니다), en(완성 문장 · words를 공백으로 이은 것과 같아야 함), words(단어 블록 배열 · 문장 부호는 마지막 단어에 붙임), distractors(방해 단어 1~2개 · words에 없는 단어), ko(한국어 뜻), mean([ko, ja, zh, vi, id, es] 6개국어 뜻 · EN 화면에는 표시하지 않고 영어 안내 문구를 보여 줍니다), hint([ko, en, ja, zh, vi, id, es] 7개국어 힌트 1줄), tense(present | past | future | question | request), sWord(선택 · 3인칭 -s/-es 동사 단어 — 있으면 힌트 때 색깔로 강조).",
+    "howToAddLevel": "sentences에 새 level 번호(예: 6)의 문장을 추가하고, 원하는 이름·색을 levels 배열에 { level: 6, emoji, color, title:[7개국어], subtitle:[7개국어] } 로 넣으면 됩니다. levels에 없어도 카드가 'Lv 6 · 확장'으로 자동 생성됩니다. 문장이 6개를 넘어도 모두 출제됩니다.",
+    "wordsRule": "words 안에 같은 단어를 두 번 쓰지 마세요(단어 블록이 1개씩 소비됩니다). en은 words.join(' ')와 정확히 같아야 합니다. distractors는 words와 겹치면 안 됩니다."
+  },
+  "levels": [
+    {
+      "level": 1,
+      "emoji": "🌱",
+      "color": "#34c08a",
+      "title": ["기초", "Basic", "基礎", "基础", "Cơ bản", "Dasar", "Básico"],
+      "subtitle": ["3단어로 만드는 첫 문장", "Your first 3-word sentences", "3語で作る最初の文", "用3个单词组成第一句", "Câu đầu tiên với 3 từ", "Kalimat pertama dengan 3 kata", "Tus primeras frases de 3 palabras"]
+    },
+    {
+      "level": 2,
+      "emoji": "🌿",
+      "color": "#38bdf8",
+      "title": ["초급", "Beginner", "初級", "初级", "Sơ cấp", "Pemula", "Principiante"],
+      "subtitle": ["4단어 · He/She 다음 동사 -s/-es", "4 words · He/She + verb -s/-es", "4語・he/she の後は動詞に -s/-es", "4个词 · he/she 后动词加 -s/-es", "4 từ · Sau he/she, động từ thêm -s/-es", "4 kata · Setelah he/she, kata kerja -s/-es", "4 palabras · Tras he/she, verbo -s/-es"]
+    },
+    {
+      "level": 3,
+      "emoji": "📅",
+      "color": "#f59e0b",
+      "title": ["시제", "Tenses", "時制", "时态", "Các thì", "Waktu", "Tiempos"],
+      "subtitle": ["과거·미래 4~5단어 문장", "Past & future 4–5 word sentences", "過去・未来の4〜5語文", "过去·未来 4~5个词的句子", "Câu 4–5 từ ở thì quá khứ·tương lai", "Kalimat 4–5 kata lampau·masa depan", "Frases de 4–5 palabras en pasado y futuro"]
+    },
+    {
+      "level": 4,
+      "emoji": "❓",
+      "color": "#8b5cf6",
+      "title": ["질문", "Questions", "質問", "提问", "Câu hỏi", "Pertanyaan", "Preguntas"],
+      "subtitle": ["5~6단어 질문·실생활 문장", "5–6 word questions for daily life", "5〜6語の質問・生活文", "5~6个词的疑问·生活句子", "Câu hỏi 5–6 từ trong đời sống", "Pertanyaan 5–6 kata sehari-hari", "Preguntas de 5–6 palabras del día a día"]
+    },
+    {
+      "level": 5,
+      "emoji": "🚀",
+      "color": "#ec4899",
+      "title": ["확장", "Expansion", "拡張", "扩展", "Mở rộng", "Perluasan", "Ampliación"],
+      "subtitle": ["6단어 실생활·부탁 표현", "6-word everyday & polite requests", "6語の生活・お願い表現", "6个词的生活·礼貌请求", "Câu 6 từ đời sống·nhờ vả", "Kalimat 6 kata sehari-hari·permintaan", "Frases de 6 palabras y peticiones amables"]
+    }
+  ],
+  "sentences": [
+    {
+      "id": "s1_01",
+      "level": 1,
+      "en": "I eat apples.",
+      "words": ["I", "eat", "apples."],
+      "distractors": ["drink", "cats"],
+      "ko": "나는 사과를 먹어요.",
+      "mean": ["나는 사과를 먹어요.", "私はりんごを食べます。", "我吃苹果。", "Tôi ăn táo.", "Saya makan apel.", "Yo como manzanas."],
+      "hint": ["첫 단어는 'I' — 'eat' 다음에 'apples.'를 붙여요!", "Start with 'I' — then 'eat', then 'apples.'", "最初の言葉は 'I' — 次に 'eat'、最後に 'apples.'", "第一个词是 'I' —— 然后 'eat'，最后 'apples.'", "Từ đầu tiên là 'I' — tiếp theo 'eat', rồi 'apples.'", "Kata pertama 'I' — lalu 'eat', lalu 'apples.'", "Empieza con 'I' — luego 'eat' y 'apples.'"],
+      "tense": "present"
+    },
+    {
+      "id": "s1_02",
+      "level": 1,
+      "en": "She likes cats.",
+      "words": ["She", "likes", "cats."],
+      "distractors": ["like", "runs"],
+      "ko": "그녀는 고양이를 좋아해요.",
+      "mean": ["그녀는 고양이를 좋아해요.", "彼女はねこが好きです。", "她喜欢猫。", "Cô ấy thích mèo.", "Dia suka kucing.", "A ella le gustan los gatos."],
+      "hint": ["첫 단어는 'She' — 'like'에 s를 붙인 'likes'를 써요!", "Start with 'She' — use 'likes' (like + s), not 'like'.", "最初は 'She' — 'like' に s を付けた 'likes' を使います。", "第一个词是 'She' —— 用加 s 的 'likes'，不是 'like'。", "Bắt đầu với 'She' — dùng 'likes' (like + s), không dùng 'like'.", "Mulai dengan 'She' — pakai 'likes' (like + s), bukan 'like'.", "Empieza con 'She' — usa 'likes' (like + s), no 'like'."],
+      "tense": "present"
+    },
+    {
+      "id": "s1_03",
+      "level": 1,
+      "en": "We go home.",
+      "words": ["We", "go", "home."],
+      "distractors": ["goes", "eat"],
+      "ko": "우리는 집에 가요.",
+      "mean": ["우리는 집에 가요.", "私たちは家に帰ります。", "我们回家。", "Chúng tôi về nhà.", "Kami pulang.", "Nosotros vamos a casa."],
+      "hint": ["첫 단어는 'We' — 'go home'은 '집에 가요'예요!", "Start with 'We' — 'go home' means to go back home.", "最初は 'We' — 'go home' で「家に帰る」。", "第一个词是 'We' —— 'go home' 就是回家。", "Bắt đầu với 'We' — 'go home' nghĩa là về nhà.", "Mulai dengan 'We' — 'go home' artinya pulang.", "Empieza con 'We' — 'go home' significa ir a casa."],
+      "tense": "present"
+    },
+    {
+      "id": "s1_04",
+      "level": 1,
+      "en": "He likes dogs.",
+      "words": ["He", "likes", "dogs."],
+      "distractors": ["like", "cats"],
+      "ko": "그는 개를 좋아해요.",
+      "mean": ["그는 개를 좋아해요.", "彼は犬が好きです。", "他喜欢狗。", "Anh ấy thích chó.", "Dia suka anjing.", "A él le gustan los perros."],
+      "hint": ["첫 단어는 'He' — 'likes' 다음에 'dogs.'!", "Start with 'He' — 'likes' comes next, then 'dogs.'", "最初は 'He' — 次に 'likes'、最後に 'dogs.'", "第一个词是 'He' —— 接着 'likes'，最后 'dogs.'", "Bắt đầu với 'He' — tiếp theo là 'likes', rồi 'dogs.'", "Mulai dengan 'He' — lalu 'likes', lalu 'dogs.'", "Empieza con 'He' — luego 'likes' y 'dogs.'"],
+      "tense": "present"
+    },
+    {
+      "id": "s1_05",
+      "level": 1,
+      "en": "They play soccer.",
+      "words": ["They", "play", "soccer."],
+      "distractors": ["plays", "run"],
+      "ko": "그들은 축구를 해요.",
+      "mean": ["그들은 축구를 해요.", "彼らはサッカーをします。", "他们踢足球。", "Họ chơi bóng đá.", "Mereka bermain sepak bola.", "Ellos juegan al fútbol."],
+      "hint": ["첫 단어는 'They' — 'play' 다음에 'soccer.'!", "Start with 'They' — then 'play', then 'soccer.'", "最初は 'They' — 次に 'play'、最後に 'soccer.'", "第一个词是 'They' —— 然后 'play'，最后 'soccer.'", "Bắt đầu với 'They' — tiếp theo 'play', rồi 'soccer.'", "Mulai dengan 'They' — lalu 'play', lalu 'soccer.'", "Empieza con 'They' — luego 'play' y 'soccer.'"],
+      "tense": "present"
+    },
+    {
+      "id": "s1_06",
+      "level": 1,
+      "en": "We like pizza.",
+      "words": ["We", "like", "pizza."],
+      "distractors": ["likes", "cat"],
+      "ko": "우리는 피자를 좋아해요.",
+      "mean": ["우리는 피자를 좋아해요.", "私たちはピザが好きです。", "我们喜欢披萨。", "Chúng tôi thích pizza.", "Kami suka pizza.", "Nos gusta la pizza."],
+      "hint": ["첫 단어는 'We' — 'like' 다음에 'pizza.'!", "Start with 'We' — then 'like', then 'pizza.'", "最初は 'We' — 次に 'like'、最後に 'pizza.'", "第一个词是 'We' —— 然后 'like'，最后 'pizza.'", "Bắt đầu với 'We' — tiếp theo 'like', rồi 'pizza.'", "Mulai dengan 'We' — lalu 'like', lalu 'pizza.'", "Empieza con 'We' — luego 'like' y 'pizza.'"],
+      "tense": "present"
+    },
+    {
+      "id": "s2_01",
+      "level": 2,
+      "en": "She goes to school.",
+      "words": ["She", "goes", "to", "school."],
+      "distractors": ["go", "home"],
+      "ko": "그녀는 학교에 가요.",
+      "mean": ["그녀는 학교에 가요.", "彼女は学校へ行きます。", "她去学校。", "Cô ấy đi học.", "Dia pergi ke sekolah.", "Ella va a la escuela."],
+      "hint": ["He/She 다음 동사에는 -s/-es! 'go' → 'goes' — [She] [goes] [to] [school.]", "After he/she, add -s/-es! 'go' → 'goes' — [She] [goes] [to] [school.]", "he/she の後の動詞には -s/-es！'go' → 'goes' — [She] [goes] [to] [school.]", "he/she 后面的动词要加 -s/-es！'go' → 'goes' — [She] [goes] [to] [school.]", "Sau he/she, thêm -s/-es! 'go' → 'goes' — [She] [goes] [to] [school.]", "Setelah he/she, tambah -s/-es! 'go' → 'goes' — [She] [goes] [to] [school.]", "Tras he/she, añade -s/-es. 'go' → 'goes' — [She] [goes] [to] [school.]"],
+      "tense": "present",
+      "sWord": "goes"
+    },
+    {
+      "id": "s2_02",
+      "level": 2,
+      "en": "He drinks cold water.",
+      "words": ["He", "drinks", "cold", "water."],
+      "distractors": ["drink", "hot"],
+      "ko": "그는 차가운 물을 마셔요.",
+      "mean": ["그는 차가운 물을 마셔요.", "彼は冷たい水を飲みます。", "他喝冷水。", "Anh ấy uống nước lạnh.", "Dia minum air dingin.", "Él bebe agua fría."],
+      "hint": ["He 다음 동사는 'drink' → 'drinks'! [He] [drinks] [cold] [water.]", "After he, 'drink' becomes 'drinks'! [He] [drinks] [cold] [water.]", "he の後は 'drink' → 'drinks'！[He] [drinks] [cold] [water.]", "he 后面的 'drink' 要变成 'drinks'！[He] [drinks] [cold] [water.]", "Sau he, 'drink' thành 'drinks'! [He] [drinks] [cold] [water.]", "Setelah he, 'drink' menjadi 'drinks'! [He] [drinks] [cold] [water.]", "Tras he, 'drink' se vuelve 'drinks'. [He] [drinks] [cold] [water.]"],
+      "tense": "present",
+      "sWord": "drinks"
+    },
+    {
+      "id": "s2_03",
+      "level": 2,
+      "en": "She reads a book.",
+      "words": ["She", "reads", "a", "book."],
+      "distractors": ["read", "pen"],
+      "ko": "그녀는 책을 읽어요.",
+      "mean": ["그녀는 책을 읽어요.", "彼女は本を読みます。", "她读书。", "Cô ấy đọc sách.", "Dia membaca buku.", "Ella lee un libro."],
+      "hint": ["He/She 다음 동사에는 -s! 'read' → 'reads' — [She] [reads] [a] [book.]", "After he/she, add -s! 'read' → 'reads' — [She] [reads] [a] [book.]", "he/she の後は -s を付けます！'read' → 'reads' — [She] [reads] [a] [book.]", "he/she 后面的动词加 -s！'read' → 'reads' — [She] [reads] [a] [book.]", "Sau he/she thêm -s! 'read' → 'reads' — [She] [reads] [a] [book.]", "Setelah he/she tambah -s! 'read' → 'reads' — [She] [reads] [a] [book.]", "Tras he/she, añade -s. 'read' → 'reads' — [She] [reads] [a] [book.]"],
+      "tense": "present",
+      "sWord": "reads"
+    },
+    {
+      "id": "s2_04",
+      "level": 2,
+      "en": "He plays the piano.",
+      "words": ["He", "plays", "the", "piano."],
+      "distractors": ["play", "guitar"],
+      "ko": "그는 피아노를 쳐요.",
+      "mean": ["그는 피아노를 쳐요.", "彼はピアノを弾きます。", "他弹钢琴。", "Anh ấy chơi piano.", "Dia bermain piano.", "Él toca el piano."],
+      "hint": ["'play' → 'plays' — He 다음이에요! [He] [plays] [the] [piano.]", "'play' → 'plays' after he! [He] [plays] [the] [piano.]", "'play' → 'plays'、he の次はこれ！[He] [plays] [the] [piano.]", "'play' → 'plays' 用在 he 后面！[He] [plays] [the] [piano.]", "'play' → 'plays' sau he! [He] [plays] [the] [piano.]", "'play' → 'plays' setelah he! [He] [plays] [the] [piano.]", "'play' → 'plays' tras he. [He] [plays] [the] [piano.]"],
+      "tense": "present",
+      "sWord": "plays"
+    },
+    {
+      "id": "s2_05",
+      "level": 2,
+      "en": "She washes her hands.",
+      "words": ["She", "washes", "her", "hands."],
+      "distractors": ["wash", "face"],
+      "ko": "그녀는 손을 씻어요.",
+      "mean": ["그녀는 손을 씻어요.", "彼女は手を洗います。", "她洗手。", "Cô ấy rửa tay.", "Dia mencuci tangan.", "Ella se lava las manos."],
+      "hint": ["'wash' → 'washes' (-es) — [She] [washes] [her] [hands.]", "'wash' → 'washes' (-es) — [She] [washes] [her] [hands.]", "'wash' → 'washes'（-es）— [She] [washes] [her] [hands.]", "'wash' → 'washes'（加 -es）— [She] [washes] [her] [hands.]", "'wash' → 'washes' (-es) — [She] [washes] [her] [hands.]", "'wash' → 'washes' (-es) — [She] [washes] [her] [hands.]", "'wash' → 'washes' (-es) — [She] [washes] [her] [hands.]"],
+      "tense": "present",
+      "sWord": "washes"
+    },
+    {
+      "id": "s2_06",
+      "level": 2,
+      "en": "She does her homework.",
+      "words": ["She", "does", "her", "homework."],
+      "distractors": ["do", "his"],
+      "ko": "그녀는 숙제를 해요.",
+      "mean": ["그녀는 숙제를 해요.", "彼女は宿題をします。", "她做作业。", "Cô ấy làm bài tập về nhà.", "Dia mengerjakan pekerjaan rumah.", "Ella hace su tarea."],
+      "hint": ["'do'의 He/She 모양은 'does' (-es)! [She] [does] [her] [homework.]", "'do' becomes 'does' after she (-es)! [She] [does] [her] [homework.]", "'do' は she の次で 'does'（-es）に！[She] [does] [her] [homework.]", "'do' 在 she 后面变成 'does'（加 -es）！[She] [does] [her] [homework.]", "'do' thành 'does' sau she (-es)! [She] [does] [her] [homework.]", "'do' menjadi 'does' setelah she (-es)! [She] [does] [her] [homework.]", "'do' se vuelve 'does' tras she (-es). [She] [does] [her] [homework.]"],
+      "tense": "present",
+      "sWord": "does"
+    },
+    {
+      "id": "s3_01",
+      "level": 3,
+      "en": "He ate an apple.",
+      "words": ["He", "ate", "an", "apple."],
+      "distractors": ["eat", "a"],
+      "ko": "그는 사과를 먹었어요.",
+      "mean": ["그는 사과를 먹었어요.", "彼はりんごを食べました。", "他吃了一个苹果。", "Anh ấy đã ăn một quả táo.", "Dia makan sebuah apel.", "Él comió una manzana."],
+      "hint": ["과거형: eat → ate! 'an apple' 순서예요.", "Past tense: eat → ate! Then 'an apple.'", "過去形：eat → ate！次は 'an apple.'", "过去式：eat → ate！然后是 'an apple.'", "Quá khứ: eat → ate! Rồi 'an apple.'", "Lampau: eat → ate! Lalu 'an apple.'", "Pasado: eat → ate. Luego 'an apple.'"],
+      "tense": "past"
+    },
+    {
+      "id": "s3_02",
+      "level": 3,
+      "en": "I will study English.",
+      "words": ["I", "will", "study", "English."],
+      "distractors": ["studied", "math"],
+      "ko": "나는 영어를 공부할 거예요.",
+      "mean": ["나는 영어를 공부할 거예요.", "私は英語を勉強するつもりです。", "我将学习英语。", "Tôi sẽ học tiếng Anh.", "Saya akan belajar bahasa Inggris.", "Yo estudiaré inglés."],
+      "hint": ["미래형은 'will + 동사원형'! [I] [will] [study] [English.]", "Future tense is 'will + verb'! [I] [will] [study] [English.]", "未来形は 'will + 動詞の原形'！[I] [will] [study] [English.]", "将来时是 'will + 动词原形'！[I] [will] [study] [English.]", "Tương lai là 'will + động từ nguyên thể'! [I] [will] [study] [English.]", "Masa depan: 'will + kata kerja dasar'! [I] [will] [study] [English.]", "El futuro es 'will + verbo'. [I] [will] [study] [English.]"],
+      "tense": "future"
+    },
+    {
+      "id": "s3_03",
+      "level": 3,
+      "en": "We went to the park.",
+      "words": ["We", "went", "to", "the", "park."],
+      "distractors": ["go", "school"],
+      "ko": "우리는 공원에 갔어요.",
+      "mean": ["우리는 공원에 갔어요.", "私たちは公園へ行きました。", "我们去了公园。", "Chúng tôi đã đến công viên.", "Kami pergi ke taman.", "Fuimos al parque."],
+      "hint": ["go의 과거형은 'went'! [We] [went] [to] [the] [park.]", "The past of go is 'went'! [We] [went] [to] [the] [park.]", "go の過去形は 'went'！[We] [went] [to] [the] [park.]", "go 的过去式是 'went'！[We] [went] [to] [the] [park.]", "Quá khứ của go là 'went'! [We] [went] [to] [the] [park.]", "Bentuk lampau go adalah 'went'! [We] [went] [to] [the] [park.]", "El pasado de go es 'went'. [We] [went] [to] [the] [park.]"],
+      "tense": "past"
+    },
+    {
+      "id": "s3_04",
+      "level": 3,
+      "en": "She will call me tomorrow.",
+      "words": ["She", "will", "call", "me", "tomorrow."],
+      "distractors": ["called", "yesterday"],
+      "ko": "그녀는 내일 나에게 전화할 거예요.",
+      "mean": ["그녀는 내일 나에게 전화할 거예요.", "彼女は明日私に電話するでしょう。", "她明天会给我打电话。", "Ngày mai cô ấy sẽ gọi cho tôi.", "Besok dia akan menelepon saya.", "Mañana ella me llamará."],
+      "hint": ["'will call' 다음에 'me tomorrow.'! [She] [will] [call] [me] [tomorrow.]", "After 'will call', add 'me tomorrow.'! [She] [will] [call] [me] [tomorrow.]", "'will call' の後に 'me tomorrow.'！[She] [will] [call] [me] [tomorrow.]", "'will call' 后面接 'me tomorrow.'！[She] [will] [call] [me] [tomorrow.]", "Sau 'will call' là 'me tomorrow.'! [She] [will] [call] [me] [tomorrow.]", "Setelah 'will call', lanjut 'me tomorrow.'! [She] [will] [call] [me] [tomorrow.]", "Tras 'will call', pon 'me tomorrow.'. [She] [will] [call] [me] [tomorrow.]"],
+      "tense": "future"
+    },
+    {
+      "id": "s3_05",
+      "level": 3,
+      "en": "They played soccer yesterday.",
+      "words": ["They", "played", "soccer", "yesterday."],
+      "distractors": ["play", "today"],
+      "ko": "그들은 어제 축구를 했어요.",
+      "mean": ["그들은 어제 축구를 했어요.", "彼らは昨日サッカーをしました。", "他们昨天踢了足球。", "Hôm qua họ đã chơi bóng đá.", "Kemarin mereka bermain sepak bola.", "Ayer ellos jugaron al fútbol."],
+      "hint": ["play의 과거형 'played', 마지막은 'yesterday.'!", "Past of play is 'played' — and 'yesterday.' goes last!", "play の過去形は 'played'、最後は 'yesterday.'！", "play 的过去式是 'played'，最后是 'yesterday.'！", "Quá khứ của play là 'played', cuối câu là 'yesterday.'!", "Bentuk lampau play adalah 'played', dan 'yesterday.' di akhir!", "El pasado de play es 'played', y 'yesterday.' va al final."],
+      "tense": "past"
+    },
+    {
+      "id": "s3_06",
+      "level": 3,
+      "en": "I saw a big dog.",
+      "words": ["I", "saw", "a", "big", "dog."],
+      "distractors": ["see", "small"],
+      "ko": "나는 큰 개를 봤어요.",
+      "mean": ["나는 큰 개를 봤어요.", "私は大きな犬を見ました。", "我看见了一只大狗。", "Tôi đã nhìn thấy một con chó lớn.", "Saya melihat anjing besar.", "Vi un perro grande."],
+      "hint": ["see의 과거형은 'saw'! [I] [saw] [a] [big] [dog.]", "The past of see is 'saw'! [I] [saw] [a] [big] [dog.]", "see の過去形は 'saw'！[I] [saw] [a] [big] [dog.]", "see 的过去式是 'saw'！[I] [saw] [a] [big] [dog.]", "Quá khứ của see là 'saw'! [I] [saw] [a] [big] [dog.]", "Bentuk lampau see adalah 'saw'! [I] [saw] [a] [big] [dog.]", "El pasado de see es 'saw'. [I] [saw] [a] [big] [dog.]"],
+      "tense": "past"
+    },
+    {
+      "id": "s4_01",
+      "level": 4,
+      "en": "Did you eat breakfast yesterday?",
+      "words": ["Did", "you", "eat", "breakfast", "yesterday?"],
+      "distractors": ["Do", "today"],
+      "ko": "어제 아침을 먹었어요?",
+      "mean": ["어제 아침을 먹었어요?", "昨日、朝ごはんを食べましたか？", "你昨天吃早饭了吗？", "Hôm qua bạn có ăn sáng không?", "Apakah kemarin kamu sarapan?", "¿Desayunaste ayer?"],
+      "hint": ["질문은 'Did + 주어 + 동사원형'! [Did] [you] [eat] [breakfast] [yesterday?]", "Questions start with 'Did + subject + verb'! [Did] [you] [eat] [breakfast] [yesterday?]", "質問は 'Did + 主語 + 動詞の原形'！[Did] [you] [eat] [breakfast] [yesterday?]", "疑问句用 'Did + 主语 + 动词原形'！[Did] [you] [eat] [breakfast] [yesterday?]", "Câu hỏi bắt đầu bằng 'Did + chủ ngữ + động từ'! [Did] [you] [eat] [breakfast] [yesterday?]", "Pertanyaan dimulai dengan 'Did + subjek + kata kerja'! [Did] [you] [eat] [breakfast] [yesterday?]", "Las preguntas empiezan con 'Did + sujeto + verbo'. [Did] [you] [eat] [breakfast] [yesterday?]"],
+      "tense": "question"
+    },
+    {
+      "id": "s4_02",
+      "level": 4,
+      "en": "Where is the restroom please?",
+      "words": ["Where", "is", "the", "restroom", "please?"],
+      "distractors": ["What", "here"],
+      "ko": "실례지만 화장실이 어디예요?",
+      "mean": ["실례지만 화장실이 어디예요?", "すみません、トイレはどこですか？", "请问洗手间在哪里？", "Xin hỏi nhà vệ sinh ở đâu?", "Permisi, di mana kamar kecil?", "Disculpe, ¿dónde está el baño?"],
+      "hint": ["'Where is the ...'로 시작해요! [Where] [is] [the] [restroom] [please?]", "Start with 'Where is the ...'! [Where] [is] [the] [restroom] [please?]", "'Where is the ...' で始めます！[Where] [is] [the] [restroom] [please?]", "以 'Where is the ...' 开头！[Where] [is] [the] [restroom] [please?]", "Bắt đầu bằng 'Where is the ...'! [Where] [is] [the] [restroom] [please?]", "Mulai dengan 'Where is the ...'! [Where] [is] [the] [restroom] [please?]", "Empieza con 'Where is the ...'. [Where] [is] [the] [restroom] [please?]"],
+      "tense": "question"
+    },
+    {
+      "id": "s4_03",
+      "level": 4,
+      "en": "What time do you get up?",
+      "words": ["What", "time", "do", "you", "get", "up?"],
+      "distractors": ["when", "go"],
+      "ko": "몇 시에 일어나요?",
+      "mean": ["몇 시에 일어나요?", "何時に起きますか？", "你几点起床？", "Bạn thức dậy lúc mấy giờ?", "Jam berapa kamu bangun?", "¿A qué hora te levantas?"],
+      "hint": ["'What time' 다음에 'do you get up?'! [What] [time] [do] [you] [get] [up?]", "'What time' comes first, then 'do you get up?'! [What] [time] [do] [you] [get] [up?]", "'What time' の次は 'do you get up?'！[What] [time] [do] [you] [get] [up?]", "'What time' 后面是 'do you get up?'！[What] [time] [do] [you] [get] [up?]", "'What time' đứng đầu, rồi 'do you get up?'! [What] [time] [do] [you] [get] [up?]", "'What time' di depan, lalu 'do you get up?'! [What] [time] [do] [you] [get] [up?]", "'What time' va primero y luego 'do you get up?'. [What] [time] [do] [you] [get] [up?]"],
+      "tense": "question"
+    },
+    {
+      "id": "s4_04",
+      "level": 4,
+      "en": "How much is this coffee?",
+      "words": ["How", "much", "is", "this", "coffee?"],
+      "distractors": ["many", "that"],
+      "ko": "이 커피는 얼마예요?",
+      "mean": ["이 커피는 얼마예요?", "このコーヒーはいくらですか？", "这杯咖啡多少钱？", "Cà phê này giá bao nhiêu?", "Berapa harga kopi ini?", "¿Cuánto cuesta este café?"],
+      "hint": ["'How much' 다음에 'is this coffee?'! [How] [much] [is] [this] [coffee?]", "'How much' comes first, then 'is this coffee?'! [How] [much] [is] [this] [coffee?]", "'How much' の次は 'is this coffee?'！[How] [much] [is] [this] [coffee?]", "'How much' 后面是 'is this coffee?'！[How] [much] [is] [this] [coffee?]", "'How much' đứng đầu, rồi 'is this coffee?'! [How] [much] [is] [this] [coffee?]", "'How much' di depan, lalu 'is this coffee?'! [How] [much] [is] [this] [coffee?]", "'How much' va primero y luego 'is this coffee?'. [How] [much] [is] [this] [coffee?]"],
+      "tense": "question"
+    },
+    {
+      "id": "s4_05",
+      "level": 4,
+      "en": "Can I have some water?",
+      "words": ["Can", "I", "have", "some", "water?"],
+      "distractors": ["Do", "any"],
+      "ko": "물 좀 주실 수 있나요?",
+      "mean": ["물 좀 주실 수 있나요?", "お水を少しもらえますか？", "能给我一些水吗？", "Cho tôi xin một ít nước được không?", "Boleh saya minta air?", "¿Me puede dar agua?"],
+      "hint": ["'Can I have ...?'는 정중한 부탁이에요! [Can] [I] [have] [some] [water?]", "'Can I have ...?' is a polite request! [Can] [I] [have] [some] [water?]", "'Can I have ...?' は丁寧なお願い！[Can] [I] [have] [some] [water?]", "'Can I have ...?' 是礼貌的请求！[Can] [I] [have] [some] [water?]", "'Can I have ...?' là lời nhờ lịch sự! [Can] [I] [have] [some] [water?]", "'Can I have ...?' adalah permintaan sopan! [Can] [I] [have] [some] [water?]", "'Can I have ...?' es una petición amable. [Can] [I] [have] [some] [water?]"],
+      "tense": "request"
+    },
+    {
+      "id": "s4_06",
+      "level": 4,
+      "en": "Where do you live now?",
+      "words": ["Where", "do", "you", "live", "now?"],
+      "distractors": ["What", "went"],
+      "ko": "지금 어디에 살아요?",
+      "mean": ["지금 어디에 살아요?", "今どこに住んでいますか？", "你现在住在哪里？", "Bây giờ bạn sống ở đâu?", "Sekarang kamu tinggal di mana?", "¿Dónde vives ahora?"],
+      "hint": ["'Where' 다음에 'do you live now?'! [Where] [do] [you] [live] [now?]", "'Where' comes first, then 'do you live now?'! [Where] [do] [you] [live] [now?]", "'Where' の次は 'do you live now?'！[Where] [do] [you] [live] [now?]", "'Where' 后面是 'do you live now?'！[Where] [do] [you] [live] [now?]", "'Where' đứng đầu, rồi 'do you live now?'! [Where] [do] [you] [live] [now?]", "'Where' di depan, lalu 'do you live now?'! [Where] [do] [you] [live] [now?]", "'Where' va primero y luego 'do you live now?'. [Where] [do] [you] [live] [now?]"],
+      "tense": "question"
+    },
+    {
+      "id": "s5_01",
+      "level": 5,
+      "en": "Excuse me, where is the station?",
+      "words": ["Excuse", "me,", "where", "is", "the", "station?"],
+      "distractors": ["bank", "how"],
+      "ko": "실례합니다, 역이 어디예요?",
+      "mean": ["실례합니다, 역이 어디예요?", "すみません、駅はどこですか？", "请问车站在哪里？", "Xin lỗi, nhà ga ở đâu ạ?", "Permisi, di mana stasiunnya?", "Disculpe, ¿dónde está la estación?"],
+      "hint": ["'Excuse me,'로 시작해요! [Excuse] [me,] [where] [is] [the] [station?]", "Start with 'Excuse me,'! [Excuse] [me,] [where] [is] [the] [station?]", "'Excuse me,' で始めます！[Excuse] [me,] [where] [is] [the] [station?]", "以 'Excuse me,' 开头！[Excuse] [me,] [where] [is] [the] [station?]", "Bắt đầu bằng 'Excuse me,'! [Excuse] [me,] [where] [is] [the] [station?]", "Mulai dengan 'Excuse me,'! [Excuse] [me,] [where] [is] [the] [station?]", "Empieza con 'Excuse me,'. [Excuse] [me,] [where] [is] [the] [station?]"],
+      "tense": "request"
+    },
+    {
+      "id": "s5_02",
+      "level": 5,
+      "en": "I would like some hot coffee.",
+      "words": ["I", "would", "like", "some", "hot", "coffee."],
+      "distractors": ["want", "cold"],
+      "ko": "따뜻한 커피 한 잔 주세요.",
+      "mean": ["따뜻한 커피 한 잔 주세요.", "温かいコーヒーを1杯ください。", "请给我一杯热咖啡。", "Cho tôi một ly cà phê nóng.", "Saya mau satu kopi panas.", "Quiero un café caliente, por favor."],
+      "hint": ["'I would like ...'는 정중한 주문이에요! [I] [would] [like] [some] [hot] [coffee.]", "'I would like ...' is a polite order! [I] [would] [like] [some] [hot] [coffee.]", "'I would like ...' は丁寧な注文！[I] [would] [like] [some] [hot] [coffee.]", "'I would like ...' 是礼貌的点单！[I] [would] [like] [some] [hot] [coffee.]", "'I would like ...' là cách gọi đồ lịch sự! [I] [would] [like] [some] [hot] [coffee.]", "'I would like ...' adalah cara memesan yang sopan! [I] [would] [like] [some] [hot] [coffee.]", "'I would like ...' es un pedido amable. [I] [would] [like] [some] [hot] [coffee.]"],
+      "tense": "request"
+    },
+    {
+      "id": "s5_03",
+      "level": 5,
+      "en": "Could you please help me?",
+      "words": ["Could", "you", "please", "help", "me?"],
+      "distractors": ["Can", "give"],
+      "ko": "저 좀 도와주시겠어요?",
+      "mean": ["저 좀 도와주시겠어요?", "手伝っていただけますか？", "您能帮帮我吗？", "Bạn có thể giúp tôi được không?", "Bisakah Anda membantu saya?", "¿Podría ayudarme, por favor?"],
+      "hint": ["'Could you please + 동사'로 부탁해요! [Could] [you] [please] [help] [me?]", "Ask politely with 'Could you please + verb'! [Could] [you] [please] [help] [me?]", "'Could you please + 動詞' でお願いします！[Could] [you] [please] [help] [me?]", "用 'Could you please + 动词' 礼貌地请求！[Could] [you] [please] [help] [me?]", "Nhờ lịch sự bằng 'Could you please + động từ'! [Could] [you] [please] [help] [me?]", "Minta dengan sopan pakai 'Could you please + kata kerja'! [Could] [you] [please] [help] [me?]", "Pide con amabilidad: 'Could you please + verbo'. [Could] [you] [please] [help] [me?]"],
+      "tense": "request"
+    },
+    {
+      "id": "s5_04",
+      "level": 5,
+      "en": "How long does it take?",
+      "words": ["How", "long", "does", "it", "take?"],
+      "distractors": ["many", "gave"],
+      "ko": "얼마나 걸려요?",
+      "mean": ["얼마나 걸려요?", "どのくらい時間がかかりますか？", "要花多长时间？", "Mất bao lâu vậy?", "Berapa lama waktunya?", "¿Cuánto tiempo toma?"],
+      "hint": ["'How long does it take?' 세트로 기억해요! [How] [long] [does] [it] [take?]", "Remember 'How long does it take?' as a set! [How] [long] [does] [it] [take?]", "'How long does it take?' はまとめて覚えましょう！[How] [long] [does] [it] [take?]", "把 'How long does it take?' 整句记住！[How] [long] [does] [it] [take?]", "Học thuộc cả cụm 'How long does it take?'! [How] [long] [does] [it] [take?]", "Hafalkan 'How long does it take?' sebagai satu kesatuan! [How] [long] [does] [it] [take?]", "Aprende 'How long does it take?' como una frase. [How] [long] [does] [it] [take?]"],
+      "tense": "question"
+    },
+    {
+      "id": "s5_05",
+      "level": 5,
+      "en": "I usually walk to school.",
+      "words": ["I", "usually", "walk", "to", "school."],
+      "distractors": ["walks", "home"],
+      "ko": "나는 보통 걸어서 학교에 가요.",
+      "mean": ["나는 보통 걸어서 학교에 가요.", "私はたいてい歩いて学校へ行きます。", "我通常走路去学校。", "Tôi thường đi bộ đến trường.", "Saya biasanya jalan kaki ke sekolah.", "Normalmente voy caminando a la escuela."],
+      "hint": ["'usually'는 '보통' — [I] [usually] [walk] [to] [school.]", "'usually' means 'most of the time'! [I] [usually] [walk] [to] [school.]", "'usually' は「たいてい」！[I] [usually] [walk] [to] [school.]", "'usually' 是“通常”的意思！[I] [usually] [walk] [to] [school.]", "'usually' nghĩa là 'thường xuyên'! [I] [usually] [walk] [to] [school.]", "'usually' artinya 'biasanya'! [I] [usually] [walk] [to] [school.]", "'usually' significa 'normalmente'. [I] [usually] [walk] [to] [school.]"],
+      "tense": "present"
+    },
+    {
+      "id": "s5_06",
+      "level": 5,
+      "en": "My brother is taller than me.",
+      "words": ["My", "brother", "is", "taller", "than", "me."],
+      "distractors": ["short", "I"],
+      "ko": "우리 형은 나보다 키가 커요.",
+      "mean": ["우리 형은 나보다 키가 커요.", "私の兄は私より背が高いです。", "我哥哥比我高。", "Anh trai tôi cao hơn tôi.", "Kakak laki-laki saya lebih tinggi dari saya.", "Mi hermano es más alto que yo."],
+      "hint": ["비교할 때는 'taller than me'! [My] [brother] [is] [taller] [than] [me.]", "Compare with 'taller than me'! [My] [brother] [is] [taller] [than] [me.]", "比べるときは 'taller than me'！[My] [brother] [is] [taller] [than] [me.]", "比较时用 'taller than me'！[My] [brother] [is] [taller] [than] [me.]", "Khi so sánh dùng 'taller than me'! [My] [brother] [is] [taller] [than] [me.]", "Untuk membandingkan pakai 'taller than me'! [My] [brother] [is] [taller] [than] [me.]", "Para comparar usa 'taller than me'. [My] [brother] [is] [taller] [than] [me.]"],
+      "tense": "present"
+    }
+  ]
+}

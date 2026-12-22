@@ -60,3 +60,17 @@
 - **무료 오픈**: 1팩은 로그인 없이 무료, 완료 시 `[🔐 구글 1초 로그인으로 내 도장·기록 저장하기]` 카드 → 무료 로그인 1번으로 2~10팩 전체 오픈 + 계정 저장(`js/core/auth.js` · `js/core/verb-account.js` · Firestore `younggo3d_verbs_progress/{uid}`). `[📤 친구에게 공유하기]`(`?from=share`) 유지.
 - **방탈출·훈련 `[🚶 자동 이동]`** (`js/screens/play.js`): 혼자(solo) 방탈출에서만 토글(44px+ · 7개국어) — 아바타가 다음 미션 앞까지 자동으로 걷고 도착 정지, **문제는 사용자가 직접 풀기**(자동 정답·자동 말하기 0). 배틀·대회·멀티플레이(`mode=battle|tournament` · `people=duo|team|n`)에서는 버튼 자체를 숨기고 호출 차단. 자동 이동을 쓴 판은 완료 화면 `[자동 안내 완주]` 배지 + 기록 `autoGuided:true`.
 - **왕복 연결**: 홈·동사 선택·완료 화면·3D 완료 모달에 `📚 내 공부 이력`(`speak-young-go/#/dashboard`) · `🧱 영어 문장 만들기 웹진`(`speak-young-go/#/sentence-guide`) 새 탭 버튼.
+
+## 2026-12-22 🧩 영어 문장 나열 — Lv 1 기초 → 무한 확장형 JSON (`#/scramble` · v=20261222-scramble1 · SW `younggo3d-v20-2026-12-22-scramble1`)
+- **홈 진입 카드** `🧩 영어 문장 나열 (NEW)` → `#/scramble` (레벨 완료 시 홈 카드에 `🏆 N` 배지)
+- **무한 확장형 데이터** `js/data/sentence-scramble.json`: 기본 **5레벨 × 6문장 = 30문장**
+  - Lv 1 기초(3단어) · Lv 2 초급(4단어 · He/She `-s/-es`, `sWord`) · Lv 3 시제(과거·미래 4~5단어) · Lv 4 질문(5~6단어) · Lv 5 확장(5~6단어 실생활·부탁)
+  - 항목: `id, level, en, words[], distractors[], ko, mean[6개국어], hint[7개국어], tense(present|past|future|question|request), sWord(선택)`
+  - `sentences`에 새 `level` 번호의 문장 1개만 추가하면 **레벨 카드가 자동 생성** (`levels` 메타는 선택 · 없으면 `Lv N · 확장`). `levels[]`에 `emoji/color/title[7]/subtitle[7]`을 넣으면 이름·색을 지정할 수 있습니다.
+- **초1 쉬운 UI — 드래그·타이핑 0**: 상단 5~N개 레벨 카드(전 레벨 무료, 잠금 없음) → 큰 단어 블록(데스크톱 56px / 모바일 48px+)을 톡톡 탭해 위 빈칸 완성, 채워진 칸을 다시 탭하면 반환. 모든 칸이 차면 0.38초 뒤 자동 채점.
+- **`🔊 듣기` / `🐢 0.75x 천천히 듣기`**: 영고 성우 TTS(`en-US-JennyNeural`, 0원) · 실패 시 Web Speech 폴백.
+- **2회 틀림 막힘 방지 규칙**:
+  - 1회 틀림 → **힌트 1줄 자동 공개** + 첫 단어 타일 반짝(`.hint-glow`) + Lv 2 `-s/-es` 규칙 타일 색깔 강조(`.sc-s-rule`, `-s` 배지) + 아바타 `oops` 표정, 블록 반환.
+  - 2회 틀림 → **정답 공개**(초록 슬롯) + `0.75x` 자동 듣기 + `[👉 따라 누르고 다음으로]`(정답 단어를 순서대로 탭하면 ✓, 다 누르면 버튼 발광) + **복습 자동 저장**(`progress.review`).
+- **완료 화면**: 점수(첫 시도 10점 / 힌트 6점 / 정답 확인 0점, 만점 60) · 정확도(첫 시도 정답률) · 첫 시도/힌트/정답 확인 칩 · 다시 볼 문장 · `[📤 친구에게 공유하기]`(`?from=share#/scramble` 유입 배너) · `[▶ Lv N 도전하기]` · `[📚 내 공부 이력]` · `[🧱 영어 문장 만들기 웹진]`(`speak-young-go/#/sentence-guide`).
+- **7개국어**(KO·EN·JA·ZH·VI·ID·ES · EN 화면 한글 누출 0 — 한국어 뜻은 한국어 화면의 학습 보조로만 표시, EN은 영어 안내 문구) · 진행도 `localStorage yg3d_scramble_progress_v1` · 3D Chibi 아바타 무대(WebGL 실패 시 2D 폴백) · PWA `sw.js` v20.
