@@ -13,11 +13,14 @@
 import { t, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-restaurant1';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-restaurant1';
+import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-loop1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261222-loop1';
 import * as sfx from '../core/sfx.js';
-import { readLookPref } from '../core/verbs-habit.js?v=20261222-restaurant1';
-import { STUDY_DASHBOARD_URL } from '../data/study-links.js?v=20261222-restaurant1';
+import { readLookPref } from '../core/verbs-habit.js?v=20261222-loop1';
+import {
+  focusIdsFromQuery, loadFocusVerbs, buildFocusStarter, buildFocusSeed, focusWordList,
+} from '../core/loop-focus.js?v=20261222-loop1';
+import { STUDY_DASHBOARD_URL } from '../data/study-links.js?v=20261222-loop1';
 import { toast, copyText, siteBase } from '../core/ui.js';
 import {
   SPEAK_HISTORY_KEY, SPEAK_DEFAULT_RATE,
@@ -25,7 +28,7 @@ import {
   loadSpeakRate, saveSpeakRate, rateLabel, nextRate,
   loadSpeakLang, saveSpeakLang,
   callSpeakTutor,
-} from '../core/speak-core.js?v=20261222-restaurant1';
+} from '../core/speak-core.js?v=20261222-loop1';
 
 // 운전·산책할 땐 단독 앱 (쌍둥이) — 유입 추적 ?from=younggo3d
 export const DRIVE_TIKITAKA_URL = 'https://henry88587113-tech.github.io/drive-tikitaka/?from=younggo3d';
@@ -69,8 +72,24 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     busy: false,
     listening: false,
     look: readLookPref() || 'sky',
+    // 🎯 20261222-loop1: 오늘의 3분 완료 → '오늘 N동사로 AI랑 1분 대화' (?focus=put_on,...)
+    focusOn: false,
+    focusIds: [],
+    focusVerbs: [],
+    focusWords: [],
+    focusOpening: false,
   };
-  state.messages = [{ role: 'ai', text: GREET[state.lang], lang: state.lang, greet: true }];
+  const initFocusIds = focusIdsFromQuery(query);
+  state.messages = initFocusIds.length
+    ? [{ role: 'sys', text: t('sp.focusOpening'), opening: true }]
+    : [{ role: 'ai', text: GREET[state.lang], lang: state.lang, greet: true }];
+  function greetingFor(lang) {
+    if (state.focusOn && state.focusVerbs.length) {
+      const line = buildFocusStarter(state.focusVerbs, lang);
+      if (line) return line;
+    }
+    return GREET[lang];
+  }
 
   function later(fn, ms) {
     const id = setTimeout(() => { if (!cancelled) fn(); }, ms);
@@ -105,6 +124,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
       <button type="button" class="sp-rate-btn" id="sp-rate" data-testid="sp-rate" data-rate="${state.rate}" aria-label="${esc(t('sp.rateAria'))}" title="${esc(t('sp.rateAria'))}">${esc(t('sp.rateBtn', { r: rateLabel(state.rate) }))}</button>
       <button type="button" class="sp-new-btn" id="sp-new" data-testid="sp-new">${esc(t('sp.newChat'))}</button>
     </div>
+    <div class="sp-focus" id="sp-focus" data-testid="sp-focus" hidden></div>
     <div class="vb-grid sp-grid">
       <div class="vb-stage-col">
         <div class="vb-stage sp-stage" id="sp-stage" data-testid="sp-stage">
@@ -534,12 +554,13 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     try { stopSpeak(); } catch (_) {}
     state.lang = v;
     state.busy = false;
+    state.focusOpening = false;
     root.querySelectorAll('.sp-seg-btn').forEach((b) => {
       const on = b.dataset.lang === v;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', String(on));
     });
-    state.messages = [{ role: 'ai', text: GREET[v], lang: v, greet: true }];
+    state.messages = [{ role: 'ai', text: greetingFor(v), lang: v, greet: true }];
     renderChips();
     renderMessages();
     updateMicUi();
@@ -568,7 +589,8 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     stopRecog();
     try { stopSpeak(); } catch (_) {}
     state.busy = false;
-    state.messages = [{ role: 'ai', text: GREET[state.lang], lang: state.lang, greet: true }];
+    state.focusOpening = false;
+    state.messages = [{ role: 'ai', text: greetingFor(state.lang), lang: state.lang, greet: true }];
     renderChips();
     renderMessages();
     updateMicUi();
@@ -637,6 +659,70 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
   });
   root.querySelector('#sp-share')?.addEventListener('click', () => shareSpeak());
 
+  // ---------- 🎯 오늘 배운 동사 포커스 바 · 첫 질문 (무료 /api/tutor + 로컬 폴백) ----------
+  function renderFocusBar() {
+    const box = root.querySelector('#sp-focus');
+    if (!box) return;
+    if (!state.focusOn || !state.focusVerbs.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = `
+      <div class="sp-focus-head"><b>${esc(t('sp.focusBanner'))}</b><span>${esc(t('vb.chipsHint'))}</span></div>
+      <div class="sp-focus-chips">
+        ${state.focusVerbs.map((v) => {
+          const w = (v.tenses && v.tenses.present && v.tenses.present.en) || v.en || String(v.id).replace(/_/g, ' ');
+          return `<button type="button" class="sp-focus-chip" data-focus-vid="${esc(v.id)}" data-testid="sp-focus-chip-${esc(v.id)}" aria-label="${esc(t('sp.focusChipAria', { w }))}">${esc(v.emoji || '🎯')} ${esc(w)}</button>`;
+        }).join('')}
+      </div>`;
+    box.querySelectorAll('.sp-focus-chip').forEach((b) => b.addEventListener('click', () => {
+      const v = state.focusVerbs.find((x) => x.id === b.dataset.focusVid);
+      if (!v) return;
+      try { sfx.sfxTap(); } catch (_) {}
+      speakLine((v.tenses && v.tenses.present && v.tenses.present.en) || v.en || '', 'en', state.rate);
+    }));
+  }
+
+  async function startFocusOpening() {
+    if (!initFocusIds.length) return;
+    let verbs = [];
+    try { verbs = await loadFocusVerbs(initFocusIds); } catch (_) { verbs = []; }
+    if (cancelled) return;
+    if (!verbs.length) {
+      // 알 수 없는 focus — 평소 첫 인사로 조용히 폴백
+      if (state.focusOpening) return;
+      state.messages = [{ role: 'ai', text: GREET[state.lang], lang: state.lang, greet: true }];
+      renderMessages(); renderFocusBar();
+      setStageStatus(t('sp.focusHint'));
+      return;
+    }
+    state.focusOn = true;
+    state.focusIds = verbs.map((v) => v.id);
+    state.focusVerbs = verbs;
+    state.focusWords = focusWordList(verbs);
+    const seq = ++turnSeq;
+    const lang = state.lang;
+    state.focusOpening = true;
+    state.busy = true;
+    renderFocusBar(); updateMicUi();
+    state.messages = [{ role: 'sys', text: t('sp.focusOpening'), opening: true }];
+    renderMessages(); setStageStatus(t('sp.focusOpening')); setAvatarMood('idle');
+    const localLine = buildFocusStarter(verbs, lang);
+    const seed = buildFocusSeed(verbs, lang);
+    let result = null;
+    try {
+      result = await callSpeakTutor({ lang, messages: [{ role: 'user', content: seed }], focusWords: state.focusWords, timeoutMs: 5000 });
+    } catch (_) { result = null; }
+    if (cancelled || seq !== turnSeq) return;
+    state.focusOpening = false;
+    state.busy = false;
+    const aiLine = (result && result.ok && (result.line || result.reply)) ? String(result.line || result.reply).trim() : '';
+    const line = aiLine || localLine;
+    state.messages = [{ role: 'ai', text: line, lang, focus: true, localFallback: !aiLine }];
+    renderMessages(); updateMicUi();
+    setStageStatus(t('sp.focusHint'));
+    setAvatarMood('happy');
+    speakLine(line, lang, state.rate);
+  }
+
   // ---------- 첫 렌더 ----------
   buildStage();
   renderChips();
@@ -644,7 +730,8 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
   renderStats();
   renderReview();
   updateMicUi();
-  setStageStatus(t('sp.focusHint'));
+  setStageStatus(initFocusIds.length ? t('sp.focusOpening') : t('sp.focusHint'));
+  if (initFocusIds.length) startFocusOpening();
   try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (_) {}
 
   // ---------- QA·개발용 훅 ----------
@@ -654,6 +741,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     get avatar() { return avatar; },
     get engine() { return engine; },
     get listening() { return state.listening; },
+    get focus() { return { on: state.focusOn, ids: state.focusIds, words: state.focusWords, opening: state.focusOpening }; },
     send(text) { return submitTurn(text); },
     setLang, setRate, newChat, share: shareSpeak,
     resetHistory() {

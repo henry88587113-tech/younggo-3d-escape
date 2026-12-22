@@ -119,3 +119,13 @@
 - **16:9 중계** (`#/restaurant-broadcast`): `BroadcastChannel` + `localStorage` 0.1초 실시간 연동 · ▶ AI 관전 데모 15문제(1460점) · 완주 배너 · 실시간 이벤트 로그
 - **홈 NEW 카드**: `🍽️ 영어 레스토랑 3D 미로 · 15문제` (`rs.*` 7개국어 · 최고 점수 배지 `yg3d_restaurant_best_v1`)
 - QA: `/workspace/qa-restaurant-en/qa.mjs` (`CASE=unit|solo|battle|broadcast|mobile|en|home|shots|all`, `LIVE=1`) — 로컬 106/106 PASS · 대표 스크린샷 `downloads/qa-younggo-restaurant/`
+
+## 2026-12-22 🔁 오늘의 3분 완료 → 이어하기 3버튼 루프 (`#/verbs` · v=20261222-loop1 · SW `younggo3d-v26-2026-12-22-loop1`)
+- **완료 화면이 막다른 축하가 아니라 계속 이어지는 학습 루프가 됩니다** (`renderDailyDone`)
+  - **주 버튼 1개**: `▶ [현재 구역] X개 더 채우기` — 지도 색칠 기준 현재 구역(로비 → 카페 존 → 스피킹 부스 → 공항 존 순서의 첫 미완성 구역)의 남은 동사 수. 예: 로비 7/10 → `▶ 로비 3개 더 채우기`. 누르면 그 구역의 '아직 안 한' 동사로 바로 다음 미션 시작(최대 5개 · 3분) → 10/10이 되면 자동으로 다음 구역(`▶ 카페 존 20개 더 채우기`)이나 다음 팩으로 넘어가고, 60동사 지도까지 다 채우면 오늘의 복습 순환(`▶ 오늘 3분 더 하기`). 비로그인으로 잠긴 동사만 남으면 무료 로그인 안내.
+  - **보조 버튼 2**: `🧩 방금 배운 동사로 문장 만들기 →` → `#/scramble?focus=put_on,wash_up,brush_teeth,eat,wake_up`. `#/scramble` 은 오늘 배운 동사(활용형·동의 표현 포함: eat/ate, wash/washes, wake up/get up)가 들어간 문장만 모아 가상 레벨 `🎯 오늘 배운 동사로 문장 만들기` 로 먼저 출제하고, 문제 배너를 주황 강조 + `🎯 오늘 배운 동사: eat` 칩 표시. 매칭 문장이 없거나 알 수 없는 focus면 평소 레벨 선택 화면으로 조용히 폴백.
+  - **보조 버튼 3**: `🗣️ 오늘 N동사로 AI랑 1분 대화 →` → `#/speak?focus=...`. `#/speak` 은 상단에 `🎯 오늘 배운 동사로 1분 대화` 포커스 바(동사 칩 탭 = 발음 듣기)를 띄우고, 무료 `/api/tutor` 로 그 동사 1~2개를 넣은 자연스러운 첫 질문을 열어 줍니다(예: `Awesome job finishing your verb mission today! Did you wake up early and put on ...?`). 5초 안에 응답이 없거나 오프라인이면 로컬 첫 질문(`Nice job! What did you put on today? ...`)으로 바로 시작(로컬 폴백).
+- **동사 칩이 눌러 듣기 버튼으로**: 완료 화면의 5개 동사 칩이 `🔊 1.0x / 🐢 0.75x` 속도 토글 + 1탭 발음 듣기(성우 TTS → speechSynthesis 폴백) + 작은 뜻 부제(한국어 UI `옷을 입어요`, EN `put on clothes`)로 바뀌었습니다.
+- **동네 지도 라벨 정리**: 390px 모바일에서 `카페 / 존`, `스피킹 / 부스` 로 세로로 꺾이던 라벨을 이모지 중복 제거 + 짧은 라벨(`vb.mapName.*` 7개국어) + `nowrap` 으로 한 줄 정렬. 다음에 채울 구역 타일에는 주황 테두리 강조.
+- **7개국어**: 신규 문구 27개 `vb.* · sc.* · sp.*` 전부 7개국어(EN 화면 한글 누출 0). 기존 `📤 공유` · `📚 팩 목록` · `📚 내 공부 이력` 등은 아래 보조 행으로 유지.
+- QA: `downloads/qa-yg-loop/_scripts/loop_qa.py` (로컬 55/55 PASS · 390×844 + 1280×720 · KO/EN) · 스크린샷 `downloads/qa-yg-loop/`.

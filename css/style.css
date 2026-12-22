@@ -1050,6 +1050,38 @@ table.data tr:hover td { background: #f6faff; }
 .vb-done-sub { margin-top: 6px; font-size: 17px; font-weight: 900; color: #0c8a55; word-break: keep-all; }
 .vb-done-verbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
 .vb-done-verb { background: #fff3df; border: 1.5px solid #ffd8a4; border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 900; color: var(--brown); }
+/* 🔊 2026-12-22-loop1: 완료 화면 동사 칩 — 1탭 발음(1.0x/0.75x) + 뜻 작은 글씨 */
+.vb-chip-box { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.vb-chip-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.vb-chip-hint { font-size: 12px; font-weight: 900; color: #8a5a2e; }
+.vb-chip-rate { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; border: 1.5px solid #ffd8a4; background: #fff3df; }
+.vb-rate-btn { min-height: 32px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: #8a5a2e; font-size: 12px; font-weight: 900; cursor: pointer; }
+.vb-rate-btn.on { background: #ff9a3c; color: #fff; box-shadow: 0 2px 6px rgba(240,105,26,.35); }
+.vb-done-verbs.vb-done-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 6px; margin-top: 0; }
+.vb-verb-chip { min-height: 54px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 16px; border: 1.5px solid #ffd8a4; background: #fff3df; color: var(--brown); text-align: left; cursor: pointer; box-shadow: 0 3px 0 #f0d5a8; transition: transform .08s, box-shadow .08s; }
+.vb-verb-chip:active { transform: translateY(2px); box-shadow: none; }
+.vb-verb-chip.speak-pop { border-color: #ff9a3c; background: #fff0d6; animation: vbChipPop .6s ease-out; }
+.vb-verb-chip-em { flex: 0 0 auto; font-size: 22px; line-height: 1; }
+.vb-verb-chip-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.vb-verb-chip-txt b { font-size: 15px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vb-verb-chip-txt small { font-size: 10.5px; font-weight: 800; color: #8a5a2e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vb-verb-chip-ico { flex: 0 0 auto; font-size: 13px; opacity: .8; }
+.vb-done-chips > .vb-verb-chip:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: min(100%, 190px); }
+@keyframes vbChipPop { 0% { transform: scale(.94); } 45% { transform: scale(1.05); } 100% { transform: scale(1); } }
+/* 🔁 3버튼 이어하기 루프 — 주 버튼 1개(▶ 현재 구역 X개 더 채우기) + 보조 2개 */
+.vb-loop { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.vb-loop-main { min-height: 70px; flex-direction: column; gap: 2px; }
+.vb-loop-main-t { font-size: 22px; font-weight: 900; line-height: 1.15; letter-spacing: -.4px; }
+.vb-loop-main-s { font-size: 13px; font-weight: 800; opacity: .95; }
+.vb-big-btn.vb-loop-sec { min-height: 56px; font-size: 17.5px; background: #fff; color: var(--brown); border: 2px solid #ffd28a; box-shadow: 0 4px 0 #f0d5a8; }
+.vb-big-btn.vb-loop-sec:active { transform: translateY(2px); box-shadow: none; }
+.vb-big-btn.vb-loop-scramble { background: #f5faff; color: #1d4ed8; border-color: #b8d8ff; box-shadow: 0 4px 0 #cfe2ff; }
+.vb-big-btn.vb-loop-speak { background: #f8f5ff; color: #5b21b6; border-color: #c9b8ff; box-shadow: 0 4px 0 #d9ccff; }
+.vb-done-more { margin-top: 12px; gap: 8px; }
+.vb-more-row { display: flex; gap: 8px; }
+.vb-more-btn { flex: 1 1 0; min-height: 48px; padding: 6px 10px; border-radius: 14px; border: 2px solid #ffd9a6; background: #fffdf8; color: var(--brown); font-size: 14.5px; font-weight: 900; cursor: pointer; }
+.vb-more-btn.vb-share-btn { background: #f0f7ff; border-color: #b9d7ff; color: #1d4ed8; }
+.vb-more-btn:active { transform: scale(.97); }
 .vb-missed { margin-top: 14px; padding: 12px; background: #fff8ec; border: 1.5px solid #ffd8a4; border-radius: 16px; text-align: left; display: flex; flex-direction: column; gap: 6px; }
 .vb-missed b { color: var(--brown); font-size: 14px; }
 .vb-missed-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1220,8 +1252,9 @@ table.data tr:hover td { background: #f6faff; }
 .vb-map-place { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px 7px; border-radius: 16px; border: 2px solid #e6d6bd; background: #f4efe6; filter: grayscale(1); opacity: .72; transition: all .35s; }
 .vb-map-place.lit { filter: grayscale(.35); opacity: .95; background: #fff6e2; border-color: #ffd28a; }
 .vb-map-place.full { filter: grayscale(0); opacity: 1; background: linear-gradient(180deg, #fff3d6, #ffe0b0); border-color: #ff9a3c; box-shadow: 0 6px 16px rgba(240,105,26,.3); }
+.vb-map-place.next:not(.full) { border-color: #ff9a3c; box-shadow: 0 0 0 3px rgba(255,154,60,.22); }
 .vb-map-em { font-size: 26px; line-height: 1.1; }
-.vb-map-name { font-size: 12.5px; font-weight: 900; color: var(--brown); }
+.vb-map-name { max-width: 100%; font-size: 12.5px; font-weight: 900; color: var(--brown); white-space: nowrap; letter-spacing: -.2px; line-height: 1.2; }
 .vb-map-bar { width: 100%; height: 6px; border-radius: 999px; background: #eadbc4; overflow: hidden; }
 .vb-map-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffcf5a, #ff8a2a); border-radius: 999px; }
 .vb-map-count { font-size: 10.5px; font-weight: 800; color: var(--ink2); }
@@ -1294,6 +1327,8 @@ table.data tr:hover td { background: #f6faff; }
   .vb-map-grid { gap: 6px; }
   .vb-map-em { font-size: 22px; }
   .vb-map-count { font-size: 10px; }
+  .vb-loop-main-t { font-size: 20px; }
+  .vb-big-btn.vb-loop-sec { font-size: 16px; }
   .vb-corr-heard, .vb-corr-target { font-size: 24px; }
   .vb-grow-line { font-size: 18px; }
   .lang-dd-alt { margin-left: auto; }
@@ -1301,9 +1336,21 @@ table.data tr:hover td { background: #f6faff; }
 }
 @media (max-width: 430px) {
   .vb-corr-heard, .vb-corr-target { font-size: 21px; }
-  .vb-map-name { font-size: 11px; }
+  .vb-map { padding: 8px; }
+  .vb-map-grid { gap: 4px; }
+  .vb-map-place { padding: 8px 2px 6px; }
+  .vb-map-em { font-size: 21px; }
+  .vb-map-name { font-size: 10.5px; letter-spacing: -.3px; }
+  .vb-map-count { font-size: 9.5px; }
   .vb-streak { font-size: 17px; }
   .vb-cta-main { font-size: 21px; }
+  .vb-loop-main-t { font-size: 19px; }
+  .vb-big-btn.vb-loop-sec { font-size: 15.5px; min-height: 52px; }
+  .vb-done-verbs.vb-done-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vb-verb-chip { min-height: 52px; padding: 5px 8px; gap: 5px; }
+  .vb-verb-chip-em { font-size: 20px; }
+  .vb-verb-chip-txt b { font-size: 14.5px; }
+  .vb-more-btn { font-size: 13.5px; }
 }
 
 /* ================= 📱 20261222-overlapfix: 휴대폰(≤640px) 플레이 화면 — 단어 배너 + 3D 아바타 + 다시 보기/다음 → 한 화면(390×844) ================= */
@@ -1443,6 +1490,10 @@ table.data tr:hover td { background: #f6faff; }
 .sc-tense-chip.t-future { background: linear-gradient(135deg, #34c7b5, #0e9c8e); }
 .sc-tense-chip.t-question { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
 .sc-tense-chip.t-request { background: linear-gradient(135deg, #fb923c, #ea580c); }
+/* 🎯 2026-12-22-loop1: 오늘 배운 동사로 문장 만들기 — 포커스 배너 강조 + 칩 */
+.sc-banner.is-focus { border-color: #ff9a3c; box-shadow: 0 0 0 3px rgba(255,154,60,.22), 0 6px 16px rgba(240,105,26,.18); background: rgba(255,250,240,.98); }
+.sc-focus-chip { padding: 4px 10px; border-radius: 999px; font-weight: 900; font-size: 12px; color: #fff; background: linear-gradient(135deg, #ffb347, #f0691a); white-space: nowrap; }
+.sc-focus-chip[hidden] { display: none; }
 .sc-stage { background: linear-gradient(180deg, #eaf4ff 0%, #bcd9ff 100%); border-color: #b9d1ff; }
 .sc-hint { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; background: #eef4ff; border-color: #b9d1ff; color: #17356b; font-size: 16px; }
 .sc-hint[hidden] { display: none; }
@@ -1571,6 +1622,15 @@ body.sc-in-play .topbar { position: static; }
 
 /* 언어 · 속도 · 새 대화 */
 .sp-controls { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-bottom: 12px; }
+/* 🎯 2026-12-22-loop1: 오늘의 3분 완료 → 오늘 배운 동사로 AI 1분 대화 포커스 바 */
+.sp-focus { margin: 0 0 10px; padding: 10px 12px; border-radius: 18px; border: 2px solid #ffd28a; background: linear-gradient(180deg, #fffdf8, #fff3df); display: flex; flex-direction: column; gap: 7px; }
+.sp-focus[hidden] { display: none; }
+.sp-focus-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 8px; }
+.sp-focus-head b { font-size: 15.5px; font-weight: 900; color: #7a3c00; }
+.sp-focus-head span { font-size: 12px; font-weight: 800; color: #8a5a2e; }
+.sp-focus-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.sp-focus-chip { min-height: 40px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid #ffd28a; background: #fff; color: var(--brown); font-size: 14px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 #f0d5a8; }
+.sp-focus-chip:active { transform: translateY(2px); box-shadow: none; }
 .sp-seg { display: inline-flex; gap: 0; background: #ede7ff; border: 2px solid #c4b5fd; border-radius: 16px; padding: 3px; }
 .sp-seg-btn { min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: #4c1d95; font-weight: 900; font-size: 14.5px; white-space: nowrap; }
 .sp-seg-btn.on { background: linear-gradient(135deg, #a78bfa, #6d28d9); color: #fff; box-shadow: 0 4px 10px rgba(109, 40, 217, .32); }
@@ -1675,7 +1735,7 @@ body.sc-in-play .topbar { position: static; }
   .sp-bubble .sp-text { font-size: 15px; }
   .sp-growth, .sp-review { padding: 12px; border-radius: 20px; }
 }
-/* ================= 💇 20261222-restaurant1: 미용실 3D 미로형 방탈출 (#/salon) ================= */
+/* ================= 💇 20261222-loop1: 미용실 3D 미로형 방탈출 (#/salon) ================= */
 .sal-page { position: fixed; inset: 0; display: flex; flex-direction: column; background: #1a110b; overflow: hidden; z-index: 10; }
 .sal-top { display: flex; align-items: center; gap: 7px; padding: 7px 12px; background: rgba(26, 15, 9, .96); color: #fff; border-bottom: 1px solid rgba(255, 220, 140, .16); z-index: 30; flex-wrap: nowrap; overflow-x: auto; }
 .sal-top > * { flex: 0 0 auto; }
@@ -1876,7 +1936,7 @@ body.sc-in-play .topbar { position: static; }
 .place-card.salon-card { border: 2px solid rgba(255, 210, 110, .55); }
 .place-card.salon-card .ph { background-position: center 42%; }
 
-/* ================= 📺 20261222-restaurant1: 미용실 미로 16:9 실시간 중계화면 (#/salon-broadcast) ================= */
+/* ================= 📺 20261222-loop1: 미용실 미로 16:9 실시간 중계화면 (#/salon-broadcast) ================= */
 .sb-page { min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 12px 12px; background: radial-gradient(120% 90% at 50% 0%, #221a10 0%, #0b0c10 55%, #06070a 100%); color: #f4ead6; }
 .sb-bar { width: min(100%, 1320px); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .sb-bar-btn { border: 1px solid rgba(255, 220, 140, .4); background: rgba(255, 255, 255, .06); color: #ffe9c4; border-radius: 999px; padding: 8px 13px; font-weight: 900; font-size: 13px; text-decoration: none; white-space: nowrap; cursor: pointer; font-family: inherit; }
@@ -1951,7 +2011,7 @@ body.sc-in-play .topbar { position: static; }
 }
 
 
-/* ================= 💇 20261222-restaurant1 (영고학원 3D 영어 헤어샵) — 추가 보정 ================= */
+/* ================= 💇 20261222-loop1 (영고학원 3D 영어 헤어샵) — 추가 보정 ================= */
 :root { --brown: #5a3418; }
 .sal-langsel { appearance: auto; -webkit-appearance: menulist; padding: 5px 6px; font-size: 11.5px; max-width: 116px; background: rgba(255, 255, 255, .1); color: #ffe9c4; }
 .sal-langsel option { color: #1a110b; background: #fffdf9; }

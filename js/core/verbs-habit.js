@@ -232,6 +232,57 @@ export function placeStats(allIds, completedSet) {
   });
   return out;
 }
+// ---------- 🎯 오늘의 3분 완료 → 이어하기 3버튼 루프 (현재 구역 X개 더 채우기) ----------
+/**
+ * 다음에 채울 구역(또는 팩)과 이어서 할 동사 미션을 고릅니다 (2026-12-22-loop1).
+ *  · 로비 → 카페 존 → 스피킹 부스 → 공항 존 순서로 첫 번째 미완성 구역 = '현재 구역'
+ *  · 현재 구역이 10/10 처럼 다 찼으면 다음 미완성 구역으로, 4개 구역이 모두 찼으면 다음 미완성 팩으로
+ *  · missionIds: 그 구역/팩 안의 '아직 안 한' 동사 중 지금 열 수 있는 동사 최대 size개
+ *    (오늘 이미 한 동사는 뒤로 — 새 동사부터 채워 지도가 빨리 색칠됩니다)
+ *  · locked: 남은 동사가 있지만 전부 무료 로그인 잠금(2~10팩)이라 지금 열 수 없음 → 로그인 안내
+ *  · kind: 'zone' | 'pack' | 'review' (60동사 지도까지 모두 완성 → 오늘의 3분 복습 순환)
+ */
+export function nextLoopPlan({ allIds, progress, packs, level, accessibleIds, habit, today, size = MISSION_SIZE }) {
+  const ids = (allIds || []).slice();
+  const completed = completedVerbSet(progress, packs);
+  const st = placeStats(ids, completed);
+  const acc = Array.isArray(accessibleIds) ? new Set(accessibleIds) : null;
+  const hh = normalizeHabit(habit);
+  const doneToday = new Set(((hh.days || {})[today] || {}).verbIds || []);
+  const freshFirst = (arr) => [
+    ...arr.filter((id) => !doneToday.has(id)),
+    ...arr.filter((id) => doneToday.has(id)),
+  ];
+  const lim = Math.max(1, Number(size) || MISSION_SIZE);
+  const key = PLACE_KEYS.find((k) => st[k].total > 0 && !st[k].doneAll);
+  if (key) {
+    const [a, b] = PLACE_RANGES[key];
+    const zoneIds = ids.slice(a, b);
+    const unfinished = zoneIds.filter((id) => !completed.has(id));
+    const openUnfinished = acc ? unfinished.filter((id) => acc.has(id)) : unfinished;
+    const missionIds = freshFirst(openUnfinished).slice(0, lim);
+    return {
+      kind: 'zone', place: key, packId: null,
+      done: st[key].done, total: st[key].total, remaining: Math.max(0, st[key].total - st[key].done),
+      missionIds, locked: unfinished.length > 0 && openUnfinished.length === 0,
+    };
+  }
+  for (const p of (packs || [])) {
+    const pv = (p.verbs || []).map((v) => (v && v.id) || '').filter(Boolean);
+    const unfinished = pv.filter((id) => !completed.has(id));
+    if (!unfinished.length) continue;
+    const openUnfinished = acc ? unfinished.filter((id) => acc.has(id)) : unfinished;
+    const missionIds = freshFirst(openUnfinished).slice(0, lim);
+    return {
+      kind: 'pack', place: null, packId: p.id,
+      done: pv.length - unfinished.length, total: pv.length, remaining: unfinished.length,
+      missionIds, locked: unfinished.length > 0 && openUnfinished.length === 0,
+    };
+  }
+  const reviewIds = buildDailyMission({ allIds: ids, progress, level: level || 1, habit: hh, accessibleIds, today, size: lim });
+  return { kind: 'review', place: null, packId: null, done: 0, total: 0, remaining: 0, missionIds: reviewIds, locked: false };
+}
+
 /** 실력 게이지(%) = 지금 레벨 풀에서 완료한 동사(어느 시제든) 비율 */
 export function skillPct({ allIds, progress, level, accessibleIds, packs }) {
   const completed = completedVerbSet(progress, packs);

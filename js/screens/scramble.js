@@ -16,14 +16,15 @@
 import { t, pick, getLang, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-restaurant1';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-restaurant1';
+import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-loop1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261222-loop1';
 import * as sfx from '../core/sfx.js';
-import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261222-restaurant1';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-restaurant1';
+import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261222-loop1';
+import { focusIdsFromQuery, loadFocusVerbs, rankFocusSentences } from '../core/loop-focus.js?v=20261222-loop1';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-loop1';
 import { toast, copyText, siteBase } from '../core/ui.js';
 
-const V = '20261222-restaurant1';
+const V = '20261222-loop1';
 const DATA_URL = new URL('../data/sentence-scramble.json', import.meta.url).href;
 const K_PROGRESS = 'yg3d_scramble_progress_v1';
 
@@ -95,9 +96,11 @@ export function buildScrambleLevels(data) {
   });
 }
 export function scrambleLevelTitle(lv) {
+  if (lv && typeof lv.title === 'string' && lv.title) return lv.title;
   return lv && Array.isArray(lv.title) ? pick(lv.title) : (lv ? t('sc.levelDefaultTitle') : '');
 }
 export function scrambleLevelSub(lv) {
+  if (lv && typeof lv.subtitle === 'string' && lv.subtitle) return lv.subtitle;
   return lv && Array.isArray(lv.subtitle) ? pick(lv.subtitle) : t('sc.levelDefaultSub');
 }
 // 현재 언어의 뜻 설명 (EN 화면은 '' — 한국어 뜻 누출 금지)
@@ -199,6 +202,11 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
     readHeard: '',
     readNoMic: false,     // 마이크 미지원/거부
     readLeaving: false,
+    // 🎯 20261222-loop1: 오늘의 3분 완료 → '방금 배운 동사로 문장 만들기' (?focus=put_on,...)
+    focusOn: false,
+    focusIds: [],
+    focusVerbs: [],
+    focusHits: {},        // { sentenceId: [verbId,...] }
   };
 
   function later(fn, ms) {
@@ -227,11 +235,26 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
       data = await loadScrambleData();
       if (cancelled) return;
       levels = buildScrambleLevels(data);
-      renderSelect();
-      const want = Number(query.level);
-      if (want) {
-        const lv = levels.find((l) => l.level === want);
-        if (lv) beginLevel(lv);
+      // 🎯 오늘의 3분 완료 → 이어하기: ?focus=put_on,wash_up → 오늘 배운 동사가 들어간 문장을 먼저/강조해서 출제
+      const focusIds = focusIdsFromQuery(query);
+      let focusStarted = false;
+      if (focusIds.length) {
+        try {
+          const fverbs = await loadFocusVerbs(focusIds);
+          if (cancelled) return;
+          const ranked = rankFocusSentences(levels.flatMap((lv) => lv.sentences), fverbs);
+          if (ranked.length) { startFocusSession(fverbs, ranked); focusStarted = true; }
+        } catch (_) { /* 조용한 폴백 — 평소 문장 나열 화면 그대로 */ }
+        if (cancelled) return;
+      }
+      if (!focusStarted) {
+        renderSelect();
+        if (focusIds.length) toast(t('sc.focusNone'), 3200);
+        const want = Number(query.level);
+        if (want) {
+          const lv = levels.find((l) => l.level === want);
+          if (lv) beginLevel(lv);
+        }
       }
     } catch (e) {
       if (cancelled) return;
@@ -248,6 +271,22 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
     try {
       return new URLSearchParams(location.search).get('from') === 'share' || String(query.from || '') === 'share';
     } catch (_) { return false; }
+  }
+
+  // 🎯 오늘 배운 동사로 문장 만들기 — focus 가상 레벨(level 0)로 매칭 문장만 먼저 출제
+  function startFocusSession(fverbs, ranked) {
+    const hits = {};
+    ranked.forEach((r) => { hits[r.sentence.id] = r.hits; });
+    state.focusOn = true;
+    state.focusIds = fverbs.map((v) => v.id);
+    state.focusVerbs = fverbs;
+    state.focusHits = hits;
+    const lv = {
+      level: 0, focus: true, emoji: '🎯', color: '#ff9a3c',
+      title: t('sc.focusTitle'), subtitle: t('sc.focusSub', { n: ranked.length }),
+      sentences: ranked.map((r) => r.sentence),
+    };
+    beginLevel(lv);
   }
 
   // =========================================================
@@ -450,7 +489,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
   }
   function markSentence(s, { first, wrong, revealed }) {
     const p = readScrambleProgress();
-    const lvKey = String(state.level.level);
+    const lvKey = (state.level && state.level.focus) ? 'focus' : String(state.level.level);
     if (!p.sentences[lvKey] || typeof p.sentences[lvKey] !== 'object') p.sentences[lvKey] = {};
     const prev = p.sentences[lvKey][s.id] || {};
     p.sentences[lvKey][s.id] = {
@@ -464,9 +503,10 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
   }
   function markLevelDone(lv, summary) {
     const p = readScrambleProgress();
-    p.levelDone[String(lv.level)] = { ...summary, at: new Date().toISOString() };
     p.stats = p.stats || { plays: 0 };
     p.stats.plays = (Number(p.stats.plays) || 0) + 1;
+    if (lv && lv.focus) { saveScrambleProgress(p); return; }   // focus 세션은 레벨 완료(0/…) 로 세지 않음
+    p.levelDone[String(lv.level)] = { ...summary, at: new Date().toISOString() };
     p.lastLevel = lv.level;
     saveScrambleProgress(p);
   }
@@ -488,6 +528,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
 
   function beginLevel(lv) {
     leavePlay();
+    if (!lv.focus) { state.focusOn = false; state.focusHits = {}; state.focusVerbs = []; state.focusIds = []; }
     setPlayClass(true);
     state.view = 'play';
     state.level = lv;
@@ -509,7 +550,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
       <div class="vb-top sc-top">
         <button type="button" class="vb-exit" id="sc-exit" data-testid="sc-exit">${esc(t('sc.exit'))}</button>
         <div class="vb-top-mid">
-          <span class="vb-pack-chip" id="sc-level-chip" data-testid="sc-level-chip" style="--vb-accent:${esc(lv.color || '#38bdf8')}">${esc(lv.emoji || '🧩')} Lv ${lv.level} ${esc(scrambleLevelTitle(lv))}</span>
+          <span class="vb-pack-chip" id="sc-level-chip" data-testid="sc-level-chip" style="--vb-accent:${esc(lv.color || '#38bdf8')}">${esc(lv.focus ? scrambleLevelTitle(lv) : `${lv.emoji || '🧩'} Lv ${lv.level} ${scrambleLevelTitle(lv)}`)}</span>
           <span class="vb-count" id="sc-count" data-testid="sc-count"></span>
         </div>
         <div class="vb-step-dots sc-dots" id="sc-dots" aria-hidden="true"></div>
@@ -519,7 +560,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
           <div class="vb-word sc-banner" id="sc-banner" data-testid="sc-banner">
             <span class="vb-word-emoji" aria-hidden="true">🧩</span>
             <b class="vb-word-ko" id="sc-meaning" data-testid="sc-meaning"></b>
-            <div class="vb-word-flags"><span class="sc-tense-chip" id="sc-tense" data-testid="sc-tense"></span></div>
+            <div class="vb-word-flags"><span class="sc-tense-chip" id="sc-tense" data-testid="sc-tense"></span><span class="sc-focus-chip" id="sc-focus" data-testid="sc-focus-chip" hidden></span></div>
           </div>
           <div class="vb-stage sc-stage" id="sc-stage" data-testid="sc-stage">
             <div class="vb-fallback" id="sc-fallback" hidden><span class="vb-fallback-emoji" id="sc-fallback-emoji" aria-hidden="true">🧩</span></div>
@@ -646,6 +687,27 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
       const tn = normalizeTense(s.tense);
       tenseEl.textContent = t(TENSE_KEY[tn]);
       tenseEl.className = 'sc-tense-chip t-' + tn;
+    }
+    // 🎯 focus 문장이면 배너 강조 + [🎯 오늘 배운 동사: eat] 칩
+    const hits = (state.focusOn && state.focusHits && state.focusHits[s.id]) || null;
+    const bannerEl = root.querySelector('#sc-banner');
+    if (bannerEl) bannerEl.classList.toggle('is-focus', !!hits);
+    const focusEl = root.querySelector('#sc-focus');
+    if (focusEl) {
+      if (hits && hits.length) {
+        const byId = {};
+        (state.focusVerbs || []).forEach((v) => { byId[v.id] = v; });
+        const words = hits.map((id) => {
+          const v = byId[id];
+          const tt = v && v.tenses && v.tenses.present;
+          return (tt && tt.en) || (v && v.en) || String(id).replace(/_/g, ' ');
+        }).join(' · ');
+        focusEl.textContent = t('sc.focusChip', { w: words });
+        focusEl.hidden = false;
+      } else {
+        focusEl.hidden = true;
+        focusEl.textContent = '';
+      }
     }
 
     // 힌트 1줄 (1회 틀림부터 표시) + -s 규칙 색깔 표시 안내
@@ -1160,7 +1222,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
   function renderDone(lv, summary) {
     const play = root.querySelector('#sc-play');
     if (!play) return;
-    const nextLv = levels.find((l) => l.level > lv.level);
+    const nextLv = lv.focus ? null : levels.find((l) => l.level > lv.level);
     const missed = state.missed || [];
     const missedHtml = missed.length ? `
       <div class="sc-review" data-testid="sc-review">
@@ -1171,7 +1233,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
       <div class="vb-done sc-done" data-testid="sc-done">
         <div class="vb-confetti vb-confetti-done" id="sc-confetti" aria-hidden="true"></div>
         <span class="vb-done-big" aria-hidden="true">🎉</span>
-        <h2 data-testid="sc-done-title">${esc(t('sc.levelDone', { n: lv.level }))}</h2>
+        <h2 data-testid="sc-done-title">${esc(lv.focus ? t('sc.focusDoneTitle') : t('sc.levelDone', { n: lv.level }))}</h2>
         <p class="vb-done-sub" data-testid="sc-done-sub">${esc(t('sc.levelDoneSub', { n: summary.total }))}</p>
         <div class="sc-stats" data-testid="sc-stats">
           <div class="cstat" data-testid="sc-stat-score"><b id="sc-score" data-score="${summary.score}">${summary.score}</b><span>${esc(t('sc.score'))} / ${summary.max}</span></div>
@@ -1230,6 +1292,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
     get avatar() { return avatar; },
     get engine() { return engine; },
     get listening() { return listening; },
+    get focus() { return { on: state.focusOn, ids: state.focusIds, hits: state.focusHits, count: state.queue.length }; },
     current() { return currentSentence(); },
     progress() { return readScrambleProgress(); },
     startLevel(n) { const lv = levels.find((l) => l.level === Number(n)); if (!lv) return null; beginLevel(lv); return lv.level; },

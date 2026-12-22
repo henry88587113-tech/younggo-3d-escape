@@ -14,12 +14,12 @@
 import { t, pick, getLang, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-restaurant1';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-restaurant1';
+import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-loop1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261222-loop1';
 import * as sfx from '../core/sfx.js';
-import { getAuthUser, subscribeAuth, initAuth, signInGoogle, authErrorMessage, preloadGoogleSdk } from '../core/auth.js?v=20261222-restaurant1';
-import { fetchVerbCloudDoc, saveVerbCloudDoc } from '../core/verb-account.js?v=20261222-restaurant1';
-import { lessonUrl, STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-restaurant1';
+import { getAuthUser, subscribeAuth, initAuth, signInGoogle, authErrorMessage, preloadGoogleSdk } from '../core/auth.js?v=20261222-loop1';
+import { fetchVerbCloudDoc, saveVerbCloudDoc } from '../core/verb-account.js?v=20261222-loop1';
+import { lessonUrl, STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-loop1';
 import { toast, openModal, closeModal, copyText, siteBase } from '../core/ui.js';
 import {
   LEVELS, PLACE_KEYS, MISSION_SIZE, dayStr, addDays, readLevel, writeLevel, levelInfo,
@@ -27,10 +27,11 @@ import {
   streakInfo, countOn, addVerbToday, recordWrong, dueSrsIds, tryFixSrs,
   buildDailyMission, markMissionDone, missionDoneToday,
   completedVerbSet, placeStats, skillPct, speechDiff,
+  nextLoopPlan,
   sharePayload,
-} from '../core/verbs-habit.js?v=20261222-restaurant1';
+} from '../core/verbs-habit.js?v=20261222-loop1';
 
-const V = '20261222-restaurant1';
+const V = '20261222-loop1';
 // 3단계 온보딩 문구 키 (동적 키 대신 표로 — i18n 감사가 모든 키 존재를 확인합니다)
 const LEVEL_TITLE_KEY = { 1: 'vb.level1Title', 2: 'vb.level2Title', 3: 'vb.level3Title' };
 const LEVEL_DESC_KEY = { 1: 'vb.level1Desc', 2: 'vb.level2Desc', 3: 'vb.level3Desc' };
@@ -236,6 +237,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     fixedToday: new Set(),       // 오늘 다시 맞힌 어제의 틀린 동사
     corr: null,                  // 따라 말하기 색깔 교정 카드 데이터 { heard, target }
     look: readLookPref() || 'sky',
+    chipRate: 1,                 // 🔁 완료 화면 동사 칩 발음 속도 (1.0x / 0.75x)
   };
 
   function later(fn, ms) {
@@ -537,16 +539,16 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     packs.forEach((p) => { if (canOpenPack(p)) (p.verbs || []).forEach((v) => out.push(v.id)); });
     return out;
   }
-  function mapHtml(completedSet) {
+  function mapHtml(completedSet, nextKey = '') {
     const st = placeStats(allVerbIds(), completedSet);
     return `<div class="vb-map" data-testid="vb-map">
       <div class="vb-map-head"><b>${esc(t('vb.mapTitle'))}</b><span>${esc(t('vb.mapHint'))}</span></div>
       <div class="vb-map-grid">
         ${PLACE_KEYS.map((k) => {
           const row = st[k];
-          return `<div class="vb-map-place${row.pct > 0 ? ' lit' : ''}${row.doneAll ? ' full' : ''}" data-testid="vb-map-${k}" data-pct="${row.pct}" style="--vb-pct:${row.pct}%">
+          return `<div class="vb-map-place${row.pct > 0 ? ' lit' : ''}${row.doneAll ? ' full' : ''}${nextKey === k ? ' next' : ''}" data-testid="vb-map-${k}" data-pct="${row.pct}" style="--vb-pct:${row.pct}%">
             <span class="vb-map-em" aria-hidden="true">${PLACE_EMOJI[k] || '📍'}</span>
-            <b class="vb-map-name">${esc(t(MAP_KEY[k]))}</b>
+            <b class="vb-map-name" title="${esc(t(MAP_KEY[k]))}">${esc(t('vb.mapName.' + k))}</b>
             <span class="vb-map-bar"><i style="width:${row.pct}%"></i></span>
             <small class="vb-map-count">${esc(t('vb.packProgress', { done: row.done, total: row.total }))}</small>
           </div>`;
@@ -580,6 +582,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     const mission = buildDailyMission({ allIds: allVerbIds(), progress: pr, level: state.level || 1, habit: h, accessibleIds: accessibleVerbIds(), today });
     const doneToday = countOn(h, today);
     const completed = completedVerbSet(pr, packs);
+    const plan = nextLoopPlan({ allIds: allVerbIds(), progress: pr, packs, level: state.level || 1, accessibleIds: accessibleVerbIds(), habit: h, today, size: MISSION_SIZE });
     const streakTxt = si.streak > 0 ? t('vb.streakN', { n: si.streak }) : t('vb.streakStart');
     const hintTxt = si.hint === 'today' ? t('vb.streakHit') : (si.hint === 'pending' ? t('vb.streakPending') : t('vb.streakZero'));
     return `
@@ -598,7 +601,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
         <span class="vb-level-chip" data-testid="vb-level-chip">${esc(t(LEVEL_TITLE_KEY[state.level] || 'vb.level1Title'))} · ${esc(t(LEVEL_DESC_KEY[state.level] || 'vb.level1Desc'))}</span>
         <button type="button" class="vb-link-btn" id="vb-level-change" data-testid="vb-level-change">${esc(t('vb.levelChange'))}</button>
       </div>
-      ${mapHtml(completed)}
+      ${mapHtml(completed, plan.kind === 'zone' ? plan.place : '')}
       <div class="vb-looks-row">
         <span class="vb-looks-label">${esc(t('vb.lookLabel'))}</span>
         ${lookChipsHtml()}
@@ -1620,7 +1623,110 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (_) {}
   }
 
+  // ---------- 🔁 오늘의 3분 완료 → 이어하기 3버튼 루프 ----------
+  function loopPlanNow() {
+    const today = dayStr();
+    return nextLoopPlan({
+      allIds: allVerbIds(), progress: readVerbsProgress(), packs, level: state.level || 1,
+      accessibleIds: accessibleVerbIds(), habit: readHabit(), today, size: MISSION_SIZE,
+    });
+  }
+  function loopMainText(plan) {
+    if (plan.kind === 'zone') return t('vb.loopZoneCta', { zone: t('vb.mapName.' + plan.place), n: plan.remaining });
+    if (plan.kind === 'pack') return t('vb.loopPackCta', { pack: t('vb.packLabel', { n: plan.packId }), n: plan.remaining });
+    return t('vb.ctaTodayAgain');
+  }
+  function loopSubText(plan) {
+    const k = Math.min(MISSION_SIZE, (plan.missionIds || []).length);
+    if (plan.kind === 'zone') return t('vb.loopZoneSub', { k });
+    if (plan.kind === 'pack') return t('vb.loopPackSub', { k });
+    return t('vb.ctaTodaySub', { n: k || MISSION_SIZE });
+  }
+  function loopHtml(plan, ids) {
+    const n = (ids || []).length;
+    return `<div class="vb-loop" data-testid="vb-loop" data-kind="${esc(plan.kind)}" data-place="${esc(plan.place || '')}" data-remaining="${Number(plan.remaining) || 0}">
+      <button type="button" class="vb-big-btn vb-glow vb-loop-main" id="vb-loop-zone" data-testid="vb-loop-zone" data-kind="${esc(plan.kind)}" data-place="${esc(plan.place || '')}">
+        <span class="vb-loop-main-t">${esc(loopMainText(plan))}</span>
+        <span class="vb-loop-main-s">${esc(loopSubText(plan))}</span>
+      </button>
+      <button type="button" class="vb-big-btn vb-loop-sec vb-loop-scramble" id="vb-loop-scramble" data-testid="vb-loop-scramble">${esc(t('vb.loopScramble'))}</button>
+      <button type="button" class="vb-big-btn vb-loop-sec vb-loop-speak" id="vb-loop-speak" data-testid="vb-loop-speak">${esc(t('vb.loopSpeak', { n }))}</button>
+    </div>`;
+  }
+  // ▶ [현재 구역] X개 더 채우기 — 현재 구역의 '아직 안 한' 동사로 바로 다음 미션 시작
+  function startLoopMission() {
+    const today = dayStr();
+    const plan = loopPlanNow();
+    if (!plan.missionIds || !plan.missionIds.length) {
+      if (plan.locked) { openGuestLoginModal(); return; }
+      startDailyMission(); return;
+    }
+    const verbs = plan.missionIds.map((id) => verbById[id]).filter(Boolean);
+    if (!verbs.length) { startDailyMission(); return; }
+    try { sfx.sfxTap(); } catch (_) {}
+    const dueSet = new Set(dueSrsIds(readHabit(), today));
+    const zoneTitle = plan.kind === 'zone' ? t('vb.zoneChip', { zone: t('vb.mapName.' + plan.place) }) : t('vb.dailyChip');
+    const loopPack = {
+      id: plan.kind === 'zone' ? 'zone' : 'daily', virtual: true, daily: true, zone: plan.place || null,
+      emoji: plan.kind === 'zone' ? (PLACE_EMOJI[plan.place] || '🔥') : '🔥', color: '#ff9a3c',
+      title: zoneTitle, subtitle: '', verbs,
+    };
+    beginSession(loopPack, { daily: true, srsIds: verbs.map((v) => v.id).filter((id) => dueSet.has(id)) });
+  }
+  // 🔊 완료 화면 동사 칩 — 1탭으로 발음 듣기(1.0x / 0.75x) + 한국어(UI 언어) 뜻 작은 글씨
+  function doneChipsHtml(verbs) {
+    const list = verbs || [];
+    const rate = state.chipRate === 0.75 ? 0.75 : 1;
+    return `<div class="vb-chip-box" data-testid="vb-chip-box">
+      <div class="vb-chip-head">
+        <span class="vb-chip-hint">${esc(t('vb.chipsHint'))}</span>
+        <div class="vb-chip-rate" role="group" aria-label="${esc(t('vb.chipRateAria'))}">
+          <button type="button" class="vb-rate-btn${rate === 1 ? ' on' : ''}" id="vb-chip-rate-1" data-chip-rate="1" data-testid="vb-chip-rate-1" aria-pressed="${rate === 1 ? 'true' : 'false'}">${esc(t('vb.chipRate1'))}</button>
+          <button type="button" class="vb-rate-btn${rate === 0.75 ? ' on' : ''}" id="vb-chip-rate-075" data-chip-rate="0.75" data-testid="vb-chip-rate-075" aria-pressed="${rate === 0.75 ? 'true' : 'false'}">${esc(t('vb.chipRateSlow'))}</button>
+        </div>
+      </div>
+      <div class="vb-done-verbs vb-done-chips" data-testid="vb-done-verbs" role="group" aria-label="${esc(t('vb.chipsAria'))}">
+        ${list.map((v) => {
+          const w = verbForm(v, state.tense);
+          const mean = pickMean(v);
+          return `<button type="button" class="vb-verb-chip" data-vid="${esc(v.id)}" data-testid="vb-done-verb-${esc(v.id)}" aria-label="${esc(t('vb.chipAria', { w }))}">
+            <span class="vb-verb-chip-em" aria-hidden="true">${esc(v.emoji || '🎬')}</span>
+            <span class="vb-verb-chip-txt"><b>${esc(w)}</b><small>${esc(mean)}</small></span>
+            <span class="vb-verb-chip-ico" aria-hidden="true">🔊</span>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+  function bindDoneChips(play, pack) {
+    const byId = {};
+    ((pack && pack.verbs) || []).forEach((v) => { byId[v.id] = v; });
+    play.querySelectorAll('.vb-rate-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        try { sfx.sfxTap(); } catch (_) {}
+        state.chipRate = Number(b.dataset.chipRate) === 0.75 ? 0.75 : 1;
+        play.querySelectorAll('.vb-rate-btn').forEach((x) => {
+          const on = Number(x.dataset.chipRate) === state.chipRate;
+          x.classList.toggle('on', on);
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        toast(t('vb.chipRateToast', { r: state.chipRate === 0.75 ? '0.75x' : '1.0x' }), 1400);
+      });
+    });
+    play.querySelectorAll('.vb-verb-chip').forEach((b) => {
+      b.addEventListener('click', () => {
+        const v = byId[b.dataset.vid];
+        if (!v) return;
+        try { sfx.sfxTap(); } catch (_) {}
+        try { stopSpeak(); speak(verbForm(v, state.tense), { rate: state.chipRate === 0.75 ? 0.75 : 1 }); } catch (_) {}
+        b.classList.remove('speak-pop'); void b.offsetWidth; b.classList.add('speak-pop');
+        later(() => { try { b.classList.remove('speak-pop'); } catch (_) {} }, 700);
+      });
+    });
+  }
+
   // 🔥 오늘의 3분 완료 → "오늘 동사 N개 완료! 어제보다 +X개 많아요" 성장 카드 + 실력 게이지 + 동네 지도 색칠
+  //   → 이어하기 3버튼 루프: ▶ [현재 구역] X개 더 채우기 · 🧩 문장 만들기 · 🗣️ AI와 1분 대화
   function renderDailyDone(pack) {
     const play = root.querySelector('#vb-play');
     if (!play) return;
@@ -1648,6 +1754,8 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
         <span class="vb-missed-chips">${missed.map((v) => `<span class="vb-missed-chip">${esc(v.emoji || '')} ${esc(verbForm(v, state.tense))} <i>${esc(pickMean(v))}</i></span>`).join('')}</span>
       </div>` : '';
     const saveCard = !getAuthUser() ? saveCardHtml() : '';
+    const ids = (pack.verbs || []).map((v) => v.id).filter(Boolean);
+    const plan = loopPlanNow();
     play.innerHTML = `
       <div class="vb-done vb-done-daily" data-testid="vb-done">
         <div class="vb-confetti vb-confetti-done" id="vb-confetti" aria-hidden="true"></div>
@@ -1664,21 +1772,26 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
             </div>
             <div class="vb-gauge"><i style="--vb-pct:${pct}%"></i></div>
           </div>
-          ${mapHtml(completed)}
+          ${mapHtml(completed, plan.kind === 'zone' ? plan.place : '')}
         </div>
-        <div class="vb-done-verbs">${(pack.verbs || []).map((v) => `<span class="vb-done-verb">${esc(v.emoji || '')} ${esc(verbForm(v, state.tense))}</span>`).join('')}</div>
+        ${doneChipsHtml(pack.verbs)}
+        ${loopHtml(plan, ids)}
         ${missedHtml}
         ${saveCard}
-        <div class="vb-done-actions">
-          <button type="button" class="vb-big-btn vb-share-btn" id="vb-share" data-testid="vb-share">${esc(t('vb.share'))}</button>
-          <button type="button" class="vb-big-btn vb-glow" id="vb-today-again" data-testid="vb-today-again">${esc(t('vb.ctaTodayAgain'))}</button>
-          <button type="button" class="vb-big-btn vb-white" id="vb-done-packs" data-testid="vb-done-packs">${esc(t('vb.toPacks'))}</button>
+        <div class="vb-done-actions vb-done-more">
+          <div class="vb-more-row">
+            <button type="button" class="vb-more-btn vb-share-btn" id="vb-share" data-testid="vb-share">${esc(t('vb.share'))}</button>
+            <button type="button" class="vb-more-btn" id="vb-done-packs" data-testid="vb-done-packs">${esc(t('vb.toPacks'))}</button>
+          </div>
           <a class="vb-study-link" href="${esc(lessonUrl('a1'))}" target="_blank" rel="noopener" data-testid="vb-study-link">${esc(t('vb.studyMore'))}</a>
           <a class="vb-study-link vb-history-link" href="${esc(STUDY_DASHBOARD_URL)}" target="_blank" rel="noopener" data-testid="vb-study-history">${esc(t('study.historyBtn'))}</a>
           <a class="vb-study-link vb-guide-link" href="${esc(SENTENCE_GUIDE_URL)}" target="_blank" rel="noopener" data-testid="vb-sentence-guide">${esc(t('study.sentenceGuideBtn'))}</a>
         </div>
       </div>`;
-    play.querySelector('#vb-today-again')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} startDailyMission(); });
+    play.querySelector('#vb-loop-zone')?.addEventListener('click', () => startLoopMission());
+    play.querySelector('#vb-loop-scramble')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} location.hash = '#/scramble?focus=' + ids.join(','); });
+    play.querySelector('#vb-loop-speak')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} location.hash = '#/speak?focus=' + ids.join(','); });
+    bindDoneChips(play, pack);
     bindDoneCommon(play, pack);
     try { sfx.sfxFanfare(); } catch (_) {}
     burstConfetti();
@@ -1700,6 +1813,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     formOf: (v, tn) => verbForm(v, tn || state.tense),
     cloudPayload: () => buildCloudPayload(readVerbsProgress(), (getAuthUser() || {}).uid || ''),
     startPack, goStep, skipSay, completeCurrentVerb, renderSelect, startDailyMission, shareDone,
+    startLoopMission, loopPlan: loopPlanNow,
     speechDiff, noteWrong,
     get habit() { return readHabit(); },
     get level() { return state.level; },

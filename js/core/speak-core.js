@@ -218,9 +218,9 @@ export function otherLang(lang) {
  *  · 비난 없이 한 번만 바른 표현으로 교정 + 짧은 1문장 질문 (1~2문장 이내)
  *  · canonical JSON 계약(correction{original,corrected,issues,hasIssues}, reply, tip, nextQuestion)은 서버가 덧붙인다.
  */
-export function buildSpeakPrompt(lang) {
-  if (lang === 'ko') {
-    return [
+export function buildSpeakPrompt(lang, focusWords) {
+  const base = lang === 'ko'
+    ? [
       "너는 영어학원 플랫폼 '영고학원 3D'의 한영 입트임(말하기 훈련)에서 한국어 말하기를 연습하는 학습자와 음성으로 대화하는 다정한 한국어 선생님이다.",
       '규칙:',
       '1) 학습자가 말한 내용에 진심으로 반응하고 대화를 이어 가라. 답은 1~2문장 이내로 아주 짧고 자연스러운 구어체 존댓말로만 말하라.',
@@ -229,18 +229,23 @@ export function buildSpeakPrompt(lang) {
       '4) 목록·이모지·마크다운·괄호 지문은 쓰지 마라. TTS로 읽히니 읽기 쉬운 구어체로만 말하라.',
       '5) correction 에는 original, 바른 표현(corrected 전체 문장), issues [{from,to,why}](why는 쉬운 한국어 한 문장)를 채워라. 틀린 게 없으면 has_issues=false, corrected="" 로 둬라.',
       '6) 절대로 길게 설명하거나 훈계하지 마라. 항상 1~2문장 이내: 교정(필요할 때만 한 번) + 짧은 질문 1문장.',
+    ].join('\n')
+    : [
+      "You are the KO·EN Speak teacher in 'Younggo Academy 3D' talking with a Korean learner who is practicing English speaking by voice.",
+      'Rules:',
+      '1) Reply in 1-2 short, natural spoken English sentences (under 25 words). React warmly to what the learner actually said and keep the talk going.',
+      "2) If the learner makes a mistake, never blame them: correct it ONCE with the natural expression, like \"Better way: 'corrected sentence'\", then add ONE short follow-up question in one sentence (keep the whole reply within 1-2 sentences).",
+      '3) If there is no mistake, do not force a correction — just react warmly and ask one easy question.',
+      '4) No lists, emojis, markdown or stage directions — your reply is read aloud by TTS.',
+      '5) In "correction", fill original, corrected (the full natural sentence) and issues [{from,to,why}] with a short easy-English reason. If no mistake: has_issues=false, corrected="".',
+      '6) Never lecture. Always stay within 1-2 sentences: one gentle correction (only if needed) + one short question.',
     ].join('\n');
-  }
-  return [
-    "You are the KO·EN Speak teacher in 'Younggo Academy 3D' talking with a Korean learner who is practicing English speaking by voice.",
-    'Rules:',
-    '1) Reply in 1-2 short, natural spoken English sentences (under 25 words). React warmly to what the learner actually said and keep the talk going.',
-    "2) If the learner makes a mistake, never blame them: correct it ONCE with the natural expression, like \"Better way: 'corrected sentence'\", then add ONE short follow-up question in one sentence (keep the whole reply within 1-2 sentences).",
-    '3) If there is no mistake, do not force a correction — just react warmly and ask one easy question.',
-    '4) No lists, emojis, markdown or stage directions — your reply is read aloud by TTS.',
-    '5) In "correction", fill original, corrected (the full natural sentence) and issues [{from,to,why}] with a short easy-English reason. If no mistake: has_issues=false, corrected="".',
-    '6) Never lecture. Always stay within 1-2 sentences: one gentle correction (only if needed) + one short question.',
-  ].join('\n');
+  const words = (Array.isArray(focusWords) ? focusWords : []).map((w) => String(w || '').trim()).filter(Boolean).slice(0, 6);
+  if (!words.length) return base;
+  const extra = lang === 'ko'
+    ? `7) 학습자는 방금 '오늘의 3분' 동사 미션에서 ${words.join(', ')} 표현을 연습했습니다. 아주 첫 응답에서는 칭찬과 함께 그중 1~2개 표현을 자연스럽게 넣은 쉬운 질문 1개만 하세요. (예: "잘했어요! 오늘 뭐 먹었어요?") 아직 교정은 하지 말고 reply만 1~2문장으로 답하세요.`
+    : `7) The learner just finished a 3-minute verb mission with these words: ${words.join(', ')}. In your FIRST reply, warmly congratulate them and ask ONE easy natural question that uses 1-2 of those words in the past tense (for example: "Nice job! What did you eat today?"). Do not correct anything yet; reply in 1-2 short sentences only.`;
+  return `${base}\n${extra}`;
 }
 
 /* ───────────────────────── /api/tutor 응답 파서 ───────────────────────── */
@@ -308,7 +313,7 @@ export function composeAiLine(parsed) {
  * · tier:'free' · outputMode:'canonical' (서버가 JSON 계약을 붙이고 파싱해 돌려줌)
  * · 12초 AbortController 타임아웃 · 실패해도 throw 하지 않고 { ok:false, reason } 반환
  */
-export async function callSpeakTutor({ lang = 'en', messages = [], timeoutMs = SPEAK_TUTOR_TIMEOUT_MS, fetchImpl = null } = {}) {
+export async function callSpeakTutor({ lang = 'en', messages = [], focusWords = null, timeoutMs = SPEAK_TUTOR_TIMEOUT_MS, fetchImpl = null } = {}) {
   const list = (Array.isArray(messages) ? messages : [])
     .filter((m) => m && (m.content != null || m.text != null))
     .slice(-12)
@@ -334,7 +339,7 @@ export async function callSpeakTutor({ lang = 'en', messages = [], timeoutMs = S
         outputMode: 'canonical',
         maxTokens: 320,
         temperature: 0.55,
-        systemPrompt: buildSpeakPrompt(lang),
+        systemPrompt: buildSpeakPrompt(lang, focusWords),
         messages: list,
       }),
     });

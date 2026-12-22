@@ -1,21 +1,21 @@
 // 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/verbs)
-import { mountHome } from './screens/home.js?v=20261222-restaurant1';
-import { mountMore } from './screens/more.js?v=20261222-restaurant1';
-import { mountCreate } from './screens/create.js?v=20261222-restaurant1';
-import { mountAdmin } from './screens/admin.js?v=20261222-restaurant1';
-import { mountPlay } from './screens/play.js?v=20261222-restaurant1';
-import { mountQuizOnly } from './screens/quiz.js?v=20261222-restaurant1';
-import { mountVerbs } from './screens/verbs.js?v=20261222-restaurant1';
-import { mountScramble } from './screens/scramble.js?v=20261222-restaurant1';
-import { mountSpeak } from './screens/speak.js?v=20261222-restaurant1';
-import { mountSalon } from './screens/salon.js?v=20261222-restaurant1';
-import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261222-restaurant1';
-import { mountRestaurant } from './screens/restaurant.js?v=20261222-restaurant1';
-import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261222-restaurant1';
+import { mountHome } from './screens/home.js?v=20261222-loop1';
+import { mountMore } from './screens/more.js?v=20261222-loop1';
+import { mountCreate } from './screens/create.js?v=20261222-loop1';
+import { mountAdmin } from './screens/admin.js?v=20261222-loop1';
+import { mountPlay } from './screens/play.js?v=20261222-loop1';
+import { mountQuizOnly } from './screens/quiz.js?v=20261222-loop1';
+import { mountVerbs } from './screens/verbs.js?v=20261222-loop1';
+import { mountScramble } from './screens/scramble.js?v=20261222-loop1';
+import { mountSpeak } from './screens/speak.js?v=20261222-loop1';
+import { mountSalon } from './screens/salon.js?v=20261222-loop1';
+import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261222-loop1';
+import { mountRestaurant } from './screens/restaurant.js?v=20261222-loop1';
+import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261222-loop1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
-import { initAuth } from './core/auth.js?v=20261222-restaurant1';
+import { initAuth } from './core/auth.js?v=20261222-loop1';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
 import * as store from './core/store.js';
 

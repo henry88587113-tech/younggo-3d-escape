@@ -5,10 +5,10 @@
 import {
   MAZE, DOORS, DOOR_OPENING, START_CELL, QUIZZES, quizForDoor, quizByNo, doorByN, cellCenter,
   routeToDoor, st, fmtClock, SCORE_RULES, QUESTIONS_PER_DOOR, TOTAL_QUESTIONS,
-} from '../data/salon.js?v=20261222-restaurant1';
+} from '../data/salon.js?v=20261222-loop1';
 import { t, esc, getLang } from '../core/i18n.js';
-import { readLive, subscribeLive } from '../core/salon-live.js?v=20261222-restaurant1';
-import { drawSalonMap } from '../core/salon-map.js?v=20261222-restaurant1';
+import { readLive, subscribeLive } from '../core/salon-live.js?v=20261222-loop1';
+import { drawSalonMap } from '../core/salon-map.js?v=20261222-loop1';
 import { HUB_URL } from './common.js';
 
 // 관전 데모 점수 — 15문제(문당 3문제). 문 3의 두 번째 문제(8번)에서만 힌트 사용 → +60, 나머지 +100 = 1460
