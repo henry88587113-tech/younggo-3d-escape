@@ -16,12 +16,12 @@
 import { t, pick, getLang, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261223-wadiz1';
-import { speak, stopSpeak } from '../core/tts.js?v=20261223-wadiz1';
+import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261223-arrival1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261223-arrival1';
 import * as sfx from '../core/sfx.js';
-import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261223-wadiz1';
-import { focusIdsFromQuery, loadFocusVerbs, rankFocusSentences } from '../core/loop-focus.js?v=20261223-wadiz1';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261223-wadiz1';
+import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261223-arrival1';
+import { focusIdsFromQuery, loadFocusVerbs, rankFocusSentences } from '../core/loop-focus.js?v=20261223-arrival1';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261223-arrival1';
 import { toast, copyText, siteBase } from '../core/ui.js';
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
 

@@ -6,17 +6,17 @@ import { createActionRunner } from '../three/action-queue.js';
 import { t, pick, getLang, esc, numUnit } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
-import { buildMissionRound } from '../data/mission-quiz.js?v=20261223-wadiz1';
+import { buildMissionRound } from '../data/mission-quiz.js?v=20261223-arrival1';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261223-wadiz1';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261223-wadiz1';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261223-wadiz1';
+import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261223-arrival1';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261223-arrival1';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261223-arrival1';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261223-wadiz1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261223-arrival1';
 import * as store from '../core/store.js';
 import { HUB_URL } from './common.js';
-import { DICT } from '../data/i18n-dict.js?v=20261223-wadiz1';
-import { studyBackBoxHtml, missedLessonsHtml, missionStudyBoxHtml, studyQuickLinkHtml, resolveLessonKey, lessonUrl, lessonTitle, missionLessonKey, STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261223-wadiz1';
+import { DICT } from '../data/i18n-dict.js?v=20261223-arrival1';
+import { studyBackBoxHtml, missedLessonsHtml, missionStudyBoxHtml, studyQuickLinkHtml, resolveLessonKey, lessonUrl, lessonTitle, missionLessonKey, STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261223-arrival1';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const CTRL_KEY = 'yg3d_ctrl_mode_v1';
@@ -152,6 +152,7 @@ export function mountPlay(root, { room, onExit }) {
       <div class="level-badge ${level}" id="pg-level">${esc(level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${esc(numUnit(goal, 'create.stampsUnit'))}</div>
       <div class="exit-hint" id="pg-exit">${esc(t('play.exitLocked'))}</div>
       <div class="stamp-bar" id="pg-stamps"></div>
+      <div class="mission-sub" id="pg-missionsub" data-testid="mission-sub" aria-live="polite"></div>
       <div class="move-hint" id="pg-movehint">${esc(t('play.moveHint'))}</div>
       <div class="move-dock" id="pg-movedock">
         <div class="move-pad" id="pg-pad" role="group" aria-label="${esc(t('play.movePad'))}">
@@ -162,12 +163,17 @@ export function mountPlay(root, { room, onExit }) {
           <button type="button" class="mp-btn mp-down" data-dir="down" aria-label="${esc(t('play.moveBack'))}">▼</button>
         </div>
       </div>
+      <button type="button" class="quick-toggle" id="pg-quick-toggle" data-testid="quick-toggle" aria-expanded="false" aria-controls="pg-quick">${esc(t('play.quickToggle'))}</button>
       <div class="quick-chips" id="pg-quick" aria-label="${esc(t('play.quickMove'))}"></div>
       <div class="cam-ctl" id="pg-camctl" role="group" aria-label="${esc(t('cam.group'))}">
         <button type="button" class="cam-btn" data-cam="left" aria-label="${esc(t('cam.left'))}" title="${esc(t('cam.left'))}">◀</button>
         <button type="button" class="cam-btn cam-reset" data-cam="reset" aria-label="${esc(t('cam.reset'))}" title="${esc(t('cam.reset'))}">🔄</button>
         <button type="button" class="cam-btn" data-cam="right" aria-label="${esc(t('cam.right'))}" title="${esc(t('cam.right'))}">▶</button>
       </div>
+      <button type="button" class="arrive-cta" id="pg-arrive-cta" data-testid="arrive-cta" hidden>
+        <span class="ac-emoji" id="pg-ac-emoji" aria-hidden="true">🙋</span>
+        <span class="ac-text" id="pg-ac-text"></span>
+      </button>
       <div class="ai-pill" id="pg-ai-pill" hidden role="status" aria-live="polite"></div>
       <div class="assistant-bubble" id="pg-bubble">${esc(t('play.sayThis'))}</div>
     </div>
@@ -180,6 +186,7 @@ export function mountPlay(root, { room, onExit }) {
   const panel = root.querySelector('#pg-panel');
   // 우하단 빠른 이동 칩 (독도 전시관 퀵 칩 감성) — 학교 장소로 바로 걷기
   const quickEl = root.querySelector('#pg-quick');
+  const quickToggle = root.querySelector('#pg-quick-toggle');
   function renderQuickChips() {
     if (!quickEl) return;
     const items = ['board', 'teacher_desk', 'bookshelf', 'door', 'cafe'].map((d) => [d, (DEST_LABELS[d] && DEST_LABELS[d].emoji) || '📍', destLabel(d)]);
@@ -187,12 +194,24 @@ export function mountPlay(root, { room, onExit }) {
     quickEl.querySelectorAll('.quick-chip').forEach((b) => b.addEventListener('click', () => {
       try { b.blur(); } catch (_) {}
       const d = b.dataset.qdest; if (!d || cancelled) return;
+      setQuickOpen(false); // 고른 뒤에는 서랍을 닫아 3D 화면을 보여 줍니다
       stopListen(); stopSpeak();
       cancelCommands(); stopMoving(); move.keys.clear();
       const it = items.find((x) => x[0] === d) || ['', '📍', d];
       runTokens([{ t: 'goto', dest: d, emoji: it[1], label: it[2] }]);
     }));
   }
+  // 📍 장소 이동 서랍(모바일 ≤980 · 자판 모드) — 5개 장소 칩은 기본 닫힘, 이 버튼 1번으로 열고 닫기
+  function setQuickOpen(open) {
+    const on = !!open;
+    if (quickEl) quickEl.classList.toggle('open', on);
+    if (quickToggle) quickToggle.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+  quickToggle?.addEventListener('click', (e) => {
+    try { e.currentTarget.blur(); } catch (_) {}
+    try { sfx.sfxTap(); } catch (_) {}
+    setQuickOpen(!(quickEl && quickEl.classList.contains('open')));
+  });
   renderQuickChips();
   // ---------- 모바일 심플 내비게이션: 하단 패널 기본 접힘(1줄 슬림 바 + ▲ 펼치기) ----------
   const panelSlim = root.querySelector('#pg-panelslim');
@@ -214,7 +233,13 @@ export function mountPlay(root, { room, onExit }) {
     panelSlimAct.textContent = panelExpanded ? t('ux.hidePanel') : t('ux.showPanel');
     syncPanelSlim();
   }
-  panelSlim.addEventListener('click', () => { panelExpanded = !panelExpanded; applyPanelUi(); if (panelExpanded) panel.scrollTop = 0; try { panelSlim.blur(); } catch (_) {} });
+  // 📱 모바일 패널 열기/닫기 단일 통로 — 도착 CTA · 퀴즈 · EXIT · 다음 미션에서 함께 사용
+  function setPanelExpanded(open) {
+    panelExpanded = !!open;
+    applyPanelUi();
+    if (panelExpanded) { try { panel.scrollTop = 0; } catch (_) {} }
+  }
+  panelSlim.addEventListener('click', () => { setPanelExpanded(!panelExpanded); try { panelSlim.blur(); } catch (_) {} });
   const panelObserver = new MutationObserver(() => syncPanelSlim());
   panelObserver.observe(panel, { childList: true, subtree: true, characterData: true });
   function onPanelResize() { applyPanelUi(); }
@@ -224,6 +249,10 @@ export function mountPlay(root, { room, onExit }) {
   const aiPill = root.querySelector('#pg-ai-pill');
   const stampBar = root.querySelector('#pg-stamps');
   const exitHint = root.querySelector('#pg-exit');
+  const missionSubEl = root.querySelector('#pg-missionsub');
+  const arriveCta = root.querySelector('#pg-arrive-cta');
+  const arriveCtaEmoji = root.querySelector('#pg-ac-emoji');
+  const arriveCtaText = root.querySelector('#pg-ac-text');
 
   // ---------- 3D ----------
   const engine = createEngine(canvasWrap);
@@ -306,6 +335,7 @@ export function mountPlay(root, { room, onExit }) {
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    setQuickOpen(false); // 모드를 바꾸면 장소 이동 서랍은 항상 닫힘
     if (ctrlMode === 'keys' && typeof stopCmdListen === 'function') stopCmdListen();
     layoutDesktopPanel();
   }
@@ -513,6 +543,15 @@ export function mountPlay(root, { room, onExit }) {
   function renderStamps() {
     stampBar.innerHTML = Array.from({ length: goal }, (_, i) =>
       `<div class="stamp ${i < state.stamps ? 'got' : ''}">${i < state.stamps ? '✓' : i + 1}</div>`).join('');
+    renderMissionSub();
+  }
+  // 📱 모바일 상단 콤팩트 미션 힌트 — `스탬프 0/10 · EXIT 열기` / `Stamps 0/10 · Open EXIT`
+  function renderMissionSub() {
+    if (!missionSubEl) return;
+    const open = state.phase === 'exit' || state.stamps >= goal;
+    const txt = t(open ? 'play.missionSubOpen' : 'play.missionSub', { have: state.stamps, goal });
+    if (missionSubEl.textContent !== txt) missionSubEl.textContent = txt;
+    missionSubEl.classList.toggle('open', open);
   }
   renderStamps();
 
@@ -730,6 +769,70 @@ export function mountPlay(root, { room, onExit }) {
   let navArrived = false;
   let navArmed = false;
   let navLastKey = '';
+  // ---------- 🎯 도착 초록불 CTA (초1 직관) — 미션 원에 도착하면 화면 아래 큰 버튼 1개만 ----------
+  //  · 1탭 → 모바일은 말하기 문제 패널이 바로 펼쳐지고(말하기 단계), 데스크톱은 패널의 마이크로 포커스
+  //  · 음성 인식이 없는 기기에서는 3지선다 선택지가 바로 열려 1탭으로 답할 수 있습니다
+  //  · 패널이 이미 열려 있거나(모바일) 미션 중이 아니면 숨김 — 화면에는 초록불 하나만!
+  let ctaShown = false;
+  let ctaSig = '';
+  let missionFocusTimer = 0;
+  function ctaSpec() {
+    if (state.phase === 'exit') return { emoji: '🚪', text: t('arrive.ctaExit'), id: 'exit', sig: 'exit|' + getLang() };
+    const a = actions[state.idx];
+    if (!a) return null;
+    const actKey = 'nav.act.' + a.id;
+    const name = DICT[actKey] ? t(actKey) : (a.en || a.ko || '');
+    return { emoji: a.emoji || '🙋', text: t('arrive.cta', { name }), id: a.id, sig: 'mission|' + state.idx + '|' + a.id + '|' + getLang() };
+  }
+  function setArriveCta(show) {
+    if (!arriveCta) return;
+    if (show === ctaShown) return;
+    ctaShown = show;
+    arriveCta.hidden = !show;
+  }
+  function updateArriveCta(tgt, arrived) {
+    if (!arriveCta) return;
+    const small = window.innerWidth <= 980;
+    const show = !!tgt && arrived && !cancelled && !state.finished
+      && (state.phase === 'mission' || state.phase === 'exit')
+      && !(small && panelExpanded);
+    setArriveCta(show);
+    if (!show) { ctaSig = ''; return; }
+    const sp = ctaSpec();
+    if (!sp) { setArriveCta(false); return; }
+    if (sp.sig !== ctaSig) {
+      ctaSig = sp.sig;
+      if (arriveCtaEmoji) arriveCtaEmoji.textContent = sp.emoji;
+      if (arriveCtaText) arriveCtaText.textContent = sp.text;
+      arriveCta.setAttribute('aria-label', `${sp.emoji} ${sp.text}`);
+      arriveCta.dataset.phase = state.phase;
+      arriveCta.dataset.mission = sp.id;
+    }
+  }
+  function openMissionStep() {
+    if (cancelled || state.finished || state.phase !== 'mission') return;
+    if (window.innerWidth <= 980) setPanelExpanded(true); // 모바일: 말하기 단계 패널을 바로 펼침
+    else { try { panel.scrollTop = 0; } catch (_) {} }
+    panel.classList.remove('mission-focus');
+    void panel.offsetWidth;
+    panel.classList.add('mission-focus');
+    clearTimeout(missionFocusTimer);
+    missionFocusTimer = setTimeout(() => { try { panel.classList.remove('mission-focus'); } catch (_) {} }, 2600);
+    if (!recogSupported) {
+      try { showFallback(); } catch (_) {} // 마이크 없는 기기 → 선택지 문제를 바로 열기
+    } else {
+      const mb = panel.querySelector('#pg-mic');
+      if (mb) { try { mb.focus({ preventScroll: true }); } catch (_) {} }
+    }
+  }
+  function onArriveCta() {
+    if (cancelled || state.finished) return;
+    try { sfx.sfxTap(); } catch (_) {}
+    if (state.phase === 'exit') { escapeRun(); return; }
+    if (state.phase !== 'mission') return;
+    openMissionStep();
+  }
+  arriveCta?.addEventListener('click', (e) => { try { e.currentTarget.blur(); } catch (_) {} onArriveCta(); });
   function updateNavGui(time) {
     if (cancelled) return;
     const tgt = navTarget();
@@ -739,6 +842,7 @@ export function mountPlay(root, { room, onExit }) {
       const doneTxt = state.finished ? t('nav.allDone') : '';
       if (navInfoEl.textContent !== doneTxt) navInfoEl.textContent = doneTxt;
       navGuide.update(null, avatar.root.position, false, time);
+      updateArriveCta(null, false);
       return;
     }
     const pos = avatar.root.position;
@@ -763,6 +867,7 @@ export function mountPlay(root, { room, onExit }) {
     if (navGoEl) navGoEl.disabled = !canGo;
     navGuide.update(tgt, pos, arrived, time);
     if (navEl.dataset.dist !== d.toFixed(1)) navEl.dataset.dist = d.toFixed(1);
+    updateArriveCta(tgt, arrived);
   }
   function navGo() {
     if (cancelled) return;
@@ -1704,6 +1809,8 @@ export function mountPlay(root, { room, onExit }) {
     setBubble(t('play.quizPrompt'));
     const opts = panel.querySelectorAll('.quiz-opt');
     opts.forEach((btn) => btn.addEventListener('click', () => answerQuiz(q, Number(btn.dataset.i), opts)));
+    // 📱 모바일: 확인 문제는 열린 패널에서 바로 풀 수 있게 자동으로 펼침 (초1 직관)
+    if (window.innerWidth <= 980 && !panelExpanded) setPanelExpanded(true);
   }
 
   function answerQuiz(q, choice, opts) {
@@ -1747,6 +1854,8 @@ export function mountPlay(root, { room, onExit }) {
       }
       if (actions.length <= state.idx) { openExit(); return; }
     }
+    // 📱 다음 미션으로 넘어가면 모바일 패널을 접어 3D 화면으로 돌아갑니다 — 도착하면 초록불 CTA가 다시 나타나요!
+    if (window.innerWidth <= 980 && panelExpanded) setPanelExpanded(false);
     renderMission();
   }
 
@@ -1770,6 +1879,8 @@ export function mountPlay(root, { room, onExit }) {
         <button class="btn btn-green btn-big" id="pg-exit-go" style="width:100%">${esc(t('play.exitBtn'))}</button>
       </div>`;
     panel.querySelector('#pg-exit-go').addEventListener('click', escapeRun);
+    renderMissionSub();
+    if (window.innerWidth <= 980 && !panelExpanded) setPanelExpanded(true); // 모바일에서도 탈출 버튼이 바로 보이게
     if (avatar.seated) avatar.standInstant();
     if (!runner.busy) {
       avatar.walkTo(academy.exitPosition.x - 0.4, academy.exitPosition.z + 0.3, {});
@@ -2012,6 +2123,9 @@ export function mountPlay(root, { room, onExit }) {
     exitHint.classList.remove('open');
     root.querySelector('#pg-score').textContent = '0';
     navLastKey = ''; navLastText = ''; navArrived = false;
+    ctaSig = '';
+    if (panelExpanded) setPanelExpanded(false);
+    setQuickOpen(false);
     autoState.on = false; autoState.used = false; autoState.walking = false;
     setAutoButtonUi();
     buildMarkers(); renderStamps(); renderMission();
@@ -2148,6 +2262,12 @@ export function mountPlay(root, { room, onExit }) {
       autoAllowed: AUTO_ALLOWED, isAutoMoveBlocked, toggleAuto, autoGo,
       get auto() { return { allowed: AUTO_ALLOWED, blocked: isAutoMoveBlocked(), on: autoState.on, used: autoState.used, walking: autoState.walking, btn: !!root.querySelector('#pg-auto'), label: root.querySelector('#pg-auto') ? root.querySelector('#pg-auto').textContent : '' }; },
       get navInfo() { return { text: navInfoEl ? navInfoEl.textContent : '', arrived: navEl ? navEl.classList.contains('arrived') : false, dist: navEl ? (navEl.dataset.dist || '') : '', disabled: navGoEl ? navGoEl.disabled : null, arrow: navGuide.arrowVisible, beacon: navGuide.beaconVisible, arrowWorld: navGuide.arrowWorld, target: (() => { const tg = navTarget(); return tg ? { x: tg.x, z: tg.z, ax: tg.ax, az: tg.az, name: tg.name, near: tg.near, kind: tg.kind } : null; })() }; },
+      // 🎯 도착 초록불 CTA · 📍 장소 이동 서랍 · 모바일 미션 힌트 QA 훅 (2026-12-23 arrival1)
+      get arriveCta() { if (!arriveCta) return null; const b = arriveCta.getBoundingClientRect(); return { hidden: arriveCta.hidden, visible: !arriveCta.hidden && b.width > 0, text: arriveCtaText ? arriveCtaText.textContent : '', emoji: arriveCtaEmoji ? arriveCtaEmoji.textContent : '', phase: arriveCta.dataset.phase || '', mission: arriveCta.dataset.mission || '', rect: { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) } }; },
+      get quickUi() { return { open: !!(quickEl && quickEl.classList.contains('open')), toggleVisible: !!(quickToggle && quickToggle.offsetParent), chipsVisible: quickEl ? [...quickEl.querySelectorAll('.quick-chip')].filter((e) => e.offsetParent).length : 0, toggleText: quickToggle ? quickToggle.textContent.trim() : '' }; },
+      get missionSub() { return missionSubEl ? missionSubEl.textContent : ''; },
+      get panelState() { return { open: panelExpanded, visible: !!(panel && panel.offsetParent), collapsed: panel.classList.contains('m-collapsed'), hasQuiz: !!panel.querySelector('.quiz-box'), hasMic: !!panel.querySelector('#pg-mic'), hasFallbackList: !!panel.querySelector('#pg-fallback-list') }; },
+      tapArriveCta() { onArriveCta(); return this.arriveCta; },
       get review() { return { items: review.items, idx: review.idx, done: [...review.done], completed: review.completed, listening: review.listening }; },
       // 🔁 쉐도우 스피킹 QA 훅 (0.75x 듣기 → 따라 말하기)
       get shadow() { return { active: shadow.active, tries: shadow.tries, passed: shadow.passed, listening: shadow.listening, target: shadow.target, cardHidden: (() => { const c = panel.querySelector('#pg-shadow'); return !c || c.hidden; })() }; },

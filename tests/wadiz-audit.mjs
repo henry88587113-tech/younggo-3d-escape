@@ -2,7 +2,7 @@
 //  · i18n wadiz.banner · wadiz.aria: 7개국어 · 비한국어 한글 누출 0 · 결제 문구 0 · KO/EN 문구 정확
 //  · wadiz-banner.js: WADIZ_URL 정확 · target="_blank" · rel="noopener"
 //  · 홈 히어로 바로 아래 + 완료 화면(헤어샵·레스토랑·문장 나열·동사) 맨 아래 배너
-//  · sw.js v27-wadiz1 CORE 에 wadiz-banner.js · index.html style/app wadiz1 · CSS .wadiz-banner
+//  · sw.js v28-arrival1 CORE 에 wadiz-banner.js · index.html style/app arrival1 · CSS .wadiz-banner
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,18 +60,18 @@ check('home.js: 히어로 </section> 바로 뒤 홈 배너', /<\/section>\s*\n\s
 
 // ---------- 4) 버전 · SW · CSS ----------
 const sw = read('sw.js');
-check("sw.js VERSION = younggo3d-v27-2026-12-23-wadiz1", sw.includes("'younggo3d-v27-2026-12-23-wadiz1'") && sw.includes("const V = '20261223-wadiz1'"));
+check("sw.js VERSION = younggo3d-v28-2026-12-23-arrival1", sw.includes("'younggo3d-v28-2026-12-23-arrival1'") && sw.includes("const V = '20261223-arrival1'"));
 check('sw.js CORE: wadiz-banner.js?v=${V}', sw.includes('`./js/core/wadiz-banner.js?v=${V}`'));
 const html = read('index.html');
-check('index.html: style/app wadiz1', html.includes('style.css?v=20261223-wadiz1') && html.includes('app.js?v=20261223-wadiz1'));
+check('index.html: style/app arrival1', html.includes('style.css?v=20261223-arrival1') && html.includes('app.js?v=20261223-arrival1'));
 const css = read('css/style.css');
 check('css: .wadiz-banner 스타일', css.includes('.wadiz-banner {') && css.includes('.wadiz-banner.wadiz-home') && css.includes('linear-gradient(135deg, #ff5b3d'));
 const app = read('js/app.js');
-check('app.js: 바뀐 화면 5개 wadiz1 버전', ['home', 'verbs', 'salon', 'restaurant', 'scramble'].every((x) => app.includes(`screens/${x}.js?v=20261223-wadiz1`)));
+check('app.js: 바뀐 화면 5개 arrival1 버전', ['home', 'verbs', 'salon', 'restaurant', 'scramble'].every((x) => app.includes(`screens/${x}.js?v=20261223-arrival1`)));
 
 if (fails.length) {
   console.error(`WADIZ AUDIT: PASS ${pass} · FAIL ${fails.length}`);
   for (const f of fails) console.error('  FAIL', f);
   process.exit(1);
 }
-console.log(`✅ WADIZ AUDIT: PASS ${pass} / FAIL 0 — 와디즈 #436288 배너 · 7개국어(EN 한글 0) · 홈+완료 4종 · 새 창(noopener) · SW v27 wadiz1`);
+console.log(`✅ WADIZ AUDIT: PASS ${pass} / FAIL 0 — 와디즈 #436288 배너 · 7개국어(EN 한글 0) · 홈+완료 4종 · 새 창(noopener) · SW v28 arrival1`);

@@ -933,4 +933,10 @@ export const DICT = {
   // ---------- 🏆 2026-12-23 wadiz1: 와디즈 #436288 오픈예정 0원 배너 (홈 · 완료 화면) ----------
   "wadiz.banner": ["🏆 배틀링고 3:3 와디즈 오픈예정 · 무료 알림신청 →", "🏆 BattleLingo 3:3 on Wadiz · Notify me free →", "🏆 バトルリンゴ 3:3 Wadiz 公開予定 · 無料で通知登録 →", "🏆 BattleLingo 3:3 Wadiz 即将开放 · 免费预约通知 →", "🏆 BattleLingo 3:3 sắp ra mắt trên Wadiz · Nhận thông báo miễn phí →", "🏆 BattleLingo 3:3 segera hadir di Wadiz · Daftar notifikasi gratis →", "🏆 BattleLingo 3:3 próximamente en Wadiz · Avisarme gratis →"],
   "wadiz.aria": ["배틀링고 3:3 와디즈 오픈예정 — 무료 알림신청 (새 창에서 열기)", "BattleLingo 3:3 on Wadiz — notify me free (opens in a new tab)", "バトルリンゴ 3:3 Wadiz 公開予定 — 無料で通知登録（新しいタブで開く）", "BattleLingo 3:3 Wadiz 即将开放 — 免费预约通知（在新标签页打开）", "BattleLingo 3:3 sắp ra mắt trên Wadiz — nhận thông báo miễn phí (mở tab mới)", "BattleLingo 3:3 segera hadir di Wadiz — daftar notifikasi gratis (buka tab baru)", "BattleLingo 3:3 próximamente en Wadiz — avisarme gratis (abre en una pestaña nueva)"],
+  // ---------- 🎯 2026-12-23 arrival1: 도착 초록불 CTA · 모바일 장소 이동 서랍 · 스탬프/EXIT 미션 힌트 ----------
+  "arrive.cta": ['"{name}" 문제 풀기 →', '"{name}" — Solve it →', '「{name}」問題を解く →', '“{name}” 开始答题 →', '"{name}" — Giải câu hỏi →', '"{name}" — Kerjakan soal →', '"{name}" — Resolver →'],
+  "arrive.ctaExit": ['🚪 EXIT 문 열고 탈출하기 →', '🚪 Open EXIT & escape →', '🚪 EXITの扉を開けて脱出 →', '🚪 打开 EXIT 逃出去 →', '🚪 Mở EXIT và thoát →', '🚪 Buka EXIT dan kabur →', '🚪 Abrir EXIT y escapar →'],
+  "play.quickToggle": ['📍 장소 이동', '📍 Places', '📍 場所へ移動', '📍 快速前往', '📍 Di chuyển', '📍 Pindah tempat', '📍 Ir a lugares'],
+  "play.missionSub": ['스탬프 {have}/{goal} · EXIT 열기', 'Stamps {have}/{goal} · Open EXIT', 'スタンプ {have}/{goal} · EXITを開ける', '印章 {have}/{goal} · 打开 EXIT', 'Con dấu {have}/{goal} · Mở EXIT', 'Stempel {have}/{goal} · Buka EXIT', 'Sellos {have}/{goal} · Abrir EXIT'],
+  "play.missionSubOpen": ['스탬프 {have}/{goal} · EXIT 열림!', 'Stamps {have}/{goal} · EXIT open!', 'スタンプ {have}/{goal} · EXITオープン！', '印章 {have}/{goal} · EXIT 已打开！', 'Con dấu {have}/{goal} · EXIT đã mở!', 'Stempel {have}/{goal} · EXIT terbuka!', 'Sellos {have}/{goal} · ¡EXIT abierta!'],
 };
