@@ -13,11 +13,11 @@
 import { t, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-speak1';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-speak1';
+import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-v60copy';
+import { speak, stopSpeak } from '../core/tts.js?v=20261222-v60copy';
 import * as sfx from '../core/sfx.js';
-import { readLookPref } from '../core/verbs-habit.js?v=20261222-speak1';
-import { STUDY_DASHBOARD_URL } from '../data/study-links.js?v=20261222-speak1';
+import { readLookPref } from '../core/verbs-habit.js?v=20261222-v60copy';
+import { STUDY_DASHBOARD_URL } from '../data/study-links.js?v=20261222-v60copy';
 import { toast, copyText, siteBase } from '../core/ui.js';
 import {
   SPEAK_HISTORY_KEY, SPEAK_DEFAULT_RATE,
@@ -25,7 +25,7 @@ import {
   loadSpeakRate, saveSpeakRate, rateLabel, nextRate,
   loadSpeakLang, saveSpeakLang,
   callSpeakTutor,
-} from '../core/speak-core.js?v=20261222-speak1';
+} from '../core/speak-core.js?v=20261222-v60copy';
 
 // 운전·산책할 땐 단독 앱 (쌍둥이) — 유입 추적 ?from=younggo3d
 export const DRIVE_TIKITAKA_URL = 'https://henry88587113-tech.github.io/drive-tikitaka/?from=younggo3d';

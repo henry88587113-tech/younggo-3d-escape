@@ -3,8 +3,8 @@
 // · HTML·CSS·JS(앱 껍데기)는 항상 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시 사용.
 //   (2026-12-20 more1: 옛 캐시가 폰에 남아 새 배포가 늦게 보이던 문제를 막기 위해 network-first로 전환)
 // · 나머지 요청(이미지 등)은 서비스 워커가 가로채지 않습니다.
-const VERSION = 'younggo3d-v22-2026-12-22-speak1';
-const V = '20261222-speak1';
+const VERSION = 'younggo3d-v23-2026-12-22-v60copy';
+const V = '20261222-v60copy';
 const CORE = [
   './',
   './index.html',

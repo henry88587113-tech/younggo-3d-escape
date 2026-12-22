@@ -5,9 +5,9 @@ import { PLACES } from '../data/places.js';
 import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
 import { openModal, closeModal } from '../core/ui.js';
 import * as store from '../core/store.js';
-import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261222-speak1';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-speak1';
-import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261222-speak1';
+import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261222-v60copy';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-v60copy';
+import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261222-v60copy';
 
 export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('yg3d_level') === 'inter' ? 'inter' : 'beginner';

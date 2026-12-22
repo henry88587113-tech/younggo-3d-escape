@@ -101,3 +101,8 @@
   - 제자리 Chibi 아바타 3D 무대(WebGL 실패 시 2D 폴백 · 말하는 중/듣는 중/행복/교정 표정) · `🔄 새 대화`(말풍선만 초기화, 이력 유지) · 7개국어(EN 화면 한글 누출 0)
 - **기존 화면·게임 무변경:** `#/verbs` · `#/scramble` · 방탈출 로직은 그대로 (버전 쿼리만 `?v=20261222-speak1` 로 갱신)
 - QA: `/workspace/qa-younggo-speak.mjs` (`CASE=unit|1|2|3|4|5|all`, `LIVE=1`) — 로컬 55/55 PASS · 대표 스크린샷 `downloads/qa-speak-in-worlds/younggo_speak_390.png`
+
+## 2026-12-22 🧹 홈 동사 카드 문구 수리 — `3팩·18동사` → `10팩 · 60동사 · 180표현` (`v=20261222-v60copy` · SW `younggo3d-v23-2026-12-22-v60copy`)
+- **홈 동사 카드 메타 문구(`vb.homeMeta`) 7개국어 갱신:** 옛 `3팩 · 18동사` 수치를 실제 구성인 `10팩 · 60동사 · 180표현`으로 교체 (EN `10 packs · 60 verbs · 180 expressions` · JA `10パック・60動詞・180表現` · ZH `10包 · 60个动词 · 180个表达` · VI `10 gói · 60 động từ · 180 biểu đạt` · ID `10 paket · 60 kata kerja · 180 ungkapan` · ES `10 paquetes · 60 verbos · 180 expresiones`).
+- **기능 로직 무변경:** `#/verbs` · `#/scramble` · `#/speak` · 방탈출 로직 그대로, 문구와 버전 쿼리만 갱신.
+- **캐시 갱신:** 서비스워커 `younggo3d-v23-2026-12-22-v60copy`, `?v=20261222-v60copy`.
