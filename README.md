@@ -51,3 +51,12 @@
 - `renderQuiz()` 는 미션 순서와 1:1 로 만든 `round[state.idx]` 만 사용, `nextMission()` 미션 연장 시 확인 문제도 함께 연장
 - 좁은 폰 세로(≤480px) 자판 모드에서 이동 패드·빠른 이동 칩과 바짝 붙거나(긴 언어 라벨) 겹치던 회전 필(◀ 🔄 ▶)을 그 위 줄로 올림 (`bottom: 214px`)
 - i18n 키 `play.quizMissionPrompt` 추가 (7개국어)
+
+## 2026-12-22 🧸 쌍둥이 풀 패키지 — 60동사·3시제·Chibi 아바타·오늘 3분 습관 엔진·[🚶 자동 이동] (v=20261222-twin · SW `younggo3d-v19-2026-12-22-twin`)
+- **귀여운 2등신 Chibi 아바타** (`js/three/avatar.js` · 말문 월드 36f83d0 쌍둥이): 후드티+멜빵+스니커즈, 반짝 눈 하이라이트·볼터치·숨쉬기·깜빡임, `setMood('idle'|'happy'|'oops')`(^ ^ / • •), 컬러·모자 4종(`AVATAR_LOOKS` coral·mint·sky·berry · 영고 기본 sky). 멜빵 배 반경 +0.010·곡면 스트랩으로 z-fighting 0, 앞머리 경계 0.48π·모자 테두리 위로 올려 눈웃음(^ ^)·눈썹이 가리지 않게. 영고 TPR 미션 9종 애니(openBook·raiseHand·turnAround·showPassport·checkinBag·findRestroom·takeSeat·borrowPen·present)와 소품(여권·펜·여행 가방) 합침.
+- **10팩 60동사 × 3시제 = 180표현** (`js/data/verbs.json` schema v3): 아침 루틴→교통·약속 10팩, 각 6동사. `Now / Yesterday ⏪ / Tomorrow ⏩` 시제 스위치로 단어·IPA·뜻·보기·글자 블록·따라 말하기가 전부 선택 시제로 전환.
+- **겹침 0px**: 단어 카드(`.vb-word`)를 3D 아바타 무대 **밖(위쪽 배너)**으로 분리, 시제·반복 배지도 배너 안 칩으로.
+- **3단계 온보딩 + ▶ 오늘 3분 시작 + 습관 엔진** (`js/core/verbs-habit.js`): 🌱 처음이에요/🌿 조금 해요/🌳 혼자 다녀요(첫 1회), 🔥 스트릭, 🔁 틀린 동사 SRS 자동 재출제, 성장 카드·실력 게이지·영고학원 3D 지도 4곳(로비·카페 존·스피킹 부스·공항 존) 색칠, 🎤 색깔 교정 카드(초록=맞힘 / 주황=빠짐 / 빨강=달라짐), `yg3d_verbs_progress_v1` 호환 저장(speak-young-go '내 공부 이력' 자동 연동).
+- **무료 오픈**: 1팩은 로그인 없이 무료, 완료 시 `[🔐 구글 1초 로그인으로 내 도장·기록 저장하기]` 카드 → 무료 로그인 1번으로 2~10팩 전체 오픈 + 계정 저장(`js/core/auth.js` · `js/core/verb-account.js` · Firestore `younggo3d_verbs_progress/{uid}`). `[📤 친구에게 공유하기]`(`?from=share`) 유지.
+- **방탈출·훈련 `[🚶 자동 이동]`** (`js/screens/play.js`): 혼자(solo) 방탈출에서만 토글(44px+ · 7개국어) — 아바타가 다음 미션 앞까지 자동으로 걷고 도착 정지, **문제는 사용자가 직접 풀기**(자동 정답·자동 말하기 0). 배틀·대회·멀티플레이(`mode=battle|tournament` · `people=duo|team|n`)에서는 버튼 자체를 숨기고 호출 차단. 자동 이동을 쓴 판은 완료 화면 `[자동 안내 완주]` 배지 + 기록 `autoGuided:true`.
+- **왕복 연결**: 홈·동사 선택·완료 화면·3D 완료 모달에 `📚 내 공부 이력`(`speak-young-go/#/dashboard`) · `🧱 영어 문장 만들기 웹진`(`speak-young-go/#/sentence-guide`) 새 탭 버튼.

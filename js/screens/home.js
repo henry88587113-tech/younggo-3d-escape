@@ -5,9 +5,15 @@ import { PLACES } from '../data/places.js';
 import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
 import { openModal, closeModal } from '../core/ui.js';
 import * as store from '../core/store.js';
+import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261222-twin';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-twin';
 
 export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('yg3d_level') === 'inter' ? 'inter' : 'beginner';
+  // 🎬 동사 챌린지 홈 연동: 난이도를 골랐으면 [▶ 오늘 3분 시작]으로 바로 오늘의 미션으로, 🔥 스트릭도 보여 줍니다
+  const vLv = readLevel();
+  const vStreak = streakInfo(readHabit(), dayStr());
+  const HOME_LEVEL_KEY = { 1: 'vb.level1Title', 2: 'vb.level2Title', 3: 'vb.level3Title' };
 
   root.innerHTML = `
   ${header('home')}
@@ -50,9 +56,16 @@ export function mountHome(root, { rerender }) {
           <span class="verb-entry-flow" aria-hidden="true">👀👂 → 👆 → 🧩 → 🎤</span>
           <span>${esc(t('vb.homeMeta'))}</span>
           <span id="home-verbs-progress"></span>
+          <span id="home-verbs-streak" data-testid="vb-home-streak">${vStreak.streak > 0 ? esc(t('vb.streakN', { n: vStreak.streak })) : ''}</span>
+          <span id="home-verbs-level" data-testid="vb-home-level">${vLv ? esc(t(HOME_LEVEL_KEY[vLv])) : ''}</span>
         </div>
       </div>
-      <a class="btn btn-gold btn-big verb-entry-cta" id="home-verbs" href="#/verbs" data-testid="vb-entry-btn">${esc(t('vb.homeCta'))}</a>
+      <a class="btn btn-gold btn-big verb-entry-cta" id="home-verbs" href="${vLv ? '#/verbs?start=1' : '#/verbs'}" data-testid="vb-entry-btn">${esc(vLv ? t('vb.ctaToday') : t('vb.homeCta'))}</a>
+    </section>
+
+    <section class="study-links-row" data-testid="home-study-links">
+      <a class="btn btn-white btn-big" id="home-study-history" data-testid="home-study-history" href="${esc(STUDY_DASHBOARD_URL)}" target="_blank" rel="noopener">${esc(t('study.historyBtn'))}</a>
+      <a class="btn btn-white btn-big" id="home-sentence-guide" data-testid="home-sentence-guide" href="${esc(SENTENCE_GUIDE_URL)}" target="_blank" rel="noopener">${esc(t('study.sentenceGuideBtn'))}</a>
     </section>
 
     <section class="section">
@@ -147,7 +160,7 @@ export function mountHome(root, { rerender }) {
   // 🎬 영어 동사 액션 챌린지 — 이미 깬 팩이 있으면 홈 카드에 🏆 배지
   try {
     const vp = JSON.parse(localStorage.getItem('yg3d_verbs_progress_v1') || '{}') || {};
-    const cleared = Math.max(0, (Number(vp.unlocked) || 1) - 1);
+    const cleared = Math.max(Object.keys(vp.completed || {}).length, Math.max(0, (Number(vp.unlocked) || 1) - 1));
     const pel = root.querySelector('#home-verbs-progress');
     if (pel && cleared > 0) pel.textContent = `🏆 ${cleared}`;
   } catch (_) {}

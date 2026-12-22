@@ -6,17 +6,17 @@ import { createActionRunner } from '../three/action-queue.js';
 import { t, pick, getLang, esc, numUnit } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
-import { buildMissionRound } from '../data/mission-quiz.js?v=20261222-quizctx';
+import { buildMissionRound } from '../data/mission-quiz.js?v=20261222-twin';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261222-quizctx';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261222-quizctx';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261222-quizctx';
+import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261222-twin';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261222-twin';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261222-twin';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-quizctx';
+import { speak, stopSpeak } from '../core/tts.js?v=20261222-twin';
 import * as store from '../core/store.js';
 import { HUB_URL } from './common.js';
-import { DICT } from '../data/i18n-dict.js?v=20261222-quizctx';
-import { studyBackBoxHtml, missedLessonsHtml, missionStudyBoxHtml, studyQuickLinkHtml, resolveLessonKey, lessonUrl, lessonTitle, missionLessonKey } from '../data/study-links.js?v=20261222-quizctx';
+import { DICT } from '../data/i18n-dict.js?v=20261222-twin';
+import { studyBackBoxHtml, missedLessonsHtml, missionStudyBoxHtml, studyQuickLinkHtml, resolveLessonKey, lessonUrl, lessonTitle, missionLessonKey, STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-twin';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const CTRL_KEY = 'yg3d_ctrl_mode_v1';
@@ -37,6 +37,25 @@ const ZONE_SPOTS = {
 
 export function mountPlay(root, { room, onExit }) {
   const params = room || {};
+  // ---------- 🚶 자동 이동 가드 (성헌님 10번 원칙 · 2026-12-22) ----------
+  //  · 혼자 하는 방탈출·훈련 모드(people=solo · escape)에서만 허용!
+  //  · 배틀·대회·멀티플레이(mode=battle / tournament / multi · people=duo|team|n)에서는 버튼 자체를 숨기고 호출도 차단!
+  function isAutoMoveBlocked() {
+    const blockedModes = ['battle', 'tournament', 'multi', 'multiplayer', 'ranked', 'rank'];
+    if (params.mode && blockedModes.includes(String(params.mode).toLowerCase())) return true;
+    if (params.people && params.people !== 'solo') return true; // 같이 하기(2인·팀·N명) = 멀티플레이 → 자동 금지
+    const qlist = [];
+    try { qlist.push(new URLSearchParams(location.search)); } catch (_) {}
+    try { qlist.push(new URLSearchParams(String(location.hash || '').split('?')[1] || '')); } catch (_) {}
+    for (const q of qlist) {
+      const m = String(q.get('mode') || '').toLowerCase();
+      if (m && blockedModes.includes(m)) return true;
+      if (q.get('tournament') != null || q.get('battle') != null) return true;
+      if (q.get('people') && q.get('people') !== 'solo') return true;
+    }
+    return false;
+  }
+  const AUTO_ALLOWED = !isAutoMoveBlocked();
   const level = params.level === 'inter' ? 'inter' : 'beginner';
   const goal = Math.max(3, Math.min(12, Number(params.goal) || 10));
   const place = params.place || 'lobby';
@@ -71,6 +90,8 @@ export function mountPlay(root, { room, onExit }) {
   };
   // 🎯 30초 오늘의 표현 3개 복습 상태 (라운드 클리어 모달에서 사용)
   const review = { items: [], idx: 0, done: new Set(), completed: false, recog: null, listening: false, active: false, timer: 0, tries: {} };
+  // 🚶 자동 이동 상태 — 아바타만 다음 미션 앞까지 걸어갑니다. 문제(미션·퀴즈)는 절대 대신 풀지 않습니다!
+  const autoState = { on: false, used: false, walking: false };
   function stopReviewRecog() {
     clearTimeout(review.timer);
     if (review.recog) { try { review.recog.abort ? review.recog.abort() : review.recog.stop(); } catch (_) {} }
@@ -120,10 +141,11 @@ export function mountPlay(root, { room, onExit }) {
       </div>
       <div class="keys-hint" id="pg-keyshint">${esc(t('ctrl.keysHint'))}</div>
     </div>
-    <div class="nav-strip" id="pg-nav" role="status" aria-live="polite">
+    <div class="nav-strip${AUTO_ALLOWED ? ' auto-wrap' : ''}" id="pg-nav" role="status" aria-live="polite">
       <span class="nav-badge" id="pg-nav-badge">${esc(t('nav.badge'))}</span>
       <span class="nav-info" id="pg-nav-info"></span>
       <button type="button" class="nav-go" id="pg-nav-go">${esc(t('nav.go'))}</button>
+      ${AUTO_ALLOWED ? `<button type="button" class="nav-auto" id="pg-auto" data-testid="pg-auto" aria-pressed="false" aria-label="${esc(t('autoMove.aria'))}" title="${esc(t('autoMove.aria'))}" data-auto-used="0">${esc(t('autoMove.off'))}</button>` : ''}
     </div>
     <div class="play-stage" id="pg-stage">
       <div class="play-canvas-wrap" id="pg-canvas"></div>
@@ -207,7 +229,7 @@ export function mountPlay(root, { room, onExit }) {
   const engine = createEngine(canvasWrap);
   const tex = makeTextureLoader();
   const academy = buildAcademy(engine.scene, { tex, labels: { lock: t('play.exit3dLock') } });
-  const avatar = createAvatar({ shirt: '#2b6be6' });
+  const avatar = createAvatar({ look: 'sky' });
   engine.scene.add(avatar.root);
   avatar.root.position.set(0.2, 0, 1.6);
   const isSmall = window.innerWidth <= 720;
@@ -365,6 +387,7 @@ export function mountPlay(root, { room, onExit }) {
     const step = move.speed * rdt;
     let moved = false;
     if (ix !== 0 || iz !== 0) {
+      if (autoState.on || autoState.walking) userTookControl();
       if (move.walk || move.target) { move.walk = null; move.target = null; }
       if (runner.busy && !runner.state.hold) runner.cancel();
       if (avatar.seated) avatar.standInstant();
@@ -430,6 +453,7 @@ export function mountPlay(root, { room, onExit }) {
     const pt = new THREE.Vector3();
     if (!raycaster.ray.intersectPlane(floorPlane, pt)) return;
     const p = clampPos(pt.x, pt.z);
+    userTookControl();
     if (runner.busy && !runner.state.hold) runner.cancel();
     if (avatar.seated) avatar.standInstant();
     walkTarget(p.x, p.z);
@@ -444,6 +468,7 @@ export function mountPlay(root, { room, onExit }) {
       e.preventDefault();
       if (dir === 'stop') { stopMoving(); runner.cancel(); runner.state.hold = false; btn.classList.add('active'); return; }
       const v = PAD_DIRS[dir]; if (!v) return;
+      userTookControl();
       if (runner.busy && !runner.state.hold) runner.cancel();
       if (avatar.seated) avatar.standInstant();
       if (move.walk || move.target) { move.walk = null; move.target = null; }
@@ -744,6 +769,7 @@ export function mountPlay(root, { room, onExit }) {
     if (!(state.phase === 'mission' || state.phase === 'exit')) return;
     const tgt = navTarget();
     if (!tgt) return;
+    userTookControl();
     try { sfx.sfxTap(); } catch (_) {}
     stopListen(); stopCmdListen(); stopSpeak();
     cancelCommands(); stopMoving(); move.keys.clear();
@@ -754,6 +780,77 @@ export function mountPlay(root, { room, onExit }) {
     runner.run([{ type: 'walk', x: ax, z: az, face: tgt.faceYaw, bubble: `🧭 ${t('nav.guideBubble', { name: tgt.name })}` }], {});
   }
   navGoEl?.addEventListener('click', () => { try { navGoEl.blur(); } catch (_) {} navGo(); });
+
+  // ---------- 🚶 자동 이동 (혼자 방탈출·훈련 모드) ----------
+  //  · 누르면 아바타가 다음 미션/교실 앞까지 자동으로 걸어가 도착하면 멈춥니다.
+  //  · 문제(행동 미션 말하기 · 확인 퀴즈)는 반드시 사용자가 직접 풉니다 — 자동 정답/자동 말하기 0!
+  //  · 배틀·대회·멀티플레이에서는 버튼이 없고, toggleAuto()/autoGo() 호출도 isAutoMoveBlocked() 로 차단합니다.
+  function setAutoButtonUi() {
+    const b = root.querySelector('#pg-auto');
+    if (!b) return;
+    b.classList.toggle('on', !!autoState.on);
+    b.setAttribute('aria-pressed', autoState.on ? 'true' : 'false');
+    b.textContent = autoState.on ? t('autoMove.on') : t('autoMove.off');
+    b.dataset.autoUsed = autoState.used ? '1' : '0';
+    b.dataset.autoOn = autoState.on ? '1' : '0';
+  }
+  function userTookControl() {
+    if (!autoState.on && !autoState.walking) return;
+    autoState.on = false; autoState.walking = false;
+    setAutoButtonUi();
+    setBubble(t('autoMove.offToast'));
+  }
+  function autoArrive(tgt) {
+    autoState.walking = false;
+    const b = root.querySelector('#pg-auto');
+    if (b) { b.dataset.arrived = '1'; b.dataset.autoUsed = '1'; }
+    setBubble(t('autoMove.arrived'));
+  }
+  function autoGo() {
+    if (!AUTO_ALLOWED || isAutoMoveBlocked()) return; // 배틀·대회·멀티플레이 호출 차단
+    if (!autoState.on || cancelled || state.finished) return;
+    if (state.phase !== 'mission') return; // 미션 중에만 이동 — 퀴즈/행동/출구 화면에서는 아무것도 하지 않음
+    if (autoState.walking || runner.busy) return;
+    const tgt = navTarget();
+    if (!tgt) return;
+    const pos = avatar.root.position;
+    if (Math.hypot(tgt.x - pos.x, tgt.z - pos.z) <= (Number(tgt.near) || 1.3)) { autoArrive(tgt); return; }
+    autoState.used = true; autoState.walking = true;
+    const b = root.querySelector('#pg-auto');
+    if (b) { b.dataset.arrived = '0'; b.dataset.autoUsed = '1'; }
+    try { sfx.sfxTap(); } catch (_) {}
+    stopListen(); stopCmdListen(); stopSpeak();
+    cancelCommands(); stopMoving(); move.keys.clear();
+    runner.state.hold = false;
+    if (avatar.seated) avatar.standInstant();
+    const ax = Math.max(WALK_BOUNDS.minX + 0.2, Math.min(WALK_BOUNDS.maxX - 0.2, tgt.ax));
+    const az = Math.max(WALK_BOUNDS.minZ + 0.2, Math.min(WALK_BOUNDS.maxZ - 0.2, tgt.az));
+    runner.run([{ type: 'walk', x: ax, z: az, face: tgt.faceYaw, bubble: `🚶 ${t('autoMove.walking', { name: tgt.name })}` }], {}).then(() => {
+      autoState.walking = false;
+      if (cancelled || state.finished || !autoState.on || isAutoMoveBlocked()) return;
+      if (state.phase !== 'mission') return;
+      const t2 = navTarget();
+      if (!t2) return;
+      const p2 = avatar.root.position;
+      if (Math.hypot(t2.x - p2.x, t2.z - p2.z) <= (Number(t2.near) || 1.35) + 0.5) autoArrive(t2);
+    });
+  }
+  function toggleAuto() {
+    if (!AUTO_ALLOWED || isAutoMoveBlocked()) return; // 배틀·대회·멀티플레이에서는 비활성
+    autoState.on = !autoState.on;
+    if (autoState.on) autoState.used = true; // 자동 이동을 1회 이상 켰으면 [자동 안내 완주] 배지 대상
+    setAutoButtonUi();
+    if (autoState.on) {
+      setBubble(t('autoMove.hint'));
+      autoGo();
+    } else {
+      autoState.walking = false;
+      if (runner.busy && !runner.state.hold) runner.cancel();
+      stopMoving();
+      setBubble(state.phase === 'mission' ? t('play.sayThis') : t('play.exitReady'));
+    }
+  }
+  root.querySelector('#pg-auto')?.addEventListener('click', (e) => { try { e.currentTarget.blur(); } catch (_) {} toggleAuto(); });
   engine.onUpdate((dt, time) => updateNavGui(time));
 
   // ---------- 음성 인식 (en-US) ----------
@@ -1015,6 +1112,7 @@ export function mountPlay(root, { room, onExit }) {
   function runTokens(tokens, opts = {}) {
     if (cancelled || state.finished) return;
     if (!tokens || !tokens.length) return;
+    userTookControl();
     if (tokens.length === 1 && tokens[0].t === 'stop') {
       cancelCommands(); stopMoving();
       setBubble(`⏹️ ${t('play.cmdStop')}`);
@@ -1448,11 +1546,18 @@ export function mountPlay(root, { room, onExit }) {
     if (state.idx === 0) setBubble(t('play.sayThis'));
     highlightMarker(state.idx);
     // 아바타는 스테이션 근처로 이동해 대기 (정밀 동선 실행 중에는 방해하지 않음)
-    if (!runner.busy && !avatar.seated) {
+    if (!runner.busy && !avatar.seated && !autoState.on) {
       const spot = SPOTS[state.idx % SPOTS.length];
       avatar.walkTo(spot.x, spot.z + 0.55, {});
       // 카메라 쪽(+z)을 바라보게 해서 아바타의 행동이 정면으로 보이게
       avatar.faceTo(spot.x * 0.35, spot.z + 0.55 + 6, true);
+    }
+    // 🚶 자동 이동 ON — 새 미션이 시작되면 다음 미션 앞까지 자동으로 걸어갑니다 (문제는 직접 풀기!)
+    if (autoState.on && AUTO_ALLOWED && !isAutoMoveBlocked()) {
+      setTimeout(() => {
+        if (cancelled || state.finished || !autoState.on) return;
+        if (state.phase === 'mission') autoGo();
+      }, 520);
     }
   }
 
@@ -1525,6 +1630,7 @@ export function mountPlay(root, { room, onExit }) {
     panel.querySelectorAll('button').forEach((b) => { b.disabled = true; });
     setBubble(`${a.emoji} ${t('play.avatarDoing')}`);
     stopMoving();
+    autoState.walking = false;
     runner.state.hold = true;
     const steps = [...tokensToSteps(opts.beforeTokens || []), ...actionSteps(a, opts.missionToken || null)];
     let finished = false;
@@ -1686,6 +1792,7 @@ export function mountPlay(root, { room, onExit }) {
       stamps: state.stamps, score: state.score, correct: state.correct, total: state.total,
       durationMs, completed: true, startedAt: new Date(startedAt).toISOString(), endedAt: new Date(endAt).toISOString(),
       answers: state.answers, missions: state.missions, attempts: state.attempts,
+      autoGuided: !!autoState.used, // 🚶 자동 이동을 1회 이상 사용 → [자동 안내 완주] 배지 · 일반 랭킹과 분리
     };
     store.savePlay(play);
     showComplete(play);
@@ -1711,6 +1818,7 @@ export function mountPlay(root, { room, onExit }) {
         <div class="big">🎉</div>
         <h2>${esc(t('play.completeTitle'))}</h2>
         <p>${esc(t('play.completeSub'))}</p>
+        ${autoState.used ? `<div class="complete-auto-wrap" data-testid="pg-auto-badge-wrap"><span class="complete-auto-badge" data-testid="pg-auto-badge">🚶 ${esc(t('autoMove.badge'))}</span><small style="display:block;font-size:11.5px;font-weight:800;color:#8a5a1f;margin-bottom:6px">${esc(t('autoMove.badgeHint'))}</small></div>` : ''}
         <div class="complete-stats">
           <div class="cstat"><b>${fmtTime(play.durationMs)}</b><span>${esc(t('play.completeTime'))}</span></div>
           <div class="cstat"><b>${play.score}</b><span>${esc(t('play.completeScore'))}</span></div>
@@ -1726,6 +1834,10 @@ export function mountPlay(root, { room, onExit }) {
           <button class="btn btn-gold" id="pg-again">${esc(t('play.again'))}</button>
           <a class="btn btn-white" href="#/admin">${esc(t('play.goAdmin'))}</a>
           <button class="btn btn-ghost" id="pg-home">${esc(t('play.goHome'))}</button>
+        </div>
+        <div class="complete-study-links" data-testid="complete-study-links">
+          <a class="cs-history" id="pg-study-history" data-testid="pg-study-history" href="${esc(STUDY_DASHBOARD_URL)}" target="_blank" rel="noopener">${esc(t('study.historyBtn'))}</a>
+          <a class="cs-guide" id="pg-sentence-guide" data-testid="pg-sentence-guide" href="${esc(SENTENCE_GUIDE_URL)}" target="_blank" rel="noopener">${esc(t('study.sentenceGuideBtn'))}</a>
         </div>
         <div class="review-box" id="pg-review" data-review>
           <div class="rv-head">
@@ -1900,6 +2012,8 @@ export function mountPlay(root, { room, onExit }) {
     exitHint.classList.remove('open');
     root.querySelector('#pg-score').textContent = '0';
     navLastKey = ''; navLastText = ''; navArrived = false;
+    autoState.on = false; autoState.used = false; autoState.walking = false;
+    setAutoButtonUi();
     buildMarkers(); renderStamps(); renderMission();
     stopMoving(); cancelCommands(); move.keys.clear();
     avatar.standInstant();
@@ -2030,6 +2144,9 @@ export function mountPlay(root, { room, onExit }) {
       get bubbleText() { return bubble ? bubble.textContent : ''; },
       // 🧭 네비게이션 QA 훅 (말문 월드 쌍둥이)
       navTarget, navGo, navGuide,
+      // 🚶 자동 이동 QA 훅 (10번 원칙)
+      autoAllowed: AUTO_ALLOWED, isAutoMoveBlocked, toggleAuto, autoGo,
+      get auto() { return { allowed: AUTO_ALLOWED, blocked: isAutoMoveBlocked(), on: autoState.on, used: autoState.used, walking: autoState.walking, btn: !!root.querySelector('#pg-auto'), label: root.querySelector('#pg-auto') ? root.querySelector('#pg-auto').textContent : '' }; },
       get navInfo() { return { text: navInfoEl ? navInfoEl.textContent : '', arrived: navEl ? navEl.classList.contains('arrived') : false, dist: navEl ? (navEl.dataset.dist || '') : '', disabled: navGoEl ? navGoEl.disabled : null, arrow: navGuide.arrowVisible, beacon: navGuide.beaconVisible, arrowWorld: navGuide.arrowWorld, target: (() => { const tg = navTarget(); return tg ? { x: tg.x, z: tg.z, ax: tg.ax, az: tg.az, name: tg.name, near: tg.near, kind: tg.kind } : null; })() }; },
       get review() { return { items: review.items, idx: review.idx, done: [...review.done], completed: review.completed, listening: review.listening }; },
       // 🔁 쉐도우 스피킹 QA 훅 (0.75x 듣기 → 따라 말하기)

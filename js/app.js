@@ -1,14 +1,15 @@
 // 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/verbs)
-import { mountHome } from './screens/home.js?v=20261222-quizctx';
-import { mountMore } from './screens/more.js?v=20261222-quizctx';
-import { mountCreate } from './screens/create.js?v=20261222-quizctx';
-import { mountAdmin } from './screens/admin.js?v=20261222-quizctx';
-import { mountPlay } from './screens/play.js?v=20261222-quizctx';
-import { mountQuizOnly } from './screens/quiz.js?v=20261222-quizctx';
-import { mountVerbs } from './screens/verbs.js?v=20261222-quizctx';
+import { mountHome } from './screens/home.js?v=20261222-twin';
+import { mountMore } from './screens/more.js?v=20261222-twin';
+import { mountCreate } from './screens/create.js?v=20261222-twin';
+import { mountAdmin } from './screens/admin.js?v=20261222-twin';
+import { mountPlay } from './screens/play.js?v=20261222-twin';
+import { mountQuizOnly } from './screens/quiz.js?v=20261222-twin';
+import { mountVerbs } from './screens/verbs.js?v=20261222-twin';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
+import { initAuth } from './core/auth.js?v=20261222-twin';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
 import * as store from './core/store.js';
 
@@ -114,6 +115,8 @@ setTimeout(() => {
 }, 220);
 
 initPwa();
+// 🔐 구글 1초 로그인 리다이렉트로 돌아온 경우 결과를 받아 세션으로 저장 (어느 화면에서 돌아와도 1회 처리)
+initAuth().catch(() => {});
 
 // 다국어 초기 언어 적용
 document.documentElement.lang = ({ ko: 'ko', en: 'en', ja: 'ja', zh: 'zh-CN', vi: 'vi', id: 'id', es: 'es' })[getLang()] || 'ko';

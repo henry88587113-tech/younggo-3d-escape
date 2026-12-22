@@ -9,6 +9,12 @@ import { t, esc } from '../core/i18n.js';
 
 export const SYG_ORIGIN = 'https://henry88587113-tech.github.io/speak-young-go/';
 
+// 📚 영고(English Go) 사이트의 '내 공부 이력' 대시보드 · 🧱 영어 문장 만들기 웹진 (2026-12-22 쌍둥이 풀 패키지)
+//  · younggo-3d-escape 와 같은 도메인(henry88587113-tech.github.io)의 localStorage(yg3d_verbs_progress_v1 · yg3d_plays_v1)를
+//    speak-young-go 가 그대로 읽어 자동 연동됩니다. 항상 새 창(target="_blank")으로 열어 플레이·풀이가 끊기지 않게 합니다.
+export const STUDY_DASHBOARD_URL = `${SYG_ORIGIN}#/dashboard`;
+export const SENTENCE_GUIDE_URL = `${SYG_ORIGIN}#/sentence-guide`;
+
 export const LESSONS = {
   a1: { id: 'ltb_001', route: '#/listening-textbook/ltb_001', emoji: '🎧', titleKey: 'study.book.a1.title', sumKey: 'study.book.a1.sum' },
   a2: { id: 'ltb_002', route: '#/listening-textbook/ltb_002', emoji: '🎧', titleKey: 'study.book.a2.title', sumKey: 'study.book.a2.sum' },
