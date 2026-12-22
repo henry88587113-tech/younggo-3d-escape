@@ -16,14 +16,14 @@
 import { t, pick, getLang, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-salon1';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-salon1';
+import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-restaurant1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261222-restaurant1';
 import * as sfx from '../core/sfx.js';
-import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261222-salon1';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-salon1';
+import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261222-restaurant1';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-restaurant1';
 import { toast, copyText, siteBase } from '../core/ui.js';
 
-const V = '20261222-salon1';
+const V = '20261222-restaurant1';
 const DATA_URL = new URL('../data/sentence-scramble.json', import.meta.url).href;
 const K_PROGRESS = 'yg3d_scramble_progress_v1';
 

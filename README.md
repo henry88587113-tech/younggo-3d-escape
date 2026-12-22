@@ -106,3 +106,16 @@
 - **홈 동사 카드 메타 문구(`vb.homeMeta`) 7개국어 갱신:** 옛 `3팩 · 18동사` 수치를 실제 구성인 `10팩 · 60동사 · 180표현`으로 교체 (EN `10 packs · 60 verbs · 180 expressions` · JA `10パック・60動詞・180表現` · ZH `10包 · 60个动词 · 180个表达` · VI `10 gói · 60 động từ · 180 biểu đạt` · ID `10 paket · 60 kata kerja · 180 ungkapan` · ES `10 paquetes · 60 verbos · 180 expresiones`).
 - **기능 로직 무변경:** `#/verbs` · `#/scramble` · `#/speak` · 방탈출 로직 그대로, 문구와 버전 쿼리만 갱신.
 - **캐시 갱신:** 서비스워커 `younggo3d-v23-2026-12-22-v60copy`, `?v=20261222-v60copy`.
+
+## 2026-12-22 🍽️ 영어 레스토랑 3D 미로 방탈출 (`#/restaurant` · 15문제) + 16:9 실시간 중계 (`#/restaurant-broadcast`) — v=20261222-restaurant1 · SW `younggo3d-v25-2026-12-22-restaurant1`
+- **`#/salon` 쌍둥이 아키텍처**: 8×6 미로 · 구역 5개 · 문 5개 · 문당 3문제 × 5문 = **15문제** (선택·빈칸·듣기·나열·타이핑 각 3문제 · 정답 1개) · 한국인 학습자 기본 `ko` UI/힌트 + 원어민 영어 목표 표현 · 7개국어 토글(🌐 · EN 한글 누출 0) · 2등신 Chibi 아바타
+  - **A 자리 안내 & 입장** (문 1): `Table for two, please.` · `I have a reservation for two at seven.` · `Could we see the menu, please?`
+  - **B 주문하기** (문 2): `Could I have the pasta?` · `Is it spicy? I'm allergic to peanuts.` · `Could I have a glass of lemonade?`
+  - **C 맛 & 맞춤 주문** (문 3): `No onions, please.` · `Could I have the dressing on the side?` · `Could I get some extra sauce?`
+  - **D 식사 & 리필** (문 4): `Could I get some water?` · `Could I get an extra fork, please?` · `Excuse me, I think this is the wrong dish.`
+  - **E 계산 & 포장** (문 5 · EXIT): `Could we get the check?` · `Could I get this to go, please?` · `Can we split the bill?`
+- **3D 레스토랑 공간** (`js/three/restaurant.js`): 구역별 바닥·소품·간판·조명 — A 호스트 데스크·대기 벤치·예약 키오스크·오늘의 메뉴판·웰컴 매트 / B 대형 메뉴판(PASTA·PIZZA·STEAK·SALAD)·주문 카운터·파스타 식탁 / C 샐러드 토핑 바(ONION·OLIVES·TOMATO·CHEESE·LETTUCE)·소스·드레싱 선반·음료 냉장고·알레르기 입간판 / D 파스타·피자·스테이크 식탁·물·리필 스테이션·정수기 / E 계산대·포스기·카드 리더·영수증 프린터·TO GO 포장대·종이봉투 적재대·EXIT + 구역별 핵심 영어 문장 보드
+- **학습 UX**: `[🚶 자동 이동]`(혼자 연습 ON · 배틀/대회 차단 · 벽 관통 0 · 문제는 직접) · 2회 틀림 힌트→정답 공개→따라 누르기→`🔄 나중에 복습` · `🐢 0.75x`/`🔊 1.0x` 성우 듣기 · 배틀 `?mode=battle` 문제당 20초
+- **16:9 중계** (`#/restaurant-broadcast`): `BroadcastChannel` + `localStorage` 0.1초 실시간 연동 · ▶ AI 관전 데모 15문제(1460점) · 완주 배너 · 실시간 이벤트 로그
+- **홈 NEW 카드**: `🍽️ 영어 레스토랑 3D 미로 · 15문제` (`rs.*` 7개국어 · 최고 점수 배지 `yg3d_restaurant_best_v1`)
+- QA: `/workspace/qa-restaurant-en/qa.mjs` (`CASE=unit|solo|battle|broadcast|mobile|en|home|shots|all`, `LIVE=1`) — 로컬 106/106 PASS · 대표 스크린샷 `downloads/qa-younggo-restaurant/`

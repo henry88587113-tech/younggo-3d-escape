@@ -5,9 +5,9 @@ import { PLACES } from '../data/places.js';
 import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
 import { openModal, closeModal } from '../core/ui.js';
 import * as store from '../core/store.js';
-import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261222-salon1';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-salon1';
-import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261222-salon1';
+import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261222-restaurant1';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-restaurant1';
+import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261222-restaurant1';
 
 export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('yg3d_level') === 'inter' ? 'inter' : 'beginner';
@@ -44,6 +44,22 @@ export function mountHome(root, { rerender }) {
       <div class="hero-scene-tags">
         <span>🏫 Reception Lobby</span><span>☕ Café Zone</span><span>✈️ Airport Zone</span><span>🎤 Speaking Booth</span>
       </div>
+    </section>
+
+    <section class="verb-entry rs-entry" data-testid="rs-entry-section">
+      <div class="verb-entry-glow" aria-hidden="true"></div>
+      <span class="verb-entry-emoji rs-entry-emoji" aria-hidden="true">🍽️</span>
+      <div class="verb-entry-text">
+        <span class="verb-entry-badge" data-testid="rs-new-badge">${esc(t('rs.homeBadge'))}</span>
+        <h2>${esc(t('rs.homeTitle'))}</h2>
+        <p>${esc(t('rs.homeDesc'))}</p>
+        <div class="verb-entry-meta">
+          <span class="verb-entry-flow" aria-hidden="true">🛎️ → 📋 → 🥗 → 🍽️ → 🧾</span>
+          <span>${esc(t('rs.homeMeta'))}</span>
+          <span id="home-restaurant-progress" data-testid="rs-home-progress"></span>
+        </div>
+      </div>
+      <a class="btn btn-gold btn-big verb-entry-cta" id="home-restaurant" href="#/restaurant" data-testid="rs-entry-btn">${esc(t('rs.homeCta'))}</a>
     </section>
 
     <section class="verb-entry sl-entry" data-testid="sl-entry-section">
@@ -201,6 +217,13 @@ export function mountHome(root, { rerender }) {
       </div>`).join('');
   }
   renderActions();
+
+  // 🍽️ 영어 레스토랑 3D 미로 — 최고 점수가 있으면 홈 카드에 🏆 배지
+  try {
+    const rb = JSON.parse(localStorage.getItem('yg3d_restaurant_best_v1') || 'null');
+    const rsel = root.querySelector('#home-restaurant-progress');
+    if (rsel && rb && Number(rb.score) > 0) rsel.textContent = t('rs.best', { score: rb.score });
+  } catch (_) {}
 
   // 💇 영어 헤어샵 3D 미로 — 최고 점수가 있으면 홈 카드에 🏆 배지
   try {
