@@ -1,5 +1,5 @@
 // 영고학원 3D 영어 방탈출 — 7개국어(i18n) 엔진 (KO · EN · JA · ZH · VI · ID · ES)
-import { DICT, LANGS } from '../data/i18n-dict.js?v=20261223-arrival1';
+import { DICT, LANGS } from '../data/i18n-dict.js?v=20261223-airport1';
 
 const IDX = { en: 1, ja: 2, zh: 3, vi: 4, id: 5, es: 6 };
 const LS_KEY = 'yg3d_lang_v1';

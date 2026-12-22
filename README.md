@@ -141,3 +141,18 @@
 - **7개국어 신규 문구 5개**: `arrive.cta` · `arrive.ctaExit` · `play.quickToggle` · `play.missionSub` · `play.missionSubOpen` (EN 등 비한국어 한글 누출 0).
 - **무손상**: `#/salon` · `#/restaurant` · `#/speak` · `#/scramble` · `#/verbs` · `#/home` · 와디즈 `#436288` 배너 그대로 (와디즈 감사 46 PASS · 도착 감사 63 PASS `tests/arrival-audit.mjs`).
 - QA: `/workspace/qa-younggo-arrival.mjs` (`CASE=mobile_ko_keys,mobile_en_keys,mobile_ko_voice,desktop_ko,desktop_en,routes,sw` · `BASE=` 로컬/라이브) — 스크린샷 `downloads/qa-younggo-arrival/`.
+
+## 2026-12-23 ✈️ 영어 공항 3D 미로 방탈출 (`#/airport` · 15문제) + 16:9 실시간 중계 (`#/airport-broadcast`) — v=20261223-airport1 · SW `younggo3d-v29-2026-12-23-airport1`
+- **`#/salon` · `#/restaurant` 쌍둥이 아키텍처**: 8×6 미로 · 구역 5개 · 게이트 5개 · 게이트당 3문제 × 5 = **15문제** (선택·빈칸·듣기·나열·타이핑 각 3문제 · 정답 1개) · 한국인 학습자 기본 `ko` UI/힌트 + 원어민 영어 목표 표현 · 7개국어 토글(🌐 · EN 한글 누출 0) · 2등신 Chibi 아바타
+  - **A 체크인 · 수하물 위탁** (게이트 1): `I'd like a window seat, please.` · `I'd like to check my bag.` · `May I see your passport, please?`
+  - **B 보안 검색대** (게이트 2): `Do I need to take out my laptop?` · `Do I have to take off my shoes?` · `Please take everything out of your pockets.`
+  - **C 출국심사 · 면세점** (게이트 3): `What is the purpose of your visit?` · `I'm here for sightseeing.` · `Where is the duty-free shop?`
+  - **D 탑승구** (게이트 4): `What time does boarding start?` · `The gate has changed to 15.` · `Is this the right gate for my flight?`
+  - **E 기내 · 입국/수하물 찾기** (게이트 5 · EXIT): `Where is the baggage claim?` · `Could I have a blanket, please?` · `How do I get to the arrivals hall?`
+- **3D 공항 터미널 공간** (`js/three/airport.js`): 체크인 카운터 3·셀프 체크인 키오스크·수하물 컨베이어·출발 안내판 FIDS / 금속 탐지 아치·X-ray 검사기·트레이 선반 / 출국심사 부스 2·면세 선반·향수 진열대 / GATE 15 카운터·대기 좌석·활주로 창가 벽화·탑승 안내판 / 기내 객실 단면·수하물 찾는 컨베이어(움직이는 가방)·도착 안내판·EXIT + 구역별 핵심 영어 문장 보드
+- **🟢 도착 초록불 CTA (초1·70대 쉬운 모드)**: 게이트 도착 시 3D 무대 아래 큰 초록 버튼 1개(`#sal-arrive-cta`)만 띄우고 이동 패드·자동 이동은 숨김 → 1탭으로 문제 카드로 스크롤 + 강조 + 첫 보기/입력칸 포커스(듣기는 0.75x 자동 재생)
+- **학습 UX**: `[🚶 자동 이동]`(혼자 연습 ON · 배틀/대회 차단 · 벽 관통 ≤0.06m · 문제는 직접) · 2회 틀림 힌트→정답 공개→따라 누르기→`🔄 나중에 복습` · `🐢 0.75x`/`🔊 1.0x` 듣기 · 배틀 `?mode=battle` 문제당 20초 · 완료 모달에 와디즈 `#436288` 배너 + `🎙️ 한영 입트임(#/speak)` · `🎬 다음 미션(#/verbs)` 링크
+- **16:9 중계** (`#/airport-broadcast`): `BroadcastChannel` + `localStorage`(`younggo_airport_live_v1` / `yg3d_airport_live_v1`) 0.1초 실시간 연동 · ▶ AI 관전 데모 15문제(1460점) · 완주 배너 · 실시간 이벤트 로그
+- **홈 NEW 카드**: `✈️ 영어 공항 3D 미로 · 15문제` (`ap.*` 7개국어 · 최고 점수 배지 `yg3d_airport_best_v1`) · 장소 카드 `airport` = `status: live` · `route: '#/airport'` · `isNew: true`
+- **무손상**: `#/play` (arrival1 도착 초록불 CTA) · `#/salon` · `#/restaurant` · `#/speak` · `#/scramble` · `#/verbs` · 와디즈 `#436288` 배너 그대로
+- QA: `/workspace/qa-airport-en/qa.mjs` (`CASE=unit|solo|battle|broadcast|mobile|en|home|shots|all`, `LIVE=1`) · `tests/airport-audit.mjs` 51 PASS · `tests/arrival-audit.mjs` 63 PASS · `tests/wadiz-audit.mjs` 46 PASS · 스크린샷 `downloads/qa-younggo-airport/`

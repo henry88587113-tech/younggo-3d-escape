@@ -6,9 +6,9 @@ import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
 import { openModal, closeModal } from '../core/ui.js';
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as store from '../core/store.js';
-import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261223-arrival1';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261223-arrival1';
-import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261223-arrival1';
+import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261223-airport1';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261223-airport1';
+import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261223-airport1';
 
 export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('yg3d_level') === 'inter' ? 'inter' : 'beginner';
@@ -48,6 +48,22 @@ export function mountHome(root, { rerender }) {
     </section>
 
     ${wadizBannerHtml({ testid: 'wadiz-banner-home', cls: 'wadiz-home' })}
+
+    <section class="verb-entry ap-entry" data-testid="ap-entry-section">
+      <div class="verb-entry-glow" aria-hidden="true"></div>
+      <span class="verb-entry-emoji ap-entry-emoji" aria-hidden="true">✈️</span>
+      <div class="verb-entry-text">
+        <span class="verb-entry-badge" data-testid="ap-new-badge">${esc(t('ap.homeBadge'))}</span>
+        <h2>${esc(t('ap.homeTitle'))}</h2>
+        <p>${esc(t('ap.homeDesc'))}</p>
+        <div class="verb-entry-meta">
+          <span class="verb-entry-flow" aria-hidden="true">🧳 → 🔍 → 🛂 → 🛫 → 🛬</span>
+          <span>${esc(t('ap.homeMeta'))}</span>
+          <span id="home-airport-progress" data-testid="ap-home-progress"></span>
+        </div>
+      </div>
+      <a class="btn btn-gold btn-big verb-entry-cta" id="home-airport" href="#/airport" data-testid="ap-entry-btn">${esc(t('ap.homeCta'))}</a>
+    </section>
 
     <section class="verb-entry rs-entry" data-testid="rs-entry-section">
       <div class="verb-entry-glow" aria-hidden="true"></div>
@@ -221,6 +237,13 @@ export function mountHome(root, { rerender }) {
   }
   renderActions();
 
+  // ✈️ 영어 공항 3D 미로 — 최고 점수가 있으면 홈 카드에 🏆 배지
+  try {
+    const ab = JSON.parse(localStorage.getItem('yg3d_airport_best_v1') || 'null');
+    const asel = root.querySelector('#home-airport-progress');
+    if (asel && ab && Number(ab.score) > 0) asel.textContent = t('ap.best', { score: ab.score });
+  } catch (_) {}
+
   // 🍽️ 영어 레스토랑 3D 미로 — 최고 점수가 있으면 홈 카드에 🏆 배지
   try {
     const rb = JSON.parse(localStorage.getItem('yg3d_restaurant_best_v1') || 'null');
@@ -270,7 +293,10 @@ export function mountHome(root, { rerender }) {
   root.querySelectorAll('[data-place]').forEach((btn) => btn.addEventListener('click', () => {
     const id = btn.dataset.place;
     const p = PLACES.find((x) => x.id === id);
-    if (p.status === 'live') { startDemo(level); return; }
+    if (p.status === 'live') {
+      if (p.route) { location.hash = p.route; return; }
+      startDemo(level); return;
+    }
     openModal(`
       <button class="x" data-close>✕</button>
       <h3>${esc(t(p.nameKey))}</h3>
@@ -323,15 +349,16 @@ function placeCard(p) {
   const statusChip = isLive
     ? `<span class="chip live">${esc(t('home.live'))}</span>`
     : `<span class="chip preview">${esc(t('home.preview'))}</span>`;
+  const newChip = p.isNew ? `<span class="chip new">${esc(t('home.new'))}</span>` : '';
   const go = isLive ? t('home.enter') : t('home.previewBtn');
   const scenes = isLive
     ? `<div class="pc-scenes">${(p.scenes || []).map((s) => `<span>${esc(t(s))}</span>`).join('')}</div>`
     : '';
   return `
-    <button class="place-card ${p.status}" data-place="${p.id}">
+    <button class="place-card ${p.status}" data-place="${p.id}" data-testid="place-${p.id}">
       <div class="ph" style="background-image:url('./${esc(p.img)}')"></div>
       <div class="shade"></div>
-      <div class="pc-top">${statusChip}</div>
+      <div class="pc-top">${newChip}${statusChip}</div>
       <div class="pc-body">
         <h3>${esc(t(p.nameKey))}</h3>
         <p>${esc(t(p.descKey))}</p>

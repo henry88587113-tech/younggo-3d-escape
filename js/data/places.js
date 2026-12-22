@@ -11,7 +11,7 @@ export const PLACES = [
   },
   {
     id: 'airport', emoji: '✈️', nameKey: 'place.airport', descKey: 'place.airportD',
-    img: 'assets/airport-hero.jpg', status: 'preview', color: '#2563eb',
+    img: 'assets/airport-hero.jpg', status: 'live', route: '#/airport', isNew: true, color: '#2563eb',
   },
   {
     id: 'booth', emoji: '🎤', nameKey: 'place.booth', descKey: 'place.boothD',

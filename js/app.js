@@ -1,21 +1,23 @@
 // 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/verbs)
-import { mountHome } from './screens/home.js?v=20261223-arrival1';
-import { mountMore } from './screens/more.js?v=20261223-arrival1';
-import { mountCreate } from './screens/create.js?v=20261223-arrival1';
-import { mountAdmin } from './screens/admin.js?v=20261223-arrival1';
-import { mountPlay } from './screens/play.js?v=20261223-arrival1';
-import { mountQuizOnly } from './screens/quiz.js?v=20261223-arrival1';
-import { mountVerbs } from './screens/verbs.js?v=20261223-arrival1';
-import { mountScramble } from './screens/scramble.js?v=20261223-arrival1';
-import { mountSpeak } from './screens/speak.js?v=20261223-arrival1';
-import { mountSalon } from './screens/salon.js?v=20261223-arrival1';
-import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261223-arrival1';
-import { mountRestaurant } from './screens/restaurant.js?v=20261223-arrival1';
-import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261223-arrival1';
+import { mountHome } from './screens/home.js?v=20261223-airport1';
+import { mountMore } from './screens/more.js?v=20261223-airport1';
+import { mountCreate } from './screens/create.js?v=20261223-airport1';
+import { mountAdmin } from './screens/admin.js?v=20261223-airport1';
+import { mountPlay } from './screens/play.js?v=20261223-airport1';
+import { mountQuizOnly } from './screens/quiz.js?v=20261223-airport1';
+import { mountVerbs } from './screens/verbs.js?v=20261223-airport1';
+import { mountScramble } from './screens/scramble.js?v=20261223-airport1';
+import { mountSpeak } from './screens/speak.js?v=20261223-airport1';
+import { mountSalon } from './screens/salon.js?v=20261223-airport1';
+import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261223-airport1';
+import { mountRestaurant } from './screens/restaurant.js?v=20261223-airport1';
+import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261223-airport1';
+import { mountAirport } from './screens/airport.js?v=20261223-airport1';
+import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261223-airport1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
-import { initAuth } from './core/auth.js?v=20261223-arrival1';
+import { initAuth } from './core/auth.js?v=20261223-airport1';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
 import * as store from './core/store.js';
 
@@ -37,6 +39,8 @@ function parseHash() {
   if (path.match(/^\/verbs\/?$/)) return { name: 'verbs', query };
   if (path.match(/^\/scramble\/?$/)) return { name: 'scramble', query };
   if (path.match(/^\/speak\/?$/)) return { name: 'speak', query };
+  if (path.match(/^\/airport-broadcast\/?$/)) return { name: 'airport-broadcast', query };
+  if (path.match(/^\/airport\/?$/)) return { name: 'airport', query };
   if (path.match(/^\/restaurant-broadcast\/?$/)) return { name: 'restaurant-broadcast', query };
   if (path.match(/^\/restaurant\/?$/)) return { name: 'restaurant', query };
   if (path.match(/^\/salon-broadcast\/?$/)) return { name: 'salon-broadcast', query };
@@ -116,6 +120,21 @@ function render() {
       // 📺 영어 레스토랑 3D 미로 16:9 실시간 중계화면 (#/restaurant-broadcast)
       document.body.classList.remove('play-mode');
       const inst = mountRestaurantBroadcast(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      return;
+    }
+    else if (route.name === 'airport') {
+      // ✈️ 영어 공항 3D 미로 방탈출 (#/airport · ?mode=battle · ?tournament=1)
+      document.body.classList.add('play-mode');
+      const inst = mountAirport(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      window.__airportPlay = inst;
+      return;
+    }
+    else if (route.name === 'airport-broadcast') {
+      // 📺 영어 공항 3D 미로 16:9 실시간 중계화면 (#/airport-broadcast)
+      document.body.classList.remove('play-mode');
+      const inst = mountAirportBroadcast(root, { rerender, query: route.query });
       cleanup = () => inst.cleanup();
       return;
     }
