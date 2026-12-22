@@ -1,17 +1,19 @@
 // 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/verbs)
-import { mountHome } from './screens/home.js?v=20261222-v60copy';
-import { mountMore } from './screens/more.js?v=20261222-v60copy';
-import { mountCreate } from './screens/create.js?v=20261222-v60copy';
-import { mountAdmin } from './screens/admin.js?v=20261222-v60copy';
-import { mountPlay } from './screens/play.js?v=20261222-v60copy';
-import { mountQuizOnly } from './screens/quiz.js?v=20261222-v60copy';
-import { mountVerbs } from './screens/verbs.js?v=20261222-v60copy';
-import { mountScramble } from './screens/scramble.js?v=20261222-v60copy';
-import { mountSpeak } from './screens/speak.js?v=20261222-v60copy';
+import { mountHome } from './screens/home.js?v=20261222-salon1';
+import { mountMore } from './screens/more.js?v=20261222-salon1';
+import { mountCreate } from './screens/create.js?v=20261222-salon1';
+import { mountAdmin } from './screens/admin.js?v=20261222-salon1';
+import { mountPlay } from './screens/play.js?v=20261222-salon1';
+import { mountQuizOnly } from './screens/quiz.js?v=20261222-salon1';
+import { mountVerbs } from './screens/verbs.js?v=20261222-salon1';
+import { mountScramble } from './screens/scramble.js?v=20261222-salon1';
+import { mountSpeak } from './screens/speak.js?v=20261222-salon1';
+import { mountSalon } from './screens/salon.js?v=20261222-salon1';
+import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261222-salon1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
-import { initAuth } from './core/auth.js?v=20261222-v60copy';
+import { initAuth } from './core/auth.js?v=20261222-salon1';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
 import * as store from './core/store.js';
 
@@ -33,6 +35,8 @@ function parseHash() {
   if (path.match(/^\/verbs\/?$/)) return { name: 'verbs', query };
   if (path.match(/^\/scramble\/?$/)) return { name: 'scramble', query };
   if (path.match(/^\/speak\/?$/)) return { name: 'speak', query };
+  if (path.match(/^\/salon-broadcast\/?$/)) return { name: 'salon-broadcast', query };
+  if (path.match(/^\/salon\/?$/)) return { name: 'salon', query };
   if ((m = path.match(/^\/play\/([A-Za-z0-9_-]+)\/?$/))) return { name: 'play', query, params: { code: m[1] } };
   if (path.match(/^\/play\/?$/)) return { name: 'play', query, params: {} };
   return { name: 'home', query };
@@ -81,6 +85,21 @@ function render() {
     else if (route.name === 'verbs') { document.body.classList.remove('play-mode'); cleanup = mountVerbs(root, { rerender, query: route.query }); return; }
     else if (route.name === 'scramble') { document.body.classList.remove('play-mode'); cleanup = mountScramble(root, { rerender, query: route.query }); return; }
     else if (route.name === 'speak') { document.body.classList.remove('play-mode'); cleanup = mountSpeak(root, { rerender, query: route.query }); return; }
+    else if (route.name === 'salon') {
+      // 💇 영어 헤어샵 3D 미로 방탈출 (#/salon · ?mode=battle · ?tournament=1)
+      document.body.classList.add('play-mode');
+      const inst = mountSalon(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      window.__salonPlay = inst;
+      return;
+    }
+    else if (route.name === 'salon-broadcast') {
+      // 📺 영어 헤어샵 3D 미로 16:9 실시간 중계화면 (#/salon-broadcast)
+      document.body.classList.remove('play-mode');
+      const inst = mountSalonBroadcast(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      return;
+    }
     else { mountHome(root, { rerender }); cleanup = null; }
 
     window.scrollTo({ top: 0, behavior: 'auto' });

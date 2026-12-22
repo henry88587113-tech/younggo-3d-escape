@@ -14,12 +14,12 @@
 import { t, pick, getLang, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-v60copy';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-v60copy';
+import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-salon1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261222-salon1';
 import * as sfx from '../core/sfx.js';
-import { getAuthUser, subscribeAuth, initAuth, signInGoogle, authErrorMessage, preloadGoogleSdk } from '../core/auth.js?v=20261222-v60copy';
-import { fetchVerbCloudDoc, saveVerbCloudDoc } from '../core/verb-account.js?v=20261222-v60copy';
-import { lessonUrl, STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-v60copy';
+import { getAuthUser, subscribeAuth, initAuth, signInGoogle, authErrorMessage, preloadGoogleSdk } from '../core/auth.js?v=20261222-salon1';
+import { fetchVerbCloudDoc, saveVerbCloudDoc } from '../core/verb-account.js?v=20261222-salon1';
+import { lessonUrl, STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-salon1';
 import { toast, openModal, closeModal, copyText, siteBase } from '../core/ui.js';
 import {
   LEVELS, PLACE_KEYS, MISSION_SIZE, dayStr, addDays, readLevel, writeLevel, levelInfo,
@@ -28,9 +28,9 @@ import {
   buildDailyMission, markMissionDone, missionDoneToday,
   completedVerbSet, placeStats, skillPct, speechDiff,
   sharePayload,
-} from '../core/verbs-habit.js?v=20261222-v60copy';
+} from '../core/verbs-habit.js?v=20261222-salon1';
 
-const V = '20261222-v60copy';
+const V = '20261222-salon1';
 // 3단계 온보딩 문구 키 (동적 키 대신 표로 — i18n 감사가 모든 키 존재를 확인합니다)
 const LEVEL_TITLE_KEY = { 1: 'vb.level1Title', 2: 'vb.level2Title', 3: 'vb.level3Title' };
 const LEVEL_DESC_KEY = { 1: 'vb.level1Desc', 2: 'vb.level2Desc', 3: 'vb.level3Desc' };
