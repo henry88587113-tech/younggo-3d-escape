@@ -836,6 +836,10 @@ table.data tr:hover td { background: #f6faff; }
   .cam-ctl { bottom: 112px; }
   .cam-ctl .cam-btn { width: 32px; height: 32px; font-size: 12.5px; }
 }
+/* 📱 20261222-quizctx: 좁은 폰 세로(≤480px) 자판 모드 — 왼쪽 이동 패드·오른쪽 빠른 이동 칩과 바짝 붙거나(긴 언어 라벨) 겹치던 회전 필(◀ 🔄 ▶)을 그 위 줄로 올려 겹침 0 · 간격 확보 (버튼 크기는 그대로) */
+@media (max-width: 480px) and (orientation: portrait) {
+  .play-page.ctrl-keys .cam-ctl { bottom: 214px; }
+}
 
 
 /* ================= 20261221-nav2 — 말문 월드 쌍둥이: 실시간 바닥 화살표 · 거리 네비 · 오답 복습 링크 ================= */

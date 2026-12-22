@@ -10,13 +10,13 @@
 import { t, pick, getLang, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar } from '../three/avatar.js?v=20261222-share1';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-share1';
+import { createAvatar } from '../three/avatar.js?v=20261222-quizctx';
+import { speak, stopSpeak } from '../core/tts.js?v=20261222-quizctx';
 import * as sfx from '../core/sfx.js';
 import { lessonUrl } from '../data/study-links.js';
 import { toast, copyText, siteBase } from '../core/ui.js';
 
-const V = '20261222-share1';
+const V = '20261222-quizctx';
 const K_PROGRESS = 'yg3d_verbs_progress_v1';
 const VERBS_JSON = new URL('../data/verbs.json', import.meta.url).href;
 const SR = (typeof window !== 'undefined') && (window.SpeechRecognition || window.webkitSpeechRecognition);

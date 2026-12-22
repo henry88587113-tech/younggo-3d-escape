@@ -249,6 +249,7 @@ export const DICT = {
   'play.cat.action': ["행동 미션 (Action)", "Action Mission", "行動ミッション (Action)", "动作任务 (Action)", "Nhiệm vụ hành động (Action)", "Misi Aksi (Action)", "Misión de acción (Action)"],
   'play.cat.custom': ["직접 추가 (Custom)", "Custom", "追加問題 (Custom)", "自定义 (Custom)", "Tự thêm (Custom)", "Tambahan (Custom)", "Personalizado (Custom)"],
   'play.quizPickPrompt': ["영어 단어를 고르세요", "Choose the English word", "英語の単語を選びましょう", "请选择英语单词", "Chọn từ tiếng Anh", "Pilih kata bahasa Inggris", "Elige la palabra en inglés"],
+  'play.quizMissionPrompt': ["이 동작을 영어로 고르세요", "Choose the English phrase for this action", "この動作を英語で選びましょう", "请选择这个动作的英语表达", "Chọn cụm từ tiếng Anh cho hành động này", "Pilih frasa bahasa Inggris untuk gerakan ini", "Elige la frase en inglés para esta acción"],
   'play.quizBlankPrompt': ["빈칸에 알맞은 영어를 고르세요", "Choose the best English word for the blank", "空欄に合う英語を選びましょう", "选择括号里合适的英语", "Chọn từ tiếng Anh đúng cho chỗ trống", "Pilih kata bahasa Inggris yang tepat untuk rumpang", "Elige la palabra en inglés correcta para el hueco"],
   'play.quizMeaningPrompt': ["무슨 뜻일까요?", "What does it mean?", "どういう意味？", "是什么意思？", "Nghĩa là gì?", "Apa artinya?", "¿Qué significa?"],
   'play.quizOptions': ["정답을 골라 보세요", "Pick the answer", "答えを選びましょう", "请选择答案", "Chọn đáp án", "Pilih jawaban", "Elige la respuesta"],

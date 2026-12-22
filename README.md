@@ -42,3 +42,12 @@
 - 공용 `js/core/neural-tts.js` 모듈: 메모리 캐시(같은 문장 재요청 0회) · 3초 타임아웃 · 오프라인/오류 시 `window.speechSynthesis` 자동 폴백 · 재생 중 새 호출/중단 시 겹침 0 · 0.75배속은 `rate=-25%` 로 지원
 - 캐시 버스팅 `?v=20261220-tts1`, 서비스워커 `younggo3d-v9-2026-12-20-tts1` (network-first)
 - 이후 `20261220-more4`(SW `younggo3d-v10`): `#/more` 4번째 카드 `🚗 AI 드라이브 · 내비게이션 3D` 추가 + 카운트 배지 `4개`
+
+## 2026-12-22 🎯 미션 ↔ 확인 문제 1:1 맥락 일치 (v=20261222-quizctx · SW `younggo3d-v18`)
+- `js/data/mission-quiz.js` 신설: 미션을 마친 직후 나오는 **확인 문제**가 그 미션과 같은 동작·상황 주제로만 출제됩니다. (기존에는 독립 랜덤 출제라 `1/5 일어서기` 뒤에 `요일: 토요일` 같은 딴 주제 문제가 나오던 문제 수정)
+  - 예: `Stand up` 미션 → `🧍 일어서세요` → 보기 `Stand up / Sit down / Run` · English UI 는 상황 힌트(`You are sitting. Now get on your feet.`)
+  - Beginner 10개 동작 미션 + Intermediate 10개 상황 미션 = 20개 미션 1:1 매핑 · 7개국어(EN 누출 0) · 정답 1개 · 보기 3개 랜덤 셔플
+  - 완료 화면·오답 복습 링크도 `행동 미션 (Action)` 영역으로 집계 (`cat:'action'`)
+- `renderQuiz()` 는 미션 순서와 1:1 로 만든 `round[state.idx]` 만 사용, `nextMission()` 미션 연장 시 확인 문제도 함께 연장
+- 좁은 폰 세로(≤480px) 자판 모드에서 이동 패드·빠른 이동 칩과 바짝 붙거나(긴 언어 라벨) 겹치던 회전 필(◀ 🔄 ▶)을 그 위 줄로 올림 (`bottom: 214px`)
+- i18n 키 `play.quizMissionPrompt` 추가 (7개국어)

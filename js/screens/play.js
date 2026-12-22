@@ -6,16 +6,17 @@ import { createActionRunner } from '../three/action-queue.js';
 import { t, pick, getLang, esc, numUnit } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
+import { buildMissionRound } from '../data/mission-quiz.js?v=20261222-quizctx';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261221-nav2';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261221-nav2';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261221-nav2';
+import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261222-quizctx';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261222-quizctx';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261222-quizctx';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261221-nav2';
+import { speak, stopSpeak } from '../core/tts.js?v=20261222-quizctx';
 import * as store from '../core/store.js';
 import { HUB_URL } from './common.js';
-import { DICT } from '../data/i18n-dict.js?v=20261221-nav2';
-import { studyBackBoxHtml, missedLessonsHtml, missionStudyBoxHtml, studyQuickLinkHtml, resolveLessonKey, lessonUrl, lessonTitle, missionLessonKey } from '../data/study-links.js?v=20261221-nav2';
+import { DICT } from '../data/i18n-dict.js?v=20261222-quizctx';
+import { studyBackBoxHtml, missedLessonsHtml, missionStudyBoxHtml, studyQuickLinkHtml, resolveLessonKey, lessonUrl, lessonTitle, missionLessonKey } from '../data/study-links.js?v=20261222-quizctx';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const CTRL_KEY = 'yg3d_ctrl_mode_v1';
@@ -60,7 +61,8 @@ export function mountPlay(root, { room, onExit }) {
 
   // ---------- 상태 ----------
   let actions = shuffle(getActions(level).slice(0, goal));
-  let round = generateRound({ level, count: goal, lang: getLang(), custom: store.listCustom(), seed: params.seed ?? null });
+  // 🎯 확인 문제(round)는 미션(actions)과 순서·주제가 1:1 로 맞는 문제만 출제한다 (mission-quiz.js · 2026-12-22 quizctx)
+  let round = buildMissionRound(actions, level, getLang(), params.seed ?? null);
   const startedAt = Date.now();
   const state = {
     idx: 0, stamps: 0, score: 0, correct: 0, total: 0, answers: [], missions: [],
@@ -1566,7 +1568,9 @@ export function mountPlay(root, { room, onExit }) {
   // ---------- 영어 확인 문제 ----------
   function renderQuiz() {
     state.phase = 'quiz';
-    const q = round[state.idx % round.length];
+    const curA = actions[state.idx];
+    // 🎯 방금 수행한 미션(curA)과 같은 동작·상황 주제의 확인 문제만 나온다 (독립 랜덤 출제 금지)
+    const q = round[state.idx] || (curA && round.find((x) => x.missionId === curA.id)) || round[state.idx % round.length];
     currentQ = q || null;
     if (!q) { nextMission(); return; }
     const catName = CATEGORY_KEYS[q.cat] ? t(CATEGORY_KEYS[q.cat]) : q.cat;
@@ -1581,7 +1585,7 @@ export function mountPlay(root, { room, onExit }) {
         <span class="pp-step">${state.idx + 1} / ${actions.length} · ${esc(t('play.quizMission'))}</span>
         <span class="pp-emoji">🧩</span>
       </div>
-      <div class="quiz-box" style="margin-top:8px">
+      <div class="quiz-box" style="margin-top:8px" data-qid="${esc(q.id || '')}" data-mission="${esc(q.missionId || (curA && curA.id) || '')}" data-cat="${esc(q.cat || '')}">
         <span class="quiz-cat">${esc(catName)}</span>
         <div class="quiz-prompt">${esc(q.promptText || t(q.promptKey))}</div>
         ${showHtml}
@@ -1630,7 +1634,11 @@ export function mountPlay(root, { room, onExit }) {
     state.idx++;
     if (state.stamps >= goal) { openExit(); return; }
     if (state.idx >= actions.length) {
-      actions = actions.concat(shuffle(getActions(level).filter((a) => !actions.some((b) => b.id === a.id))));
+      const extra = shuffle(getActions(level).filter((a) => !actions.some((b) => b.id === a.id)));
+      if (extra.length) {
+        actions = actions.concat(extra);
+        round = round.concat(buildMissionRound(extra, level, getLang())); // 확인 문제도 미션과 1:1 로 함께 연장
+      }
       if (actions.length <= state.idx) { openExit(); return; }
     }
     renderMission();
@@ -1886,7 +1894,7 @@ export function mountPlay(root, { room, onExit }) {
     review.active = false; review.items = []; review.done = new Set(); review.completed = false;
     stopReviewRecog(); cancelAI(); setAiPill('');
     actions = shuffle(getActions(level).slice(0, goal));
-    round = generateRound({ level, count: goal, lang: getLang(), custom: store.listCustom() });
+    round = buildMissionRound(actions, level, getLang());
     academy.setExitOpen(false);
     exitHint.textContent = t('play.exitLocked');
     exitHint.classList.remove('open');
