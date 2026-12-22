@@ -3,9 +3,9 @@
 // · 실제 구현은 3D 월드 공용 ../core/neural-tts.js 한 곳에 모아 둔다.
 import { speak as neuralSpeak, stopSpeak as neuralStop, ttsAvailable as neuralAvailable } from './neural-tts.js?v=20261221-ctrl4';
 
-export function speak(text, { rate = 0.92, lang = 'en', voice } = {}) {
+export function speak(text, { rate = 0.92, lang = 'en', voice, onEnd, onError } = {}) {
   if (!text) return false;
-  return neuralSpeak(text, { lang, voice, rate });
+  return neuralSpeak(text, { lang, voice, rate, onEnd, onError });
 }
 export function stopSpeak() { neuralStop(); }
 export function ttsAvailable() { return neuralAvailable(); }

@@ -5,8 +5,9 @@ import { PLACES } from '../data/places.js';
 import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
 import { openModal, closeModal } from '../core/ui.js';
 import * as store from '../core/store.js';
-import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261222-scread2';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-scread2';
+import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261222-speak1';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-speak1';
+import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261222-speak1';
 
 export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('yg3d_level') === 'inter' ? 'inter' : 'beginner';
@@ -43,6 +44,22 @@ export function mountHome(root, { rerender }) {
       <div class="hero-scene-tags">
         <span>🏫 Reception Lobby</span><span>☕ Café Zone</span><span>✈️ Airport Zone</span><span>🎤 Speaking Booth</span>
       </div>
+    </section>
+
+    <section class="verb-entry sp-entry" data-testid="sp-entry-section">
+      <div class="verb-entry-glow" aria-hidden="true"></div>
+      <span class="verb-entry-emoji sp-entry-emoji" aria-hidden="true">🎙️</span>
+      <div class="verb-entry-text">
+        <span class="verb-entry-badge">${esc(t('sp.homeBadge'))}</span>
+        <h2>${esc(t('sp.homeTitle'))}</h2>
+        <p>${esc(t('sp.homeDesc'))}</p>
+        <div class="verb-entry-meta">
+          <span class="verb-entry-flow" aria-hidden="true">🎤 → 🗣️ → ✏️ → 📈</span>
+          <span>${esc(t('sp.homeMeta'))}</span>
+          <span id="home-speak-progress" data-testid="sp-home-progress"></span>
+        </div>
+      </div>
+      <a class="btn btn-gold btn-big verb-entry-cta" id="home-speak" href="#/speak" data-testid="sp-entry-btn">${esc(t('sp.homeCta'))}</a>
     </section>
 
     <section class="verb-entry" data-testid="vb-entry-section">
@@ -168,6 +185,17 @@ export function mountHome(root, { rerender }) {
       </div>`).join('');
   }
   renderActions();
+
+  // 🎙️ 한영 입트임 — 말하기 이력이 있으면 홈 카드에 🔥 스트릭 또는 💬 대화 수 배지
+  try {
+    const sh = loadSpeakHistory();
+    const st = currentStreak(sh);
+    const sel = root.querySelector('#home-speak-progress');
+    if (sel) {
+      if (st > 0) sel.textContent = t('vb.streakN', { n: st });
+      else if (sh.conversations > 0) sel.textContent = `💬 ${sh.conversations}`;
+    }
+  } catch (_) {}
 
   root.querySelector('#home-start').addEventListener('click', () => startDemo(level));
   root.querySelector('#home-quiz').addEventListener('click', () => startQuizOnly(level));

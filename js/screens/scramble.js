@@ -5,7 +5,7 @@
 // · 2회 틀림 막힘 방지 규칙:
 //     1회 틀림 → 힌트 1줄 자동 공개(첫 단어 반짝 + He/She -s/-es 규칙 색깔 표시) + 아바타 oops 표정
 //     2회 틀림 → 정답 공개 + 0.75x 듣기 + [👉 따라 누르고 다음으로] (오답 복습 자동 저장)
-// · 🎤 2회 반복 따라 읽기 (20261222-scread2): 조립 성공(또는 정답 따라 누르기 통과) 직후 → 큰 문장 + 🔊 듣기 / 🐢 0.75x + [🎤 따라 읽기] 2회
+// · 🎤 2회 반복 따라 읽기 (20261222-speak1): 조립 성공(또는 정답 따라 누르기 통과) 직후 → 큰 문장 + 🔊 듣기 / 🐢 0.75x + [🎤 따라 읽기] 2회
 //     · 진행 점 ○ ○ → ● ○ → ● ● (0/2 → 1/2 → 2/2) · 1회차 성공 아바타 happy ^ ^ + "한 번 더 읽어 보세요! (1 / 2)"
 //     · 2회차 성공 happy 폴짝 + 폭죽 + "🎉 2번 완주! 정말 잘했어요!" → 0.8초 뒤(또는 [다음 문장 →]) 다음 문장
 //     · 틀리면 speechDiff 색깔 교정 카드 + "조금만 더! 다시 읽어 보세요!" · 2회 실패/마이크 미지원 → [🐢 0.75x 듣고 넘어가기] 폴백 · 하단 [이번엔 건너뛰기 →]
@@ -16,14 +16,14 @@
 import { t, pick, getLang, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-scread2';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-scread2';
+import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261222-speak1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261222-speak1';
 import * as sfx from '../core/sfx.js';
-import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261222-scread2';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-scread2';
+import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261222-speak1';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261222-speak1';
 import { toast, copyText, siteBase } from '../core/ui.js';
 
-const V = '20261222-scread2';
+const V = '20261222-speak1';
 const DATA_URL = new URL('../data/sentence-scramble.json', import.meta.url).href;
 const K_PROGRESS = 'yg3d_scramble_progress_v1';
 
@@ -190,7 +190,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
     sessionDone: [],
     missed: [],           // { id, en, mean, hintNeeded, revealed }
     look: readLookPref() || 'sky',
-    // 🎤 2회 반복 따라 읽기 (20261222-scread2)
+    // 🎤 2회 반복 따라 읽기 (20261222-speak1)
     readOn: false,
     readCount: 0,         // 성공 횟수 0..2
     readTries: 0,         // 실패 횟수 (2회 실패 → 0.75x 듣고 넘어가기 폴백)

@@ -84,3 +84,20 @@
 - **상단 바 잘림 수리**: 문장 나열 플레이 중에는 공통 헤더 고정을 풀고(`body.sc-in-play .topbar{position:static}`) `Lv 1 기초` 상단 바(`.sc-play .sc-top`)를 `position: sticky; top:0; padding-top:8px`로 고정 → 스크롤해도 위쪽이 잘리지 않음. `body{overflow-x:clip}`(지원 브라우저)로 모바일 웹뷰에서도 sticky 동작.
 - **노란 비니 모자 위 머리카락 3점 비침 수리** (`js/three/avatar.js`): 비니 반경 0.345→0.360(+0.015) · 높이 0.112→0.116(+0.004) · z 1.05 · 밴드·폼폼 위치 보정 → 모자 캡 안쪽 앞머리 정점 0 돌출(기하 검사).
 - QA: `/workspace/qa-younggo-scramble-read2.mjs` (`CASE=unit|1|2|3|4|all`, `LIVE=1`) — 로컬·라이브 62/62 PASS · 대표 스크린샷 `downloads/qa-younggo-scramble-read2/`.
+
+## 2026-12-22 🎙️ 한영 입트임 — 한국어·영어 말하기 훈련 + 말하기 성장 이력 (`#/speak` · v=20261222-speak1 · SW `younggo3d-v22-2026-12-22-speak1`)
+- **홈 상단 진입 카드** `🎙️ 한영 입트임 · 영어 말하기 훈련` (`NEW` 배지 · 7개국어) → `#/speak` · 말하기 이력이 있으면 홈 카드에 `🔥 N일 연속!` / `💬 N` 배지
+- **전용 화면 `#/speak`** (`js/screens/speak.js` · `js/core/speak-core.js`) — 말문클릭 3D '한영 입트임'의 영어 쌍둥이
+  - **연습 언어:** 기본 `🇺🇸 English` (영고학원 특성상 영어 우선) · 원탭 `🇺🇸 English / 🇰🇷 한국어` (`yg3d_speak_lang_v1` 기억 · EN UI 에선 `Korean` 으로 표기)
+  - **초보자 기본 속도 `0.8x`** — 원탭 순환 `0.8x → 1.0x → 0.75x → 0.8x` (`yg3d_speak_rate_v1` 기억)
+  - **무료 AI 대화 + 말로 바로 교정:** 기존 무료 `younggo-voice-api /api/tutor` (`tier:'free'` · `outputMode:'canonical'`) + 성우 TTS `younggo-voice-api/api/tts` (실패 시 무료 `speechSynthesis` 폴백 · `js/core/tts.js` 가 `onEnd/onError` 전달)
+    - 프롬프트: *"비난 없이 한 번만 바른 표현으로 교정 + 짧은 1문장 질문 (1~2문장 이내)"* — `correction{original,corrected,issues,hasIssues}` · `reply` · `nextQuestion` 활용
+    - `🎤 말하기`(SpeechRecognition · `en-US`/`ko-KR`) + 키보드 입력(보내기) 둘 다 지원 · 추천 문장 칩 1탭
+  - **📈 말하기 성장 이력 카드(핵심):** `localStorage yg3d_speak_history_v1` (로그인 없이 이 기기에 저장 · 안내 1줄)
+    - **누적 대화 횟수** · **내가 말한 문장 수** · **오늘 말한 수** · **연속 말하기 일수(스트릭 · 오늘/어제 기준 유지)**
+    - **📝 AI가 고쳐 준 표현 복습 노트** (최근 20건: `내가 한 말` → `자연스러운 표현` + **`🔊 0.75x 다시 듣기`**)
+    - **`📚 내 공부 이력 (영고)`** (`speak-young-go/#/dashboard`) 직행 링크 · **`[📤 친구에게 공유하기]`** (`?from=share#/speak` 유입 배너)
+  - **🚗 운전·산책할 땐 단독 앱 →** (`https://henry88587113-tech.github.io/drive-tikitaka/?from=younggo3d`)
+  - 제자리 Chibi 아바타 3D 무대(WebGL 실패 시 2D 폴백 · 말하는 중/듣는 중/행복/교정 표정) · `🔄 새 대화`(말풍선만 초기화, 이력 유지) · 7개국어(EN 화면 한글 누출 0)
+- **기존 화면·게임 무변경:** `#/verbs` · `#/scramble` · 방탈출 로직은 그대로 (버전 쿼리만 `?v=20261222-speak1` 로 갱신)
+- QA: `/workspace/qa-younggo-speak.mjs` (`CASE=unit|1|2|3|4|5|all`, `LIVE=1`) — 로컬 55/55 PASS · 대표 스크린샷 `downloads/qa-speak-in-worlds/younggo_speak_390.png`
