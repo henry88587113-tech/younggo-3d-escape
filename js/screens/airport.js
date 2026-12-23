@@ -8,24 +8,24 @@
 // · 혼자 연습 모드: [🚶 자동 이동] (BFS 웨이포인트 · 벽 관통 0 · 문제는 직접!) / 배틀 모드(?mode=battle · ?tournament=1): 자동 이동 숨김·차단 · 문제당 20초
 // · 같은 브라우저 0.1초 실시간 중계: js/core/airport-live.js → #/airport-broadcast
 import { createEngine, makeTextureLoader, attachOrbit, THREE, canvasTex, labelSprite } from '../three/engine.js';
-import { buildAirport } from '../three/airport.js?v=20261223-airport1';
-import { createAvatar } from '../three/avatar.js?v=20261223-airport1';
+import { buildAirport } from '../three/airport.js?v=20261223-tikitaka1';
+import { createAvatar } from '../three/avatar.js?v=20261223-tikitaka1';
 import {
   MAZE, DOORS, DOOR_OPENING, APPROACH_RADIUS, START_CELL, ZONE_EMOJI,
   QUIZZES, quizForDoor, quizByNo, quizzesForDoor, doorByN, cellCenter, worldToCell, zoneAtWorld, zoneAt,
   computeCollisionBoxes, doorCollisionBox, routeToDoor, findCellPath, nextLockedDoor,
   st, pickLang, SCORE_RULES, BATTLE_SECONDS, SOFT_HINT_MS, isTypingCorrect, normalizeEnAnswer,
   shuffleArr, fmtClock, AIRPORT_I18N, QUESTIONS_PER_DOOR, TOTAL_QUESTIONS, MAX_SCORE,
-} from '../data/airport.js?v=20261223-airport1';
+} from '../data/airport.js?v=20261223-tikitaka1';
 import { t, esc, getLang, setLang, LANGS } from '../core/i18n.js';
 import { openModal, closeModal, toast } from '../core/ui.js';
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261223-airport1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261223-tikitaka1';
 import * as store from '../core/store.js';
-import { publishLive } from '../core/airport-live.js?v=20261223-airport1';
-import { drawAirportMap } from '../core/airport-map.js?v=20261223-airport1';
-import { HUB_URL } from './common.js?v=20261223-airport1';
+import { publishLive } from '../core/airport-live.js?v=20261223-tikitaka1';
+import { drawAirportMap } from '../core/airport-map.js?v=20261223-tikitaka1';
+import { HUB_URL } from './common.js?v=20261223-tikitaka1';
 
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const AV_R = 0.24; // 아바타 충돌 반지름

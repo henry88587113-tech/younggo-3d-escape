@@ -2,7 +2,7 @@
 //  · 데이터: 15문제(5게이트×3) · 미니게임 5종 각 3문제 · 정답 1개 · 7개국어(비한국어 한글 누출 0)
 //  · 화면: 도착 초록불 CTA(#sal-arrive-cta) · 0.75x 듣기 · 완료 화면 와디즈 배너 + #/speak + 다음 미션 링크
 //  · 중계: #/airport-broadcast · AI 관전 데모 1460점 · BroadcastChannel/live 채널 이름
-//  · 등록: app.js 라우터 · places.js airport live/route/isNew · home NEW 카드 · sw.js v29 airport1 · ?v=20261223-airport1
+//  · 등록: app.js 라우터 · places.js airport live/route/isNew · home NEW 카드 · sw.js v29 airport1 · ?v=20261223-tikitaka1
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -12,7 +12,7 @@ const ROOT = path.resolve(HERE, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const b64 = (s) => 'data:text/javascript;base64,' + Buffer.from(s, 'utf8').toString('base64');
 const HANGUL = /[\uac00-\ud7a3]/;
-const V = '20261223-airport1';
+const V = '20261223-tikitaka1';
 
 let pass = 0; const fails = [];
 function check(name, ok, detail = '') {
@@ -111,7 +111,7 @@ check('i18n-dict: place.airport 새 이름 (영어 공항 3D 미로)', DICT['pla
 const css = read('css/style.css');
 check('css: .ap-entry 홈 카드 · .arrive-cta · at-door 패드 숨김 · quiz-focus', css.includes('.verb-entry.ap-entry {') && css.includes('.arrive-cta {') && css.includes('.sal-page.at-door .sal-pad { display: none; }') && css.includes('.sal-panel.sal-quiz-focus {'));
 const sw = read('sw.js');
-check("sw.js VERSION = younggo3d-v29-2026-12-23-airport1", sw.includes("'younggo3d-v29-2026-12-23-airport1'") && sw.includes(`const V = '${V}'`));
+check("sw.js VERSION = younggo3d-v30-2026-12-23-tikitaka1", sw.includes("'younggo3d-v30-2026-12-23-tikitaka1'") && sw.includes(`const V = '${V}'`));
 check('sw.js CORE: 공항 6개 파일 등록', ['js/data/airport.js', 'js/core/airport-live.js', 'js/core/airport-map.js', 'js/three/airport.js', 'js/screens/airport.js', 'js/screens/airport-broadcast.js'].every((f) => sw.includes('`./' + f + '?v=${V}`')));
 const html = read('index.html');
 check(`index.html: style.css?v=${V} · app.js?v=${V}`, html.includes(`style.css?v=${V}`) && html.includes(`app.js?v=${V}`));

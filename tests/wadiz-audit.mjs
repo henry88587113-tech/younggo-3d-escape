@@ -60,14 +60,14 @@ check('home.js: 히어로 </section> 바로 뒤 홈 배너', /<\/section>\s*\n\s
 
 // ---------- 4) 버전 · SW · CSS ----------
 const sw = read('sw.js');
-check("sw.js VERSION = younggo3d-v29-2026-12-23-airport1", sw.includes("'younggo3d-v29-2026-12-23-airport1'") && sw.includes("const V = '20261223-airport1'"));
+check("sw.js VERSION = younggo3d-v30-2026-12-23-tikitaka1", sw.includes("'younggo3d-v30-2026-12-23-tikitaka1'") && sw.includes("const V = '20261223-tikitaka1'"));
 check('sw.js CORE: wadiz-banner.js?v=${V}', sw.includes('`./js/core/wadiz-banner.js?v=${V}`'));
 const html = read('index.html');
-check('index.html: style/app arrival1', html.includes('style.css?v=20261223-airport1') && html.includes('app.js?v=20261223-airport1'));
+check('index.html: style/app arrival1', html.includes('style.css?v=20261223-tikitaka1') && html.includes('app.js?v=20261223-tikitaka1'));
 const css = read('css/style.css');
 check('css: .wadiz-banner 스타일', css.includes('.wadiz-banner {') && css.includes('.wadiz-banner.wadiz-home') && css.includes('linear-gradient(135deg, #ff5b3d'));
 const app = read('js/app.js');
-check('app.js: 바뀐 화면 5개 arrival1 버전', ['home', 'verbs', 'salon', 'restaurant', 'scramble'].every((x) => app.includes(`screens/${x}.js?v=20261223-airport1`)));
+check('app.js: 바뀐 화면 5개 arrival1 버전', ['home', 'verbs', 'salon', 'restaurant', 'scramble'].every((x) => app.includes(`screens/${x}.js?v=20261223-tikitaka1`)));
 
 if (fails.length) {
   console.error(`WADIZ AUDIT: PASS ${pass} · FAIL ${fails.length}`);

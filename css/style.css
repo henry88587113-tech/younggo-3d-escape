@@ -2083,7 +2083,7 @@ body.sc-in-play .topbar { position: static; }
   .wadiz-banner.wadiz-home { font-size: 12.5px; }
 }
 
-/* ================= 🎯 20261223-airport1 — 초1 직관 도착 화면: 도착 초록불 CTA · 모바일 컨트롤 정리 ================= */
+/* ================= 🎯 20261223-tikitaka1 — 초1 직관 도착 화면: 도착 초록불 CTA · 모바일 컨트롤 정리 ================= */
 /* 도착하면 화면 아래 큰 초록 버튼 1개: "🙋 \"손 들기\" 문제 풀기 →" (1탭 → 말하기 단계 패널/선택지 바로 열기) */
 .arrive-cta { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 14; display: inline-flex; align-items: center; justify-content: center; gap: 10px; max-width: min(92%, 480px); min-height: 58px; padding: 8px 24px 8px 10px; border: 3px solid #ffffff; border-radius: 999px; background: linear-gradient(135deg, #8dffc4, #2ed58f); color: #05301c; font-weight: 900; font-size: 19px; letter-spacing: -.2px; line-height: 1.2; white-space: nowrap; cursor: pointer; box-shadow: 0 10px 26px rgba(16, 163, 102, .5), 0 0 0 4px rgba(141, 255, 196, .35); animation: arriveGlow 1.15s ease-in-out infinite; }
 .arrive-cta[hidden] { display: none !important; }
@@ -2142,7 +2142,7 @@ body.sc-in-play .topbar { position: static; }
   .play-page.ctrl-keys .quick-chips { bottom: 100px; }
 }
 
-/* ================= ✈️ 20261223-airport1 — 공항 3D 미로: 홈 NEW 카드 · 도착 초록불 CTA · 완료 링크 ================= */
+/* ================= ✈️ 20261223-tikitaka1 — 공항 3D 미로: 홈 NEW 카드 · 도착 초록불 CTA · 완료 링크 ================= */
 /* 홈 NEW 카드 — ✈️ 영어 공항 3D 미로 */
 .verb-entry.ap-entry { border-color: #9ccdf5; background: linear-gradient(135deg, #f2f9ff 0%, #dceeff 52%, #c4e3ff 100%); box-shadow: 0 12px 30px rgba(37, 99, 235, .16); }
 .verb-entry.ap-entry .verb-entry-emoji { background: linear-gradient(145deg, #55a8f0, #1d4ed8); box-shadow: 0 10px 22px rgba(37, 99, 235, .35); }
