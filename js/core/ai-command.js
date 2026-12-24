@@ -191,6 +191,9 @@ export function cancelAI() {
  * 실제로 /api/tutor 를 호출해 자유 문장을 명령으로 바꾼다.
  * @returns {Promise<{ok:boolean, actions?:object[], reply?:string, latencyMs:number, reason?:string, provider?:string, model?:string}>}
  */
+function reportAiBlock(code, message) {
+  try { if (typeof window !== 'undefined' && typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: 'tikitaka', code: code || '', message: message || '' }); } catch (_) {}
+}
 export async function requestAI(text, spec, opts = {}) {
   const clean = String(text || '').trim().slice(0, MAX_TEXT);
   const started = (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -211,16 +214,18 @@ export async function requestAI(text, spec, opts = {}) {
       }),
     });
     const latencyMs = elapsed();
-    if (!res.ok) return { ok: false, reason: `http_${res.status}`, latencyMs };
+    if (!res.ok) { reportAiBlock(`http_${res.status}`, 'AI 명령 도우미 응답 실패'); return { ok: false, reason: `http_${res.status}`, latencyMs }; }
     const body = await res.json().catch(() => null);
-    if (!body || body.ok === false) return { ok: false, reason: (body && body.error && body.error.code) || 'degraded', latencyMs };
+    if (!body || body.ok === false) { const rs = (body && body.error && body.error.code) || 'degraded'; reportAiBlock(rs, 'AI 명령 도우미 응답 오류'); return { ok: false, reason: rs, latencyMs }; }
     const parsed = extractJson(body);
-    if (!parsed) return { ok: false, reason: 'parse', latencyMs };
+    if (!parsed) { reportAiBlock('parse', 'AI 명령 도우미 응답 해석 실패'); return { ok: false, reason: 'parse', latencyMs }; }
     const actions = sanitizeActions(parsed.actions, spec);
     const reply = sanitizeReply(parsed.reply || body.reply || '');
     return { ok: true, actions, reply, latencyMs, provider: body.provider || '', model: body.model || '' };
   } catch (e) {
-    return { ok: false, reason: e && e.name === 'AbortError' ? 'timeout' : 'network', latencyMs: elapsed() };
+    const rs = e && e.name === 'AbortError' ? 'timeout' : 'network';
+    reportAiBlock(rs, 'AI 명령 도우미 연결 실패');
+    return { ok: false, reason: rs, latencyMs: elapsed() };
   } finally {
     if (timer) clearTimeout(timer);
     if (activeCtrl === ctrl) activeCtrl = null;

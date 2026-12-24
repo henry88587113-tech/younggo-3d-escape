@@ -10,8 +10,16 @@ const K_DEMO = 'yg3d_demo_mode_v1';
 function read(key, fallback) {
   try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; }
 }
-function write(key, val) {
-  try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { console.warn('[store]', e); return false; }
+function reportBlock(action, code, message) {
+  try { if (typeof window !== 'undefined' && typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: action, code: code, message: message }); } catch (_) {}
+}
+function write(key, val, action) {
+  try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) {
+    console.warn('[store]', e);
+    // 🚨 조용한 저장 실패(localStorage 용량 초과·차단) 신고 — 관제탑 「사용자 실시간 막힘」(개인정보 0)
+    reportBlock(action || 'score_save', (e && e.name === 'QuotaExceededError') ? 'storage-full' : 'storage-write-failed', '학습 기록·방 저장 실패 (' + key + ')');
+    return false;
+  }
 }
 
 // ---------- 이름 ----------
@@ -34,7 +42,7 @@ export function makeCode() {
 export function saveRoom(room) {
   const rooms = listRooms().filter((r) => r.code !== room.code);
   rooms.unshift(room);
-  write(K_ROOMS, rooms.slice(0, 60));
+  write(K_ROOMS, rooms.slice(0, 60), 'room_create');
   return room;
 }
 export function deleteRoom(code) {
@@ -56,7 +64,7 @@ export function listPlays() {
 export function savePlay(play) {
   const all = realPlays();
   all.unshift(play);
-  write(K_PLAYS, all.slice(0, 1500));
+  write(K_PLAYS, all.slice(0, 1500), 'score_save');
   return play;
 }
 export function clearAll() { write(K_PLAYS, []); write(K_ROOMS, []); write(K_CUSTOM, []); setDemoOn(false); }

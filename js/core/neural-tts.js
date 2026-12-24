@@ -335,6 +335,7 @@ function fallbackSpeak(text, voice, rate, state, opts) {
     const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
       if (current === state) current = null;
+      try { if (typeof window !== 'undefined' && typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: 'voice', code: 'tts-unavailable', message: '음성 재생 실패(성우+브라우저 모두 사용 불가)' }); } catch (_) {}
       try { opts.onError && opts.onError(new Error('tts_unavailable')); } catch (_) {}
       return false;
     }
@@ -367,6 +368,7 @@ function fallbackSpeak(text, voice, rate, state, opts) {
       if (state.cancelled || current !== state) return;
       state.playing = false;
       current = null;
+      try { if (typeof window !== 'undefined' && typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: 'voice', code: (e && e.error) || 'speech_error', message: '음성 재생 실패(브라우저 폴백)' }); } catch (_) {}
       try { opts.onError && opts.onError(new Error((e && e.error) || 'speech_error')); } catch (_) {}
     };
     synth.speak(u);

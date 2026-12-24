@@ -6,17 +6,17 @@ import { createActionRunner } from '../three/action-queue.js';
 import { t, pick, getLang, esc, numUnit } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
-import { buildMissionRound } from '../data/mission-quiz.js?v=20261223-tikitaka1';
+import { buildMissionRound } from '../data/mission-quiz.js?v=20261224-userblock1';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261223-tikitaka1';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261223-tikitaka1';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261223-tikitaka1';
+import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261224-userblock1';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261224-userblock1';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261224-userblock1';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261223-tikitaka1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261224-userblock1';
 import * as store from '../core/store.js';
 import { HUB_URL } from './common.js';
-import { DICT } from '../data/i18n-dict.js?v=20261223-tikitaka1';
-import { studyBackBoxHtml, missedLessonsHtml, missionStudyBoxHtml, studyQuickLinkHtml, resolveLessonKey, lessonUrl, lessonTitle, missionLessonKey, STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261223-tikitaka1';
+import { DICT } from '../data/i18n-dict.js?v=20261224-userblock1';
+import { studyBackBoxHtml, missedLessonsHtml, missionStudyBoxHtml, studyQuickLinkHtml, resolveLessonKey, lessonUrl, lessonTitle, missionLessonKey, STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261224-userblock1';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const CTRL_KEY = 'yg3d_ctrl_mode_v1';
@@ -995,6 +995,8 @@ export function mountPlay(root, { room, onExit }) {
         const mb = panel.querySelector('#pg-mic');
         if (mb) { mb.classList.remove('listening'); mb.textContent = t('play.mic'); }
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+
+          try { if (typeof window !== 'undefined' && typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: 'mic', code: 'not-allowed', message: '마이크 권한 거부/차단 (' + e.error + ')' }); } catch (_) {}
           toast(t('play.noSpeech'));
           showFallback();
         } else if (e.error === 'no-speech') {
@@ -1098,7 +1100,9 @@ export function mountPlay(root, { room, onExit }) {
       };
       cmdRecog.onerror = (e) => {
         resetCmdMic();
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { toast(t('play.noSpeech')); flashCommandChips(); }
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+
+          try { if (typeof window !== 'undefined' && typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: 'mic', code: 'not-allowed', message: '마이크 권한 거부/차단 (' + e.error + ')' }); } catch (_) {} toast(t('play.noSpeech')); flashCommandChips(); }
         else if (e.error === 'no-speech') { setBubble(t('play.tryAgain')); }
       };
       cmdRecog.onend = () => { resetCmdMic(); };
@@ -1556,6 +1560,8 @@ export function mountPlay(root, { room, onExit }) {
           st.textContent = t('shadow.tryAgain');
           const skip = panel.querySelector('#pg-shadow-skip'); if (skip) { skip.hidden = shadow.tries < 2; if (!skip.hidden) { try { skip.scrollIntoView({ block: 'nearest' }); } catch (_) {} } }
         } else if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) {
+
+          try { if (typeof window !== 'undefined' && typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: 'mic', code: 'not-allowed', message: '마이크 권한 거부/차단 (' + e.error + ')' }); } catch (_) {}
           st.textContent = t('play.noSpeech');
         }
       };
