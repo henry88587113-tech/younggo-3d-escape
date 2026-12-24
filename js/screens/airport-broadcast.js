@@ -5,11 +5,11 @@
 import {
   MAZE, DOORS, DOOR_OPENING, START_CELL, QUIZZES, quizForDoor, quizByNo, doorByN, cellCenter,
   routeToDoor, st, fmtClock, SCORE_RULES, QUESTIONS_PER_DOOR, TOTAL_QUESTIONS,
-} from '../data/airport.js?v=20261224-userblock1';
+} from '../data/airport.js?v=20261224-ubfix1';
 import { t, esc, getLang } from '../core/i18n.js';
-import { readLive, subscribeLive } from '../core/airport-live.js?v=20261224-userblock1';
-import { drawAirportMap } from '../core/airport-map.js?v=20261224-userblock1';
-import { HUB_URL } from './common.js?v=20261224-userblock1';
+import { readLive, subscribeLive } from '../core/airport-live.js?v=20261224-ubfix1';
+import { drawAirportMap } from '../core/airport-map.js?v=20261224-ubfix1';
+import { HUB_URL } from './common.js?v=20261224-ubfix1';
 
 // 관전 데모 점수 — 15문제(문당 3문제). 문 3의 두 번째 문제(8번)에서만 힌트 사용 → +60, 나머지 +100 = 1460
 const DEMO_PTS = [100, 100, 100, 100, 100, 100, 100, 60, 100, 100, 100, 100, 100, 100, 100];
