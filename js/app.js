@@ -1,25 +1,26 @@
 // 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/verbs)
-import { mountHome } from './screens/home.js?v=20261225-natural1';
-import { mountMore } from './screens/more.js?v=20261225-natural1';
-import { mountCreate } from './screens/create.js?v=20261225-natural1';
-import { mountAdmin } from './screens/admin.js?v=20261225-natural1';
-import { mountPlay } from './screens/play.js?v=20261225-natural1';
-import { mountQuizOnly } from './screens/quiz.js?v=20261225-natural1';
-import { mountVerbs } from './screens/verbs.js?v=20261225-natural1';
-import { mountScramble } from './screens/scramble.js?v=20261225-natural1';
-import { mountSpeak } from './screens/speak.js?v=20261225-natural1';
-import { mountSalon } from './screens/salon.js?v=20261225-natural1';
-import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261225-natural1';
-import { mountRestaurant } from './screens/restaurant.js?v=20261225-natural1';
-import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261225-natural1';
-import { mountAirport } from './screens/airport.js?v=20261225-natural1';
-import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261225-natural1';
+import { mountHome } from './screens/home.js?v=20261226-tutorial1';
+import { mountMore } from './screens/more.js?v=20261226-tutorial1';
+import { mountCreate } from './screens/create.js?v=20261226-tutorial1';
+import { mountAdmin } from './screens/admin.js?v=20261226-tutorial1';
+import { mountPlay } from './screens/play.js?v=20261226-tutorial1';
+import { mountQuizOnly } from './screens/quiz.js?v=20261226-tutorial1';
+import { mountVerbs } from './screens/verbs.js?v=20261226-tutorial1';
+import { mountScramble } from './screens/scramble.js?v=20261226-tutorial1';
+import { mountSpeak } from './screens/speak.js?v=20261226-tutorial1';
+import { mountSalon } from './screens/salon.js?v=20261226-tutorial1';
+import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261226-tutorial1';
+import { mountRestaurant } from './screens/restaurant.js?v=20261226-tutorial1';
+import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261226-tutorial1';
+import { mountAirport } from './screens/airport.js?v=20261226-tutorial1';
+import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261226-tutorial1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
-import { initAuth } from './core/auth.js?v=20261225-natural1';
+import { initAuth } from './core/auth.js?v=20261226-tutorial1';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
 import * as store from './core/store.js';
+import * as tutorial from './core/tutorial-overlay.js?v=20261226-tutorial1';
 
 const root = document.getElementById('app');
 let cleanup = null;
@@ -50,9 +51,22 @@ function parseHash() {
   return { name: 'home', query };
 }
 
+// 🎮 인터랙티브 튜토리얼 — 라우트 화면이 열리면 [?] 버튼을 달고, 처음 1번만 자동 표시한다.
+//    live(실시간 대결·멀티 방)면 자동 표시 OFF — [?] 버튼으로만 수동 열람.
+function armTutorial(key, { live = false, ready = null, delay = 350 } = {}) {
+  try {
+    tutorial.setTutorialLang(() => getLang());
+    tutorial.mountHelpButton();
+    tutorial.setTutorialCurrentKey(key);
+    tutorial.maybeAutoShowTutorial(key, { live, ready, delay });
+  } catch (e) { console.warn('[tutorial]', e && e.message); }
+}
+const isBattleQuery = (q) => !!(q && (q.mode === 'battle' || q.mode === 'tournament' || q.tournament === '1' || q.tournament === 'true'));
+
 function render() {
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
   try { closeModal(); } catch (_) {}
+  try { tutorial.closeTutorial(); tutorial.setTutorialCurrentKey(''); } catch (_) {}
   document.body.classList.remove('play-mode');
   const route = parseHash();
   current = route;
@@ -83,26 +97,29 @@ function render() {
         const inst = mountQuizOnly(root, { room, onExit: () => { location.hash = '#/'; } });
         cleanup = () => inst.cleanup();
         window.__ygPlay = inst;
+        armTutorial('quiz', { ready: () => !!root.querySelector('#qz-opts') });
         return;
       }
       const inst = mountPlay(root, { room, onExit: () => { location.hash = '#/'; } });
       cleanup = () => inst.cleanup();
       window.__ygPlay = inst;
+      armTutorial('play', { live: !!(room.people && room.people !== 'solo') || isBattleQuery(route.query) || !!(route.query.people && route.query.people !== 'solo'), ready: () => !!root.querySelector('#pg-canvas') });
       return;
     }
 
     if (route.name === 'more') { mountMore(root, { rerender }); cleanup = null; }
     else if (route.name === 'create') { mountCreate(root, { rerender }); cleanup = null; }
     else if (route.name === 'admin') { mountAdmin(root, { rerender }); cleanup = null; }
-    else if (route.name === 'verbs') { document.body.classList.remove('play-mode'); cleanup = mountVerbs(root, { rerender, query: route.query }); return; }
-    else if (route.name === 'scramble') { document.body.classList.remove('play-mode'); cleanup = mountScramble(root, { rerender, query: route.query }); return; }
-    else if (route.name === 'speak') { document.body.classList.remove('play-mode'); cleanup = mountSpeak(root, { rerender, query: route.query }); return; }
+    else if (route.name === 'verbs') { document.body.classList.remove('play-mode'); cleanup = mountVerbs(root, { rerender, query: route.query }); armTutorial('verbs', { ready: () => { const p = root.querySelector('#vb-play'); return !!p && !p.hidden; } }); return; }
+    else if (route.name === 'scramble') { document.body.classList.remove('play-mode'); cleanup = mountScramble(root, { rerender, query: route.query }); armTutorial('scramble'); return; }
+    else if (route.name === 'speak') { document.body.classList.remove('play-mode'); cleanup = mountSpeak(root, { rerender, query: route.query }); armTutorial('speak', { ready: () => !!root.querySelector('#sp-chips') }); return; }
     else if (route.name === 'salon') {
       // 💇 영어 헤어샵 3D 미로 방탈출 (#/salon · ?mode=battle · ?tournament=1)
       document.body.classList.add('play-mode');
       const inst = mountSalon(root, { rerender, query: route.query });
       cleanup = () => inst.cleanup();
       window.__salonPlay = inst;
+      armTutorial('salon', { live: isBattleQuery(route.query), ready: () => !!root.querySelector('#sal-pad') });
       return;
     }
     else if (route.name === 'salon-broadcast') {
@@ -118,6 +135,7 @@ function render() {
       const inst = mountRestaurant(root, { rerender, query: route.query });
       cleanup = () => inst.cleanup();
       window.__restaurantPlay = inst;
+      armTutorial('restaurant', { live: isBattleQuery(route.query), ready: () => !!root.querySelector('#sal-pad') });
       return;
     }
     else if (route.name === 'restaurant-broadcast') {
@@ -133,6 +151,7 @@ function render() {
       const inst = mountAirport(root, { rerender, query: route.query });
       cleanup = () => inst.cleanup();
       window.__airportPlay = inst;
+      armTutorial('airport', { live: isBattleQuery(route.query), ready: () => !!root.querySelector('#sal-pad') });
       return;
     }
     else if (route.name === 'airport-broadcast') {
@@ -173,6 +192,7 @@ function render() {
 }
 
 window.addEventListener('hashchange', render);
+window.__ygTutorial = tutorial; // QA·디버그용 (튜토리얼 모듈)
 render();
 
 // 부트 로딩 숨김

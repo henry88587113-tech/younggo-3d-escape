@@ -2,7 +2,7 @@
 import { t, esc, getLang, numUnit } from '../core/i18n.js';
 import { openModal, closeModal, fmtTime } from '../core/ui.js';
 import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
-import { studyBackBoxHtml, missedLessonsHtml, resolveLessonKey } from '../data/study-links.js?v=20261225-natural1';
+import { studyBackBoxHtml, missedLessonsHtml, resolveLessonKey } from '../data/study-links.js?v=20261226-tutorial1';
 import * as sfx from '../core/sfx.js';
 import * as store from '../core/store.js';
 
