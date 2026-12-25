@@ -18,7 +18,7 @@
  *   · 12/19 대회 문서(6b1656b5a577e5fc7dee2f4e) 등 서비스 데이터는 읽지도 쓰지도 않음
  *
  * 사용법 (index.html)
- *   <script defer src="./js/core/error-reporter.js?v=20261226-tutorial1" data-bmn-site="playon3d" data-bmn-label="PLAY ON 3D"></script>
+ *   <script defer src="./js/core/error-reporter.js?v=20261226-gostop1" data-bmn-site="playon3d" data-bmn-label="PLAY ON 3D"></script>
  */
 (function () {
   'use strict';

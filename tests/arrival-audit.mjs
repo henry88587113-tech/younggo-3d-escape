@@ -12,7 +12,7 @@ const ROOT = path.resolve(HERE, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const b64 = (s) => 'data:text/javascript;base64,' + Buffer.from(s, 'utf8').toString('base64');
 const HANGUL = /[\uac00-\ud7a3]/;
-const V = '20261226-tutorial1';
+const V = '20261226-gostop1';
 
 let pass = 0; const fails = [];
 function check(name, ok, detail = '') {
@@ -59,7 +59,7 @@ check('css: 말로 모드 CTA는 음성 바 위(bottom: 62px)', css.includes('.p
 
 // ---------- 4) 버전 · SW ----------
 const sw = read('sw.js');
-check("sw.js VERSION = younggo3d-v34-2026-12-26-tutorial1", sw.includes("'younggo3d-v34-2026-12-26-tutorial1'") && sw.includes(`const V = '${V}'`));
+check("sw.js VERSION = younggo3d-v35-2026-12-26-gostop1", sw.includes("'younggo3d-v35-2026-12-26-gostop1'") && sw.includes(`const V = '${V}'`));
 const html = read('index.html');
 check(`index.html: style/app ${V}`, html.includes(`style.css?v=${V}`) && html.includes(`app.js?v=${V}`));
 const app = read('js/app.js');

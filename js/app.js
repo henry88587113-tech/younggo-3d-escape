@@ -1,26 +1,26 @@
 // 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/verbs)
-import { mountHome } from './screens/home.js?v=20261226-tutorial1';
-import { mountMore } from './screens/more.js?v=20261226-tutorial1';
-import { mountCreate } from './screens/create.js?v=20261226-tutorial1';
-import { mountAdmin } from './screens/admin.js?v=20261226-tutorial1';
-import { mountPlay } from './screens/play.js?v=20261226-tutorial1';
-import { mountQuizOnly } from './screens/quiz.js?v=20261226-tutorial1';
-import { mountVerbs } from './screens/verbs.js?v=20261226-tutorial1';
-import { mountScramble } from './screens/scramble.js?v=20261226-tutorial1';
-import { mountSpeak } from './screens/speak.js?v=20261226-tutorial1';
-import { mountSalon } from './screens/salon.js?v=20261226-tutorial1';
-import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261226-tutorial1';
-import { mountRestaurant } from './screens/restaurant.js?v=20261226-tutorial1';
-import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261226-tutorial1';
-import { mountAirport } from './screens/airport.js?v=20261226-tutorial1';
-import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261226-tutorial1';
+import { mountHome } from './screens/home.js?v=20261226-gostop1';
+import { mountMore } from './screens/more.js?v=20261226-gostop1';
+import { mountCreate } from './screens/create.js?v=20261226-gostop1';
+import { mountAdmin } from './screens/admin.js?v=20261226-gostop1';
+import { mountPlay } from './screens/play.js?v=20261226-gostop1';
+import { mountQuizOnly } from './screens/quiz.js?v=20261226-gostop1';
+import { mountVerbs } from './screens/verbs.js?v=20261226-gostop1';
+import { mountScramble } from './screens/scramble.js?v=20261226-gostop1';
+import { mountSpeak } from './screens/speak.js?v=20261226-gostop1';
+import { mountSalon } from './screens/salon.js?v=20261226-gostop1';
+import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261226-gostop1';
+import { mountRestaurant } from './screens/restaurant.js?v=20261226-gostop1';
+import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261226-gostop1';
+import { mountAirport } from './screens/airport.js?v=20261226-gostop1';
+import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261226-gostop1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
-import { initAuth } from './core/auth.js?v=20261226-tutorial1';
+import { initAuth } from './core/auth.js?v=20261226-gostop1';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
 import * as store from './core/store.js';
-import * as tutorial from './core/tutorial-overlay.js?v=20261226-tutorial1';
+import * as tutorial from './core/tutorial-overlay.js?v=20261226-gostop1';
 
 const root = document.getElementById('app');
 let cleanup = null;
@@ -194,6 +194,21 @@ function render() {
 window.addEventListener('hashchange', render);
 window.__ygTutorial = tutorial; // QA·디버그용 (튜토리얼 모듈)
 render();
+
+// 🌐 2026-12-26 gostop1: PLAY ON 3D 허브로 돌아가는 링크(← PLAY ON 3D)에 지금 화면 언어를 붙여 보낸다.
+//   → 허브도 사용자가 고른 언어 그대로 열린다 (허브 ↔ 하위 3D 월드 언어 동기화).
+try {
+  document.addEventListener('click', (ev) => {
+    const t = ev.target;
+    const a = t && t.closest ? t.closest('a[href*="playon-3d"]') : null;
+    if (!a) return;
+    try {
+      const u = new URL(a.getAttribute('href'), location.href);
+      u.searchParams.set('lang', getLang());
+      a.setAttribute('href', u.toString());
+    } catch (_) {}
+  }, true);
+} catch (_) {}
 
 // 부트 로딩 숨김
 setTimeout(() => {
