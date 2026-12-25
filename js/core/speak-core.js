@@ -218,6 +218,38 @@ export function otherLang(lang) {
  *  · 비난 없이 한 번만 바른 표현으로 교정 + 짧은 1문장 질문 (1~2문장 이내)
  *  · canonical JSON 계약(correction{original,corrected,issues,hasIssues}, reply, tip, nextQuestion)은 서버가 덧붙인다.
  */
+/** 2026-12-25 자연스러운 한국인 대화법 — 지시문에 붙이는 구어체 규칙 (번역투 금지 · 추임새 · 메아리 교정) */
+export function naturalSpeakStyle(lang) {
+  if (lang === 'en') {
+    return [
+      '8) NATURAL SPOKEN STYLE: sound like a real native speaker on a voice call — short, warm, contractions (it\'s, that\'s, you\'re), and small varied reactions ("Oh, nice!", "Aw, really?", "Haha, that\'s fun!"). Never repeat the same reaction opener.',
+      '9) Never say textbook/chatbot lines: "How can I help you?", "That is a good question!", "What would you like to do?". If the learner says something awkward, lightly recast it the natural way and keep chatting.',
+    ].join('\n');
+  }
+  return [
+    '8) 진짜 한국 사람이 전화로 수다 떨듯 말하라. "당신은", "무엇이 필요하십니까", "어떻게 도와드릴까요", "좋은 질문입니다", "그렇군요" 같은 번역투·교과서체는 쓰지 마라.',
+    '9) "아, 진짜요?", "오~ 좋네요", "와, 그거 좋죠", "에이, 아쉽네요", "맞아요 맞아요", "그쵸" 같은 짧은 추임새를 첫마디에 하나만, 매번 다른 것으로 넣어라. 학습자가 이미 쓴 낱말(메뉴·장소·이유·기분)을 다음 말에 그대로 다시 써서 이어 가라.',
+    '10) 어색하게 말해도 혼내지 말고, 한국인이 실제로 쓰는 말로 살짝 되받아 줘라(메아리 교정). 예: "아~ 아이스 아메리카노 한 잔 주세요 하시는 거죠? 네, 시럽은 넣어 드릴까요?"',
+  ].join('\n');
+}
+
+/** 모델이 그래도 뱉는 번역투 상투어를 사람 말로 (화면·TTS 직전 안전장치) */
+const STIFF_KO = [
+  ['어떻게 도와드릴까요', '뭐 도와드릴까요'],
+  ['무엇이 필요하십니까', '뭐 필요하세요'],
+  ['무엇을 도와드릴까요', '뭐 도와드릴까요'],
+  ['좋은 질문입니다', '오, 좋은 질문이에요'],
+  ['좋은 생각이에요', '오, 좋은 생각이에요'],
+  ['그렇군요', '아, 그렇네요'],
+  ['당신은 ', ''],
+  ['당신의 ', ''],
+];
+export function softenStiffKo(text) {
+  let out = String(text || '');
+  for (const [stiff, natural] of STIFF_KO) out = out.split(stiff).join(natural);
+  return out;
+}
+
 export function buildSpeakPrompt(lang, focusWords) {
   const base = lang === 'ko'
     ? [
@@ -242,12 +274,13 @@ export function buildSpeakPrompt(lang, focusWords) {
       '6) Never lecture. Always stay within 1-2 sentences: one gentle correction (only if needed) + one short question.',
       '8) Pick up the exact word or detail the learner just said and react to it FIRST. Stay on the same topic and continue the same thread — never jump to an unrelated question, never repeat a question you already asked, and add a follow-up question only when it naturally keeps the talk going (not every turn).',
     ].join('\n');
+  const baseWithStyle = `${base}\n${naturalSpeakStyle(lang)}`;
   const words = (Array.isArray(focusWords) ? focusWords : []).map((w) => String(w || '').trim()).filter(Boolean).slice(0, 6);
-  if (!words.length) return base;
+  if (!words.length) return baseWithStyle;
   const extra = lang === 'ko'
     ? `7) 학습자는 방금 '오늘의 3분' 동사 미션에서 ${words.join(', ')} 표현을 연습했습니다. 아주 첫 응답에서는 칭찬과 함께 그중 1~2개 표현을 자연스럽게 넣은 쉬운 질문 1개만 하세요. (예: "잘했어요! 오늘 뭐 먹었어요?") 아직 교정은 하지 말고 reply만 1~2문장으로 답하세요.`
     : `7) The learner just finished a 3-minute verb mission with these words: ${words.join(', ')}. In your FIRST reply, warmly congratulate them and ask ONE easy natural question that uses 1-2 of those words in the past tense (for example: "Nice job! What did you eat today?"). Do not correct anything yet; reply in 1-2 short sentences only.`;
-  return `${base}\n${extra}`;
+  return `${baseWithStyle}\n${extra}`;
 }
 
 /* ───────────────────────── /api/tutor 응답 파서 ───────────────────────── */
@@ -306,8 +339,8 @@ export function parseTutorResult(body, said = '') {
   const data = body.data && typeof body.data === 'object' && !Array.isArray(body.data) ? body.data : {};
   const corr = body.correction && typeof body.correction === 'object' ? body.correction
     : (data.correction && typeof data.correction === 'object' ? data.correction : null);
-  let reply = cleanLine(unwrapSpoken(typeof body.reply === 'string' && body.reply ? body.reply
-    : (typeof data.reply === 'string' ? data.reply : '')));
+  let reply = softenStiffKo(cleanLine(unwrapSpoken(typeof body.reply === 'string' && body.reply ? body.reply
+    : (typeof data.reply === 'string' ? data.reply : ''))));
   let corrected = '';
   let hasIssues = false;
   let issues = [];
@@ -321,7 +354,7 @@ export function parseTutorResult(body, said = '') {
       why: cleanLine(x.why || x.reason || '', 160),
     })) : [];
   }
-  const tip = cleanLine(unwrapSpoken(body.tip || data.tip || ''), 160);
+  const tip = softenStiffKo(cleanLine(unwrapSpoken(body.tip || data.tip || ''), 160));
   const nextQuestion = cleanLine(unwrapSpoken(body.nextQuestion || data.nextQuestion || ''), 160);
   const natural = corrected && normText(corrected) !== normText(said) ? corrected : '';
   if (!reply && !natural) return null;
