@@ -3,8 +3,8 @@
 // · HTML·CSS·JS(앱 껍데기)는 항상 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시 사용.
 //   (2026-12-20 more1: 옛 캐시가 폰에 남아 새 배포가 늦게 보이던 문제를 막기 위해 network-first로 전환)
 // · 나머지 요청(이미지 등)은 서비스 워커가 가로채지 않습니다.
-const VERSION = 'younggo3d-v35-2026-12-26-gostop1';
-const V = '20261226-gostop1';
+const VERSION = 'younggo3d-v36-2026-12-26-zones1';
+const V = '20261226-zones1';
 const CORE = [
   './',
   './index.html',
@@ -62,6 +62,36 @@ const CORE = [
   `./js/core/auth.js?v=${V}`,
   `./js/core/verb-account.js?v=${V}`,
   `./js/three/avatar.js?v=${V}`,
+  // 🎮 2026-12-26 — 새 게임 공간 5곳 + 게임 13종 + 영어 방탈출 3D
+  `./js/screens/zone.js?v=${V}`,
+  `./js/screens/escape.js?v=${V}`,
+  `./js/three/zone-rooms.js?v=${V}`,
+  `./js/three/escape.js?v=${V}`,
+  `./js/core/zone-stage.js?v=${V}`,
+  `./js/core/zone-games.js?v=${V}`,
+  `./js/core/howto-card.js?v=${V}`,
+  `./js/data/zone-data.js?v=${V}`,
+  `./js/data/zone-i18n.js?v=${V}`,
+  `./js/data/escape-data.js?v=${V}`,
+  `./js/data/zone-bank.json?v=${V}`,
+  `./js/data/escape-bank.json?v=${V}`,
+  `./assets/studio-hero.svg?v=${V}`,
+  `./assets/classroom-hero.svg?v=${V}`,
+  `./assets/arcade-hero.svg?v=${V}`,
+  `./assets/gallery-hero.svg?v=${V}`,
+  `./assets/escape-hero.svg?v=${V}`,
+  `./assets/zone-iw-01.svg?v=${V}`,
+  `./assets/zone-iw-02.svg?v=${V}`,
+  `./assets/zone-iw-03.svg?v=${V}`,
+  `./assets/zone-iw-04.svg?v=${V}`,
+  `./assets/zone-iw-05.svg?v=${V}`,
+  `./assets/zone-iw-06.svg?v=${V}`,
+  `./assets/zone-iw-07.svg?v=${V}`,
+  `./assets/zone-iw-08.svg?v=${V}`,
+  `./assets/zone-iw-09.svg?v=${V}`,
+  `./assets/zone-iw-10.svg?v=${V}`,
+  `./assets/zone-iw-11.svg?v=${V}`,
+  `./assets/zone-iw-12.svg?v=${V}`,
   './js/vendor/three.module.min.js',
   './js/vendor/xlsx.full.min.js',
   './manifest.webmanifest',

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-label="Library · Classroom 3D">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6ecd4"/><stop offset="0.55" stop-color="#f0d9a8"/><stop offset="1" stop-color="#2f7f6f"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#ffffff" stop-opacity="0.5"/><stop offset="0.6" stop-color="#ffffff" stop-opacity="0.12"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="620" fill="url(#bg)"/>
+  <rect width="1200" height="620" fill="url(#glow)"/>
+  <circle cx="920" cy="150" r="230" fill="#ffffff" opacity="0.14"/>
+  <circle cx="210" cy="520" r="190" fill="#ffffff" opacity="0.12"/>
+  <g opacity="0.95">
+    <rect x="70" y="70" width="1060" height="480" rx="42" fill="none" stroke="#1f5c3a" stroke-width="6" opacity="0.55"/>
+    <text x="600" y="300" font-size="210" text-anchor="middle" dominant-baseline="middle">📚</text>
+    <text x="600" y="452" font-family="system-ui,Arial,sans-serif" font-size="66" font-weight="900" text-anchor="middle" fill="#1f5c3a">Library · Classroom 3D</text>
+    <text x="600" y="512" font-family="system-ui,Arial,sans-serif" font-size="30" font-weight="800" text-anchor="middle" fill="#1f5c3a" opacity="0.88">Fill in the Blank · Transform · Correct Sentence</text>
+  </g>
+</svg>

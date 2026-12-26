@@ -6,9 +6,9 @@ import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
 import { openModal, closeModal } from '../core/ui.js';
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as store from '../core/store.js';
-import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261226-gostop1';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261226-gostop1';
-import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261226-gostop1';
+import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261226-zones1';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261226-zones1';
+import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261226-zones1';
 
 export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('yg3d_level') === 'inter' ? 'inter' : 'beginner';
@@ -48,6 +48,18 @@ export function mountHome(root, { rerender }) {
     </section>
 
     ${wadizBannerHtml({ testid: 'wadiz-banner-home', cls: 'wadiz-home' })}
+
+    <section class="section new-zones" data-testid="new-zones-section">
+      <div class="sec-head">
+        <div>
+          <h2>${esc(t('home.newZonesTitle'))}</h2>
+          <p>${esc(t('home.newZonesSub'))}</p>
+        </div>
+      </div>
+      <div class="places-grid new-zones-grid">
+        ${PLACES.filter((p) => p.newZone).map((p) => placeCard(p)).join('')}
+      </div>
+    </section>
 
     <section class="verb-entry ap-entry" data-testid="ap-entry-section">
       <div class="verb-entry-glow" aria-hidden="true"></div>
@@ -164,7 +176,7 @@ export function mountHome(root, { rerender }) {
         </div>
       </div>
       <div class="places-grid">
-        ${PLACES.map((p) => placeCard(p)).join('')}
+        ${PLACES.filter((p) => !p.newZone).map((p) => placeCard(p)).join('')}
       </div>
       <p class="places-note">${esc(t('home.placesNote'))}</p>
     </section>
@@ -351,8 +363,8 @@ function placeCard(p) {
     : `<span class="chip preview">${esc(t('home.preview'))}</span>`;
   const newChip = p.isNew ? `<span class="chip new">${esc(t('home.new'))}</span>` : '';
   const go = isLive ? t('home.enter') : t('home.previewBtn');
-  const scenes = isLive
-    ? `<div class="pc-scenes">${(p.scenes || []).map((s) => `<span>${esc(t(s))}</span>`).join('')}</div>`
+  const scenes = isLive && (p.scenes || []).length
+    ? `<div class="pc-scenes">${p.scenes.map((s) => `<span>${esc(t(s))}</span>`).join('')}</div>`
     : '';
   return `
     <button class="place-card ${p.status}" data-place="${p.id}" data-testid="place-${p.id}">

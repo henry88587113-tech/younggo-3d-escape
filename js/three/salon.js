@@ -7,7 +7,7 @@ import { THREE, canvasTex, labelSprite, roundRect } from './engine.js';
 import {
   MAZE, ZONE_BOUNDS, ZONE_IDS, ZONE_EMOJI, DOORS, DOOR_OPENING, computeWalls, cellCenter,
   st, pickLang,
-} from '../data/salon.js?v=20261226-gostop1';
+} from '../data/salon.js?v=20261226-zones1';
 
 const CELL = MAZE.CELL, WALL_H = MAZE.WALL_H, WALL_T = MAZE.WALL_T, OUTER_H = MAZE.OUTER_H, OUTER_T = MAZE.OUTER_T;
 

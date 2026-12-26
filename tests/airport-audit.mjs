@@ -12,7 +12,7 @@ const ROOT = path.resolve(HERE, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const b64 = (s) => 'data:text/javascript;base64,' + Buffer.from(s, 'utf8').toString('base64');
 const HANGUL = /[\uac00-\ud7a3]/;
-const V = '20261226-gostop1';
+const V = '20261226-zones1';
 
 let pass = 0; const fails = [];
 function check(name, ok, detail = '') {
@@ -111,7 +111,7 @@ check('i18n-dict: place.airport 새 이름 (영어 공항 3D 미로)', DICT['pla
 const css = read('css/style.css');
 check('css: .ap-entry 홈 카드 · .arrive-cta · at-door 패드 숨김 · quiz-focus', css.includes('.verb-entry.ap-entry {') && css.includes('.arrive-cta {') && css.includes('.sal-page.at-door .sal-pad { display: none; }') && css.includes('.sal-panel.sal-quiz-focus {'));
 const sw = read('sw.js');
-check("sw.js VERSION = younggo3d-v35-2026-12-26-gostop1", sw.includes("'younggo3d-v35-2026-12-26-gostop1'") && sw.includes(`const V = '${V}'`));
+check("sw.js VERSION = younggo3d-v36-2026-12-26-zones1", sw.includes("'younggo3d-v36-2026-12-26-zones1'") && sw.includes(`const V = '${V}'`));
 check('sw.js CORE: 공항 6개 파일 등록', ['js/data/airport.js', 'js/core/airport-live.js', 'js/core/airport-map.js', 'js/three/airport.js', 'js/screens/airport.js', 'js/screens/airport-broadcast.js'].every((f) => sw.includes('`./' + f + '?v=${V}`')));
 const html = read('index.html');
 check(`index.html: style.css?v=${V} · app.js?v=${V}`, html.includes(`style.css?v=${V}`) && html.includes(`app.js?v=${V}`));

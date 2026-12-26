@@ -2,7 +2,7 @@
 //   node tests/tutorial-audit.mjs
 //  ① 게임 종류마다 2~3단계 튜토리얼 · ② 7개 언어(KO/EN/JA/ZH/VI/ID/ES) 누락 0 · ③ 선택자가 실제 화면에 존재
 //  ④ 처음 1번만 자동(localStorage yg3d.tutorial.v1.{game}) · ⑤ 실시간 대결(live) 자동 OFF · ⑥ [?] 다시보기·스포트라이트·화살표·병아리
-//  ⑦ 자리 계산이 화면 밖으로 안 나감 · ⑧ SW 버전(younggo3d-v35-2026-12-26-gostop1) · ⑨ app.js 라우트 연결(배틀 자동 OFF)
+//  ⑦ 자리 계산이 화면 밖으로 안 나감 · ⑧ SW 버전(younggo3d-v36-2026-12-26-zones1) · ⑨ app.js 라우트 연결(배틀 자동 OFF)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -91,7 +91,7 @@ for (const rect of [{ left: 8, top: 700, width: 350, height: 56 }, { left: 8, to
   if (p.arrow.left < 4 || p.arrow.top < 4 || p.arrow.left + p.arrow.size > vp.width - 4 + 0.01 || p.arrow.top + p.arrow.size > vp.height - 4 + 0.01) placeOk = false;
 }
 check('⑦ 스포트라이트·말풍선·화살표가 화면 밖으로 안 나감', placeOk);
-check('⑧ sw.js VERSION = younggo3d-v35-2026-12-26-gostop1', sw.includes("'younggo3d-v35-2026-12-26-gostop1'") && sw.includes("const V = '20261226-gostop1'"));
+check('⑧ sw.js VERSION = younggo3d-v36-2026-12-26-zones1', sw.includes("'younggo3d-v36-2026-12-26-zones1'") && sw.includes("const V = '20261226-zones1'"));
 check('⑧ sw.js CORE 에 tutorial-overlay.js', sw.includes('tutorial-overlay.js'));
 console.log(`\nTUTORIAL AUDIT 영고학원 3D: PASS ${pass} · FAIL ${fail}`);
 if (fail) process.exit(1);

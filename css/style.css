@@ -2163,3 +2163,105 @@ body.sc-in-play .topbar { position: static; }
 @media (max-width: 980px) {
   .sal-arrive-cta .ac-text { font-size: 16.5px; }
 }
+
+/* ================= 🎮 20261226-zones1(영고): 누락된 공용 sal-* 클래스 (말문 3D 와 동일) ================= */
+.sal-qnum { flex: 0 0 auto; font-size: 12px; font-weight: 900; color: #3f2206; background: linear-gradient(135deg, #ffe066, #ffb347); border-radius: 999px; padding: 4px 9px; white-space: nowrap; letter-spacing: -.2px; }
+.sal-steps { flex: 0 0 auto; display: flex; gap: 2px; align-items: center; }
+.sal-step { display: block; width: 7px; height: 8px; border-radius: 3px; background: rgba(255, 255, 255, .16); }
+.sal-step.done { background: #3cff9c; }
+.sal-step.cur { background: #ffd24a; box-shadow: 0 0 6px rgba(255, 210, 74, .8); }
+.sal-note { font-size: 12.5px; font-weight: 800; color: #6b3a00; background: #fff7df; border: 1px dashed #f0c987; border-radius: 10px; padding: 6px 10px; margin: 0 0 6px; line-height: 1.35; word-break: keep-all; }
+.sal-reveal-tip { font-size: 12.5px; font-weight: 800; color: #6b3a00; line-height: 1.35; word-break: keep-all; }
+@keyframes airGlow { 0%, 100% { box-shadow: 0 6px 16px rgba(255, 138, 42, .34), 0 0 0 0 rgba(255, 205, 70, .72); } 50% { box-shadow: 0 10px 24px rgba(255, 138, 42, .44), 0 0 0 12px rgba(255, 205, 70, 0); } }
+.sal-btn-glow { animation: airGlow 1.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sal-btn-glow { animation: none; } }
+@media (max-width: 560px) {
+  .sal-steps { display: none; }
+  .sal-qnum { font-size: 10.5px; padding: 3px 7px; }
+}
+
+/* ================= 🎮 20261226-zones1: 새 게임 공간 5곳 · 게임 13종 · 방탈출 3D · '어떻게 하는지' 첫 안내 카드 ================= */
+/* ---- 홈: 새 게임 공간 5곳 섹션 ---- */
+.new-zones-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.new-zones-grid .place-card.live { grid-column: auto; min-height: 240px; }
+.new-zones-grid > .place-card:last-child { grid-column: 1 / -1; min-height: 230px; }
+.new-zones-grid .place-card h3 { font-size: 24px; }
+@media (max-width: 640px) {
+  .new-zones-grid { grid-template-columns: 1fr; }
+  .new-zones-grid .place-card.live { grid-column: 1 / -1; }
+  .new-zones-grid .place-card h3 { font-size: 21px; }
+}
+.place-card .pc-actions a.pc-talk { text-decoration: none; background: linear-gradient(135deg, #ffe7a8, #ffb347); color: #3f2206; border: 2px solid rgba(255,255,255,.7); }
+
+/* ---- '어떻게 하는지' 첫 안내 카드 ---- */
+.howto-backdrop { position: fixed; inset: 0; z-index: 95; background: rgba(12, 8, 5, .74); display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box; }
+.howto-card { width: min(600px, 100%); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; background: #fffdf7; border-radius: 26px; padding: 14px 14px 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); border: 3px solid #ffcf5a; box-sizing: border-box; font-family: inherit; }
+.howto-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.howto-badge { background: linear-gradient(135deg, #ffe066, #ff8a2a); color: #3f2206; font-weight: 900; font-size: 12.5px; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+.howto-skip { border: 1.5px solid #d8c9ae; background: #fff; color: #6b5330; font-weight: 900; font-size: 14px; padding: 8px 14px; border-radius: 999px; min-height: 44px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+.howto-icon { text-align: center; font-size: 54px; line-height: 1.1; margin-top: 2px; }
+.howto-title { text-align: center; font-size: 20px; font-weight: 900; color: #3a2410; margin: 2px 0 10px; word-break: keep-all; line-height: 1.28; }
+.howto-steps { display: flex; flex-direction: column; gap: 8px; }
+.howto-step { display: flex; align-items: center; gap: 9px; background: #fff6e2; border: 2px solid #ffe0a3; border-radius: 18px; padding: 9px 11px; min-height: 56px; box-sizing: border-box; }
+.howto-num { font-size: 24px; font-weight: 900; color: #ff8a2a; flex: 0 0 auto; line-height: 1; }
+.howto-s-ico { font-size: 25px; flex: 0 0 auto; line-height: 1; }
+.howto-s-txt { font-size: 15.5px; font-weight: 800; color: #3a2410; line-height: 1.35; word-break: keep-all; }
+.howto-actions { margin-top: 12px; }
+.howto-start { width: 100%; min-height: 58px; border: none; border-radius: 18px; background: linear-gradient(135deg, #ffb347, #ff7a18); color: #3a1c00; font-weight: 900; font-size: 21px; cursor: pointer; box-shadow: 0 8px 20px rgba(255, 122, 24, .4); font-family: inherit; }
+.howto-start:active { transform: translateY(1px); }
+.howto-check { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: #7a6248; font-weight: 700; }
+.howto-check input { width: 18px; height: 18px; }
+@media (max-width: 420px) { .howto-title { font-size: 18px; } .howto-s-txt { font-size: 14.5px; } .howto-icon { font-size: 44px; } }
+@media (min-width: 981px) { .howto-card { padding: 18px 22px 14px; } .howto-title { font-size: 23px; } .howto-s-txt { font-size: 16.5px; } }
+
+/* ---- 새 게임 공간 공통 (zone · escape) ---- */
+.zn-clickhere, .es-clickhere { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 16; min-height: 60px; padding: 12px 22px; border-radius: 999px; border: 3px solid #fff3c4; background: linear-gradient(135deg, #ffd24a, #ff9a2a); color: #3a1c00; font-weight: 900; font-size: 17px; box-shadow: 0 10px 26px rgba(255, 150, 40, .5); cursor: pointer; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; font-family: inherit; animation: znBounce 1s ease-in-out infinite; }
+.zn-clickhere[hidden], .es-clickhere[hidden] { display: none !important; }
+@keyframes znBounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
+@media (max-width: 980px) { .zn-clickhere, .es-clickhere { bottom: 70px; font-size: 15px; padding: 10px 16px; min-height: 54px; } }
+.zn-st-list { display: flex; flex-direction: column; gap: 5px; margin: 6px 0 8px; }
+.zn-st-row { display: flex; align-items: center; gap: 8px; border: 2px solid #eadfc8; border-radius: 14px; padding: 6px 9px; background: #fbf6ea; font-size: 13.5px; font-weight: 800; color: #4a3520; }
+.zn-st-row.cur { border-color: #ffb347; background: #fff3d6; }
+.zn-st-row.done { opacity: .72; border-color: #b7ecd0; background: #eefbf4; }
+.zn-st-no { flex: 0 0 auto; width: 22px; text-align: center; font-weight: 900; }
+.zn-st-em { flex: 0 0 auto; }
+.zn-st-nm { flex: 1 1 auto; }
+.zn-st-tag { flex: 0 0 auto; font-size: 11.5px; color: #8a6a44; font-weight: 800; }
+.zn-levels { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 2px 0 8px; }
+.zn-levels-lbl { font-size: 12.5px; font-weight: 900; color: #7a5a34; }
+.zn-lv { border: 2px solid #e6d5b4; background: #fff; border-radius: 999px; padding: 7px 14px; font-weight: 900; font-size: 14px; color: #5a4020; cursor: pointer; font-family: inherit; min-height: 42px; }
+.zn-lv.on { background: linear-gradient(135deg, #ffb347, #ff8a2a); color: #3f2206; border-color: transparent; }
+
+/* ---- 단어 짝 맞추기 ---- */
+.sal-wm-meta { text-align: center; font-weight: 900; color: #7a5a34; font-size: 13px; margin-bottom: 6px; }
+.sal-wm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sal-wm-col { display: flex; flex-direction: column; gap: 6px; }
+.sal-wm-card { min-height: 52px; border-radius: 14px; border: 2.5px solid #e2d3b6; background: #fffdf7; font-weight: 900; font-size: 16px; color: #3a2410; padding: 8px 8px; cursor: pointer; font-family: inherit; word-break: keep-all; line-height: 1.2; }
+.sal-wm-card.en { border-color: #b8d4ff; background: #f2f8ff; color: #173a6b; }
+.sal-wm-card.sel { border-color: #ff9a2a; background: #fff1d6; box-shadow: 0 0 0 3px rgba(255, 154, 42, .3); }
+.sal-wm-card.done { border-color: #7fe0ac; background: #e6fbf1; color: #0c7a4b; opacity: .65; }
+@media (max-width: 420px) { .sal-wm-card { font-size: 14.5px; min-height: 48px; padding: 6px; } }
+
+/* ---- 워드 러시 · 초성 퍼즐 · 이미지 단어 · 문장 잇기 · 방탈출 ---- */
+.sal-rush-bar { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 6px; }
+.sal-rush-skip { margin-top: 6px; }
+.sal-chip.timer.low { color: #c0211a; font-weight: 900; }
+.sal-initials { text-align: center; font-size: 44px; font-weight: 900; letter-spacing: 8px; color: #3a2410; background: #fff6e2; border: 2px dashed #ffb347; border-radius: 16px; padding: 8px 10px; margin: 4px 0 6px; }
+.sal-img-wrap { display: flex; justify-content: center; }
+.sal-img-word { width: 100%; max-width: 340px; max-height: 200px; object-fit: contain; border-radius: 14px; border: 2.5px solid #e2d3b6; background: #fff; }
+.sal-found { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin: 4px 0; min-height: 4px; }
+.sal-found-chip { background: #eefbf4; border: 1.5px solid #b7ecd0; color: #0c7a4b; border-radius: 999px; padding: 3px 10px; font-weight: 900; font-size: 13px; }
+.sal-chain { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 6px; max-height: 30vh; overflow-y: auto; }
+.sal-chain-msg { display: flex; flex-direction: column; gap: 2px; max-width: 92%; }
+.sal-chain-msg.ai { align-self: flex-start; }
+.sal-chain-msg.me { align-self: flex-end; }
+.sal-chain-who { font-size: 11px; font-weight: 900; color: #8a6a44; text-align: left; }
+.sal-chain-bubble { border-radius: 14px; padding: 7px 11px; font-weight: 800; font-size: 15px; line-height: 1.35; word-break: keep-all; background: #fff3d6; border: 2px solid #ffe0a3; color: #3a2410; text-align: left; }
+.sal-chain-msg.me .sal-chain-bubble { background: #e8f3ff; border-color: #b8d4ff; color: #173a6b; }
+.es-courses { display: flex; flex-direction: column; gap: 7px; margin: 6px 0; }
+.es-course { text-align: left; border: 2.5px solid #eadfc8; background: #fffaf0; border-radius: 16px; padding: 9px 12px; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; gap: 1px; min-height: 62px; }
+.es-course b { font-size: 17px; font-weight: 900; color: #3a2410; }
+.es-course span { font-size: 12.5px; font-weight: 700; color: #7a6248; }
+.es-course i { font-style: normal; font-size: 12.5px; font-weight: 900; color: #c2611a; margin-top: 2px; }
+.es-course:hover, .es-course:focus-visible { border-color: #ffb347; background: #fff1d6; }
+.es-complete .sal-c-big { font-size: 54px; }
