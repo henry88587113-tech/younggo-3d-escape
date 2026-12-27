@@ -84,6 +84,16 @@
 .tdcat-past       { --cat:#B06BD1; --catDark:#6D3590; --catTint:#F4E8FA; --catShade:#D6B6E8; --catBorder:#C8A0DF; --catLight:#E6D1F2; }
 .tdcat-present    { --cat:#3B9BD6; --catDark:#1D5F8A; --catTint:#E2F3FC; --catShade:#A9D5EE; --catBorder:#93C9E8; --catLight:#C6E7F8; }
 .tdcat-future     { --cat:#E9A21B; --catDark:#8F5C06; --catTint:#FFF4D9; --catShade:#F0D08E; --catBorder:#EDC479; --catLight:#FFE3AC; }
+/* 🏫 학교·교실 · 🛒 마트 장보기 · 🏥 병원·약국 */
+.tdcat-stationery { --cat:#F2953A; --catDark:#A55A10; --catTint:#FFF0E0; --catShade:#F3CFA4; --catBorder:#F2C28C; --catLight:#FFE2C2; }
+.tdcat-books      { --cat:#58B368; --catDark:#2C7A3E; --catTint:#E4F5E7; --catShade:#B5DDBB; --catBorder:#9AD3A3; --catLight:#CDEED2; }
+.tdcat-classroom  { --cat:#4BA3D3; --catDark:#1F6690; --catTint:#E3F3FB; --catShade:#ADD7EC; --catBorder:#98CBE6; --catLight:#C9E7F6; }
+.tdcat-produce    { --cat:#58B368; --catDark:#2C7A3E; --catTint:#E4F5E7; --catShade:#B5DDBB; --catBorder:#9AD3A3; --catLight:#CDEED2; }
+.tdcat-meat       { --cat:#E85D4A; --catDark:#9E2F22; --catTint:#FFEAE6; --catShade:#F3B8AE; --catBorder:#F0A99D; --catLight:#FFD5CE; }
+.tdcat-condiments { --cat:#F5A623; --catDark:#A8650A; --catTint:#FFF4DC; --catShade:#F3D49B; --catBorder:#F2C987; --catLight:#FFE6BA; }
+.tdcat-symptoms   { --cat:#E85D4A; --catDark:#9E2F22; --catTint:#FFEAE6; --catShade:#F3B8AE; --catBorder:#F0A99D; --catLight:#FFD5CE; }
+.tdcat-exam       { --cat:#4BA3D3; --catDark:#1F6690; --catTint:#E3F3FB; --catShade:#ADD7EC; --catBorder:#98CBE6; --catLight:#C9E7F6; }
+.tdcat-medicine   { --cat:#58B368; --catDark:#2C7A3E; --catTint:#E4F5E7; --catShade:#B5DDBB; --catBorder:#9AD3A3; --catLight:#CDEED2; }
 
 .td-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; height: 84px; flex: none; }
 .td-box { position: relative; border: 0; padding: 0; background: transparent; cursor: pointer; font-family: inherit; color: inherit; display: block; min-width: 0; }

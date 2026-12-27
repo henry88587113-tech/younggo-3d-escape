@@ -1,5 +1,5 @@
 // 🧹 싹 정리 단어 퍼즐 (Tidy-Up Word Puzzle) — 정식 탑재판 (#/tidy)
-// · 4방(부엌 정리 · 편의점 진열 · 여행 가방 · 동사 시제) × 9세트 = 카드 108장
+// · 7방(부엌 정리 · 편의점 진열 · 여행 가방 · 학교·교실 · 마트 장보기 · 병원·약국 · 동사 시제) × 18세트 = 카드 216장
 // · 규칙: 카드마다 정답 상자(분류)는 언제나 딱 1개 ("무조건 정답은 한개야 두개가 없어")
 // · 소리: 카드마다 미리 만든 성우 음성 audio/tidy/{id}.mp3 (edge-tts · ₩0) + 무료 효과음
 // · 첫 진입 '어떻게 하는지' 안내 카드 3단계(howto-card.js, data-testid="tutorial-skip") + HUD [?] 다시 보기
@@ -10,11 +10,11 @@ import { esc, getLang } from '../core/i18n.js';
 import {
   TIDY_CONF, TIDY_CATS, TIDY_CAT_ORDER, TIDY_ROOMS, TIDY_TOTAL_SETS,
   tidyRoom, tidySet, tidyNextSet,
-} from '../data/tidy-data.js?v=20261227-tidy1';
-import { tt, tPick } from '../data/tidy-i18n.js?v=20261227-tidy1';
-import { TIDY_ICON, TIDY_BG } from '../data/tidy-art.js?v=20261227-tidy1';
-import { createTidyAudio } from '../core/tidy-audio.js?v=20261227-tidy1';
-import { maybeShowHowTo, showHowTo, closeHowToCard, hasSeenHowTo } from '../core/howto-card.js?v=20261227-tidy1';
+} from '../data/tidy-data.js?v=20261227-tidy2';
+import { tt, tPick } from '../data/tidy-i18n.js?v=20261227-tidy2';
+import { TIDY_ICON, TIDY_BG } from '../data/tidy-art.js?v=20261227-tidy2';
+import { createTidyAudio } from '../core/tidy-audio.js?v=20261227-tidy2';
+import { maybeShowHowTo, showHowTo, closeHowToCard, hasSeenHowTo } from '../core/howto-card.js?v=20261227-tidy2';
 
 const HUB_URL = 'https://henry88587113-tech.github.io/playon-3d/#/';
 const TRAY_MAX = 7;

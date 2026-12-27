@@ -1,5 +1,5 @@
 // 🧹 싹 정리 단어 퍼즐 — 소리 담당 (성우 음성 MP3 + 무료 Web Audio 효과음 · ₩0)
-// · audio/tidy/{id}.mp3  : edge-tts 로 미리 만든 성우 음성(단어+예문) 108개 — 폰에서도 100% 실제 소리
+// · audio/tidy/{id}.mp3  : edge-tts 로 미리 만든 성우 음성(단어+예문) 216개 — 폰에서도 100% 실제 소리
 // · 첫 탭에서 잠금 해제(unlock): AudioContext resume + 공용 Audio 요소를 아주 짧은 무음으로 한 번 재생
 //   (iOS Safari·Android Chrome 자동재생 정책을 첫 사용자 탭 안에서 통과시키기 위함)
 // · MP3 가 없거나 망가졌을 때만 speechSynthesis 로 조용히 대체

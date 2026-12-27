@@ -254,7 +254,7 @@ export const HOWTO = {
       { icon: '✅', text: ['5문제를 맞히면 완성! 대화 예문도 볼 수 있어요', 'Five correct replies complete it! You can see the example dialogue too', '5問正解で完成！会話例も見られるよ', '答对 5 题完成！还能看对话例句', 'Đúng 5 câu là xong! Còn xem được ví dụ hội thoại', 'Benar 5 soal selesai! Contoh dialog juga ada', '¡Cinco respuestas correctas y listo! También verás el diálogo de ejemplo'] },
     ],
   },
-  // 🧹 2026-12-27 — 싹 정리 단어 퍼즐 (#/tidy) 첫 안내 카드 (4방 9세트 108장 · 7개국어)
+  // 🧹 2026-12-27 — 싹 정리 단어 퍼즐 (#/tidy) 첫 안내 카드 (7방 18세트 216장 · 7개국어)
   'game.tidy': {
     icon: '🧹',
     title: ['🧹 싹 정리 단어 퍼즐 — 물건을 맞는 상자에 쏙!', '🧹 Tidy-Up Word Puzzle — Snap it in the right box!', '🧹 すっきり整理 単語パズル — 正しい箱へポン！', '🧹 收拾归类单词拼图 — 放进对的箱子！', '🧹 Dọn gọn Từ vựng — Bỏ đồ vào hộp đúng!', '🧹 Rapikan Kata — Masukkan ke kotak yang tepat!', '🧹 Ordena y Aprende — ¡Pon cada cosa en su caja!'],
