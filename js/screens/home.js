@@ -58,7 +58,7 @@ export function mountHome(root, { rerender }) {
         <h2>${esc(t('home.tidyTitle'))}</h2>
         <p>${esc(t('home.tidyDesc'))}</p>
         <div class="verb-entry-meta">
-          <span class="verb-entry-flow" aria-hidden="true">🍳 → 🏪 → 🧳 → ⏰</span>
+          <span class="verb-entry-flow" aria-hidden="true">🍳 → 🏪 → 🧳 → 🏫 → 🛒 → 🏥 → ⏰</span>
           <span>${esc(t('home.tidyMeta'))}</span>
           <span id="home-tidy-progress" data-testid="tidy-home-progress"></span>
         </div>
