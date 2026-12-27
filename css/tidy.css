@@ -37,8 +37,8 @@
 .td-room-btn.on { background: linear-gradient(180deg,#FFAD4F 0%,#F58322 100%); color: #fff; border-color: #F58322; box-shadow: 0 3px 0 #C9611A; }
 .td-room-emoji { font-size: 15px; line-height: 1; flex: none; }
 .td-room-txt { display: flex; flex-direction: column; align-items: center; line-height: 1.05; min-width: 0; max-width: 100%; text-align: center; }
-.td-room-txt b { font-size: 10.5px; font-weight: 900; letter-spacing: -.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.td-page:not([data-lang="ko"]) .td-room-txt b { font-size: 9.5px; letter-spacing: -.3px; }
+.td-room-txt b { font-size: 11.5px; font-weight: 900; letter-spacing: -.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.td-page:not([data-lang="ko"]) .td-room-txt b { font-size: 10px; letter-spacing: -.3px; }
 .td-room-txt i { font-style: normal; font-size: 8.5px; font-weight: 800; opacity: .8; white-space: nowrap; }
 .td-room-btn.all { border-color: #9AD3A3; }
 .td-room-btn.on.all { border-color: #F58322; }
