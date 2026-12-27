@@ -10,20 +10,45 @@ import { esc, getLang } from '../core/i18n.js';
 import {
   TIDY_CONF, TIDY_CATS, TIDY_CAT_ORDER, TIDY_ROOMS, TIDY_TOTAL_SETS,
   tidyRoom, tidySet, tidyNextSet,
-} from '../data/tidy-data.js?v=20261227-tidy2';
-import { tt, tPick } from '../data/tidy-i18n.js?v=20261227-tidy2';
-import { TIDY_ICON, TIDY_BG } from '../data/tidy-art.js?v=20261227-tidy2';
-import { createTidyAudio } from '../core/tidy-audio.js?v=20261227-tidy2';
-import { maybeShowHowTo, showHowTo, closeHowToCard, hasSeenHowTo } from '../core/howto-card.js?v=20261227-tidy2';
+} from '../data/tidy-data.js?v=20261227-tidybig';
+import { tt, tPick } from '../data/tidy-i18n.js?v=20261227-tidybig';
+import { TIDY_ICON, TIDY_BG } from '../data/tidy-art.js?v=20261227-tidybig';
+import { createTidyAudio } from '../core/tidy-audio.js?v=20261227-tidybig';
+import { maybeShowHowTo, showHowTo, closeHowToCard, hasSeenHowTo } from '../core/howto-card.js?v=20261227-tidybig';
 
 const HUB_URL = 'https://henry88587113-tech.github.io/playon-3d/#/';
 const TRAY_MAX = 7;
 const BONUS_MS = 30000;
+// 2026-12-27 tidybig: 3열 × 4행 (한 칸 120×76) — 초1·70대도 크게 보고 누르기 쉽게
+//   · 아이콘 58 (버튼 68) · 이름표 13px · 선반 y = 165·241·318·394 (배경 7장도 같은 높이)
 const POS12 = [
-  { x: 66,  y: 168, s: 50 }, { x: 142, y: 164, s: 52 }, { x: 216, y: 172, s: 52 }, { x: 290, y: 166, s: 52 },
-  { x: 62,  y: 288, s: 54 }, { x: 138, y: 290, s: 52 }, { x: 214, y: 290, s: 56 }, { x: 290, y: 288, s: 52 },
-  { x: 62,  y: 356, s: 56 }, { x: 138, y: 356, s: 52 }, { x: 214, y: 356, s: 52 }, { x: 290, y: 356, s: 54 },
+  { x: 60,  y: 130, s: 58 }, { x: 180, y: 130, s: 58 }, { x: 300, y: 130, s: 58 },
+  { x: 60,  y: 206, s: 58 }, { x: 180, y: 206, s: 58 }, { x: 300, y: 206, s: 58 },
+  { x: 60,  y: 283, s: 58 }, { x: 180, y: 283, s: 58 }, { x: 300, y: 283, s: 58 },
+  { x: 60,  y: 359, s: 58 }, { x: 180, y: 359, s: 58 }, { x: 300, y: 359, s: 58 },
 ];
+// 긴 이름표(바나나맛 우유·가르칠 거예요·triangle rice ball…)는 한 줄을 지키도록 글자만 살짝 줄인다
+const TAG_MAX = 100;
+const CHIP_MAX = 90;
+function fitCls(word, base, max) {
+  try {
+    let cm = fitCls._m;
+    if (cm === undefined) {
+      const c = document.createElement('canvas');
+      cm = (c.getContext && c.getContext('2d')) || null;
+      fitCls._m = cm;
+    }
+    if (!cm) return '';
+    const font = (px) => `900 ${px}px Pretendard, "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", "Segoe UI", system-ui, sans-serif`;
+    cm.font = font(base);
+    const w = cm.measureText(String(word)).width;
+    if (w <= max) return '';
+    if (w * ((base - 1.5) / base) <= max) return ' sm';
+    return ' xs';
+  } catch (_) { return ''; }
+}
+const tagCls = (word) => fitCls(word, 13, TAG_MAX);
+const chipCls = (word) => fitCls(word, 12.5, CHIP_MAX);
 
 const iconOf = (c) => TIDY_ICON[c.icon || c.id] || '';
 const catName = (cat) => tPick(TIDY_CATS[cat].name);
@@ -80,13 +105,13 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
           <header class="td-hud">
             <div class="td-hud-row1">
               <h1 class="td-title" id="td-title">🧹 ${esc(tt('td.title'))}</h1>
+            </div>
+            <div class="td-hud-row2">
+              <span class="td-room-chip" id="td-room-chip" data-testid="tidy-room-chip">${esc(room.emoji)} ${esc(tt('td.room.' + room.id))} · ${esc(tt('td.setN', { n: set.id }))}</span>
               <div class="td-hud-mini">
                 <button type="button" class="td-icon-btn" id="td-help" data-testid="help-btn" aria-label="${esc(tt('td.help'))}">?</button>
                 <button type="button" class="td-icon-btn" id="td-sound" data-testid="sound-btn" aria-label="sound">🔊</button>
               </div>
-            </div>
-            <div class="td-hud-row2">
-              <span class="td-room-chip" id="td-room-chip" data-testid="tidy-room-chip">${esc(room.emoji)} ${esc(tt('td.room.' + room.id))} · ${esc(tt('td.setN', { n: set.id }))}</span>
               <div class="td-seg" role="group" aria-label="${esc(tt('td.modeAria'))}">
                 <button type="button" class="td-seg-btn" id="td-easy" data-testid="mode-easy">${esc(tt('td.easy'))}</button>
                 <button type="button" class="td-seg-btn" id="td-hard" data-testid="mode-hard">${esc(tt('td.hard'))}</button>
@@ -226,7 +251,7 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
       const bd = ((hashStr(c.id) % 17) / 10).toFixed(1);
       html += `<button type="button" class="td-item${sel ? ' sel' : ''}" data-id="${c.id}" data-testid="item-${c.id}" style="left:${P.x - BS / 2}px;top:${P.y - BS / 2}px;width:${BS}px;height:${BS}px;--rot:${P.r || 0}deg;--bd:${bd}s" aria-label="${esc(c.word)}">
         <span class="td-art">${iconOf(c)}</span>
-        <span class="td-tag">${esc(c.word)}</span>
+        <span class="td-tag${tagCls(c.word)}">${esc(c.word)}</span>
       </button>`;
     });
     elItems.innerHTML = html;
@@ -391,7 +416,7 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
       const f = state.items[c.id].flag;
       return `<div class="td-wchip ${f ? 'again' : 'done'}" data-testid="word-chip" data-id="${c.id}" data-flag="${f ? 1 : 0}">
         <span class="td-wchip-ico">${iconOf(c)}</span>
-        <span class="td-wchip-txt"><b>${esc(c.word)}</b><i>${esc(c.gloss)}</i></span>
+        <span class="td-wchip-txt"><b class="${chipCls(c.word).trim()}">${esc(c.word)}</b><i>${esc(c.gloss)}</i></span>
         <span class="td-wchip-mark">${f ? esc(tt('td.flagAgain')) : '✓'}</span>
       </div>`;
     }).join('');

@@ -171,13 +171,13 @@ for (const k of ['home.tidyBadge', 'home.tidyTitle', 'home.tidyDesc', 'home.tidy
 const badgeKo = DICT['home.tidyBadge'] ? DICT['home.tidyBadge'][0] : '';
 check('⑥ 홈 카드 배지 = 7방 18세트 · 216카드 · 성우 음성', badgeKo.includes('7방 18세트') && badgeKo.includes('216카드') && badgeKo.includes('성우 음성'), badgeKo);
 const sw = read('sw.js');
-const VERSION = TIDY_CONF.world === 'malmun' ? 'malmun3d-v44-2026-12-27-tidy1' : 'younggo3d-v38-2026-12-27-tidy2';
-check('⑥ sw.js VERSION ' + VERSION, sw.includes("'" + VERSION + "'") && sw.includes("const V = '20261227-tidy2'"));
+const VERSION = TIDY_CONF.world === 'malmun' ? 'malmun3d-v44-2026-12-27-tidy1' : 'younggo3d-v39-2026-12-27-tidybig';
+check('⑥ sw.js VERSION ' + VERSION, sw.includes("'" + VERSION + "'") && sw.includes("const V = '20261227-tidybig'"));
 for (const f of ['css/tidy.css', 'js/screens/tidy.js', 'js/core/tidy-audio.js', 'js/data/tidy-data.js', 'js/data/tidy-i18n.js', 'js/data/tidy-art.js']) {
   check('⑥ sw.js CORE ' + f, sw.includes('`./' + f + '?v=${V}`'));
 }
 const html = read('index.html');
-check('⑥ index.html tidy.css·style·app tidy2', html.includes('tidy.css?v=20261227-tidy2') && html.includes('style.css?v=20261227-tidy2') && html.includes('app.js?v=20261227-tidy2'));
+check('⑥ index.html tidy.css·style·app tidybig', html.includes('tidy.css?v=20261227-tidybig') && html.includes('style.css?v=20261227-tidybig') && html.includes('app.js?v=20261227-tidybig'));
 const css = read('css/tidy.css');
 check('⑥ css/tidy.css: td- 접두사 · 안내/보너스/복습/요약 스타일', css.includes('.td-page') && css.includes('.td-cabinet') && css.includes('.td-entry') && css.includes('.td-next-btn'));
 const howto = read('js/core/howto-card.js');
@@ -187,9 +187,9 @@ for (const tid of ['tutorial-skip', 'help-btn', 'room-tabs', 'set-tabs', 'boxes'
   check('⑥ tidy.js testid ' + tid, tidySrc.includes(needle) || howto.includes(needle));
 }
 const three = read('js/vendor/three.module.min.js');
-check('⑥ three.module.min.js 무수정 (tidy 태그 0)', !three.includes('tidy1') && !three.includes('tidy2') && three.includes('?v=.5/e'));
+check('⑥ three.module.min.js 무수정 (tidy 태그 0)', !three.includes('tidy1') && !three.includes('tidy2') && !three.includes('tidybig') && three.includes('?v=.5/e'));
 check('⑥ 유료 API 없음 (₩0)', !/openai\.com|anthropic\.com|generativelanguage|elevenlabs/i.test(tidySrc + read('js/core/tidy-audio.js')));
 
-console.log(`TIDY AUDIT (${TIDY_CONF.world}): PASS ${pass} · FAIL ${fail} — 7방 18세트 216카드 · mp3 ${files.length}개 ${(totalBytes / 1024).toFixed(0)}KB · 7개국어 · 안내 카드 · 홈 입구 · SW v tidy2`);
+console.log(`TIDY AUDIT (${TIDY_CONF.world}): PASS ${pass} · FAIL ${fail} — 7방 18세트 216카드 · mp3 ${files.length}개 ${(totalBytes / 1024).toFixed(0)}KB · 7개국어 · 안내 카드 · 홈 입구 · SW v tidybig`);
 if (fail) { console.log(`FAIL ${fail}`); process.exit(1); }
 console.log('PASS ✅');

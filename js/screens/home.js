@@ -9,7 +9,7 @@ import * as store from '../core/store.js';
 import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261226-zones1';
 import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261226-zones1';
 import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261226-zones1';
-import { TIDY_CONF, TIDY_TOTAL_SETS } from '../data/tidy-data.js?v=20261227-tidy2';
+import { TIDY_CONF, TIDY_TOTAL_SETS } from '../data/tidy-data.js?v=20261227-tidybig';
 
 export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('yg3d_level') === 'inter' ? 'inter' : 'beginner';

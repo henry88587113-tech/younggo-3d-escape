@@ -14,7 +14,8 @@
 - 카드를 누르면 **영어 성우 음성 MP3** `audio/tidy/{id}.mp3` 216개(edge-tts `en-US-JennyNeural` · ₩0 · 24kbps mono · 약 2.8MB)가 바로 재생 — 실패할 때만 speechSynthesis 대체
 - 상자 4/4 → **짝꿍 문장 보너스**(30초 · 정답 1개) · 12/12 → 반짝 청소 → **복습 3문제** → 요약 + `[다음 세트 도전 →]`
 - `쉬움 ↔ 도전`(도전: 이름표 숨김 + 🔊 듣고 맞히기) · 첫 진입 **‘어떻게 하는지’ 3단계 안내 카드**(`tutorial-skip` · HUD `?`) · 7개국어 화면(영어 UI 한글 누출 0 · 학습용 한국어 뜻힌트만)
-- 홈 상단 **🧹 Tidy-Up Word Puzzle** 입구 카드 · 감사 `tests/tidy-audit.mjs` · SW `younggo3d-v38-2026-12-27-tidy2`
+- 홈 상단 **🧹 Tidy-Up Word Puzzle** 입구 카드 · 감사 `tests/tidy-audit.mjs` · SW `younggo3d-v39-2026-12-27-tidybig`
+- 2026-12-27 **tidybig**: 초1·70대도 크게 보이도록 장면을 폰 가로 끝까지(390px에서 372px) 키우고 아이콘 **3열×4행**·물건 60px(전 38px)·이름표 13px(전 7px)·상자 머리 13px·플래시카드 19/13px로 확대 · 방 탭 7개 한 줄 · 긴 이름표 자동 맞춤(겹침 0)
 
 ---
 

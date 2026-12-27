@@ -1,31 +1,31 @@
 // 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/verbs, #/tidy)
-import { mountHome } from './screens/home.js?v=20261227-tidy2';
-import { mountMore } from './screens/more.js?v=20261227-tidy2';
-import { mountCreate } from './screens/create.js?v=20261227-tidy2';
-import { mountAdmin } from './screens/admin.js?v=20261227-tidy2';
-import { mountPlay } from './screens/play.js?v=20261227-tidy2';
-import { mountQuizOnly } from './screens/quiz.js?v=20261227-tidy2';
-import { mountVerbs } from './screens/verbs.js?v=20261227-tidy2';
-import { mountScramble } from './screens/scramble.js?v=20261227-tidy2';
-import { mountSpeak } from './screens/speak.js?v=20261227-tidy2';
+import { mountHome } from './screens/home.js?v=20261227-tidybig';
+import { mountMore } from './screens/more.js?v=20261227-tidybig';
+import { mountCreate } from './screens/create.js?v=20261227-tidybig';
+import { mountAdmin } from './screens/admin.js?v=20261227-tidybig';
+import { mountPlay } from './screens/play.js?v=20261227-tidybig';
+import { mountQuizOnly } from './screens/quiz.js?v=20261227-tidybig';
+import { mountVerbs } from './screens/verbs.js?v=20261227-tidybig';
+import { mountScramble } from './screens/scramble.js?v=20261227-tidybig';
+import { mountSpeak } from './screens/speak.js?v=20261227-tidybig';
 // 🎮 2026-12-26 — 새 게임 공간 5곳 (#/studio · #/classroom · #/arcade · #/gallery · #/talk · #/escape)
-import { mountZone } from './screens/zone.js?v=20261227-tidy2';
-import { mountEscape } from './screens/escape.js?v=20261227-tidy2';
+import { mountZone } from './screens/zone.js?v=20261227-tidybig';
+import { mountEscape } from './screens/escape.js?v=20261227-tidybig';
 // 🧹 2026-12-27 — 싹 정리 단어 퍼즐 (#/tidy) · 7방 18세트 216장 · 영어 성우 음성
-import { mountTidy } from './screens/tidy.js?v=20261227-tidy2';
-import { mountSalon } from './screens/salon.js?v=20261227-tidy2';
-import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261227-tidy2';
-import { mountRestaurant } from './screens/restaurant.js?v=20261227-tidy2';
-import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261227-tidy2';
-import { mountAirport } from './screens/airport.js?v=20261227-tidy2';
-import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261227-tidy2';
+import { mountTidy } from './screens/tidy.js?v=20261227-tidybig';
+import { mountSalon } from './screens/salon.js?v=20261227-tidybig';
+import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261227-tidybig';
+import { mountRestaurant } from './screens/restaurant.js?v=20261227-tidybig';
+import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261227-tidybig';
+import { mountAirport } from './screens/airport.js?v=20261227-tidybig';
+import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261227-tidybig';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
-import { initAuth } from './core/auth.js?v=20261227-tidy2';
+import { initAuth } from './core/auth.js?v=20261227-tidybig';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
 import * as store from './core/store.js';
-import * as tutorial from './core/tutorial-overlay.js?v=20261227-tidy2';
+import * as tutorial from './core/tutorial-overlay.js?v=20261227-tidybig';
 
 const root = document.getElementById('app');
 let cleanup = null;

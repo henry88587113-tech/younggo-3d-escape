@@ -8,72 +8,59 @@ export const TIDY_BG = {
     <linearGradient id="tdkbWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4DE"/><stop offset="1" stop-color="#F9E4C3"/></linearGradient>
     <pattern id="tdkbTile" width="40" height="34" patternUnits="userSpaceOnUse"><path d="M40 0H0V34" fill="none" stroke="#F0D9B5" stroke-width="1.6"/></pattern>
     <linearGradient id="tdkbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6DDF3"/><stop offset="1" stop-color="#E9F8FD"/></linearGradient>
-    <linearGradient id="tdkbCounter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE4BC"/><stop offset="1" stop-color="#F0CD98"/></linearGradient>
-    <linearGradient id="tdkbCab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6D0AC"/><stop offset="1" stop-color="#84B590"/></linearGradient>
     <linearGradient id="tdkbFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAC08A"/><stop offset="1" stop-color="#DFAE6E"/></linearGradient>
     <linearGradient id="tdkbIsland" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCE7C2"/><stop offset="1" stop-color="#F3D29E"/></linearGradient>
-    <linearGradient id="tdkbSink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9F6FA"/><stop offset="1" stop-color="#C3E2EB"/></linearGradient>
+    <linearGradient id="tdkbShelf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D7A4"/><stop offset="1" stop-color="#E4B67A"/></linearGradient>
   </defs>
-  <rect width="360" height="142" fill="url(#tdkbWall)"/>
-  <rect width="360" height="140" fill="url(#tdkbTile)"/>
-  <rect x="100" y="8" width="160" height="98" rx="12" fill="#FFFDF8" stroke="#E7CDA3" stroke-width="3"/>
-  <rect x="108" y="16" width="144" height="82" rx="8" fill="url(#tdkbSky)"/>
-  <circle cx="224" cy="36" r="11" fill="#FFE27A"/>
-  <ellipse cx="140" cy="40" rx="16" ry="6" fill="#fff" opacity=".9"/><ellipse cx="154" cy="36" rx="11" ry="5" fill="#fff" opacity=".9"/>
-  <ellipse cx="196" cy="56" rx="13" ry="5" fill="#fff" opacity=".8"/>
-  <path d="M108 96 C130 74 152 88 170 80 C194 70 224 86 252 78 L252 98 L108 98 Z" fill="#B4DFA2"/>
-  <path d="M108 98 C136 86 160 94 186 90 C212 86 236 94 252 90 L252 98 L108 98 Z" fill="#9BD08C"/>
-  <path d="M180 16V98 M108 57H252" stroke="#FFFDF8" stroke-width="4.5"/>
-  <rect x="126" y="102" width="22" height="14" rx="4" fill="#F08A6C"/>
-  <path d="M137 102 C132 92 128 90 124 88 M137 102 C140 92 146 88 150 90 M137 102 C136 92 136 88 137 84" stroke="#66AE5D" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <g transform="rotate(-2 50 60)">
-    <rect x="20" y="26" width="60" height="70" rx="6" fill="#FFF8EA" stroke="#D8AC74" stroke-width="4"/>
-    <rect x="28" y="34" width="44" height="54" rx="3" fill="#FFE9C7"/>
-    <circle cx="43" cy="56" r="8.5" fill="#FFAE4D"/><circle cx="56" cy="64" r="7.5" fill="#FF8B7B"/>
-    <path d="M43 47 C45 43 49 42 52 42" stroke="#6DAF5A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-    <path d="M34 78 C42 74 58 74 66 78" stroke="#E9C08E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- wall + tiles -->
+  <rect width="360" height="256" fill="url(#tdkbWall)"/>
+  <rect width="360" height="254" fill="url(#tdkbTile)"/>
+  <!-- window -->
+  <rect x="112" y="4" width="136" height="82" rx="12" fill="#FFFDF8" stroke="#E7CDA3" stroke-width="3"/>
+  <rect x="119" y="11" width="122" height="68" rx="8" fill="url(#tdkbSky)"/>
+  <circle cx="216" cy="29" r="10" fill="#FFE27A"/>
+  <ellipse cx="146" cy="32" rx="15" ry="5.5" fill="#fff" opacity=".9"/><ellipse cx="159" cy="29" rx="10" ry="4.5" fill="#fff" opacity=".9"/>
+  <ellipse cx="190" cy="44" rx="12" ry="4.5" fill="#fff" opacity=".8"/>
+  <path d="M119 72 C138 56 158 66 174 61 C194 54 220 65 241 59 L241 79 L119 79 Z" fill="#B4DFA2"/>
+  <path d="M119 79 C144 70 164 76 188 73 C210 70 230 76 241 73 L241 79 L119 79 Z" fill="#9BD08C"/>
+  <path d="M180 11V79 M119 45H241" stroke="#FFFDF8" stroke-width="4"/>
+  <!-- plant on window sill -->
+  <rect x="154" y="88" width="20" height="12" rx="4" fill="#F08A6C"/>
+  <path d="M164 88 C160 80 156 78 152 76 M164 88 C167 80 172 76 176 78 M164 88 C164 80 164 76 164 72" stroke="#66AE5D" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+  <!-- framed picture (left) -->
+  <g transform="rotate(-2 46 50)">
+    <rect x="18" y="18" width="56" height="62" rx="6" fill="#FFF8EA" stroke="#D8AC74" stroke-width="4"/>
+    <rect x="25" y="25" width="42" height="48" rx="3" fill="#FFE9C7"/>
+    <circle cx="39" cy="45" r="8" fill="#FFAE4D"/><circle cx="52" cy="53" r="7" fill="#FF8B7B"/>
+    <path d="M39 37 C41 33 45 32 48 32" stroke="#6DAF5A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M31 66 C39 62 54 62 61 66" stroke="#E9C08E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
   </g>
-  <rect x="272" y="58" width="76" height="7" rx="3.5" fill="#D7A267"/>
-  <rect x="279" y="36" width="16" height="23" rx="4" fill="#FF9D89"/><rect x="281" y="31" width="12" height="6" rx="2" fill="#E0B25E"/>
-  <rect x="299" y="26" width="14" height="33" rx="4" fill="#7FC8DC"/><rect x="302" y="18" width="8" height="9" rx="2" fill="#5AA6BA"/>
-  <rect x="319" y="40" width="20" height="19" rx="4" fill="#B8DD90"/><rect x="319" y="36" width="20" height="6" rx="3" fill="#8FBE66"/>
-  <rect x="0" y="134" width="360" height="8" fill="#F2D5AA"/>
-  <rect x="0" y="141" width="360" height="67" fill="url(#tdkbCounter)"/>
-  <rect x="0" y="206" width="360" height="4" fill="#DDB77F"/>
-  <rect x="0" y="210" width="360" height="46" fill="url(#tdkbCab)"/>
-  <g stroke="#6E9E7B" stroke-width="2" fill="none" opacity=".55">
-    <rect x="12" y="218" width="60" height="30" rx="5"/><rect x="80" y="218" width="60" height="30" rx="5"/><rect x="148" y="218" width="60" height="30" rx="5"/><rect x="216" y="218" width="58" height="30" rx="5"/><rect x="282" y="218" width="66" height="30" rx="5"/>
+  <!-- hanging shelf with jars (right) -->
+  <rect x="270" y="54" width="78" height="7" rx="3.5" fill="#D7A267"/>
+  <rect x="277" y="32" width="16" height="22" rx="4" fill="#FF9D89"/><rect x="279" y="27" width="12" height="6" rx="2" fill="#E0B25E"/>
+  <rect x="297" y="22" width="14" height="32" rx="4" fill="#7FC8DC"/><rect x="300" y="14" width="8" height="9" rx="2" fill="#5AA6BA"/>
+  <rect x="317" y="36" width="20" height="18" rx="4" fill="#B8DD90"/><rect x="317" y="32" width="20" height="6" rx="3" fill="#8FBE66"/>
+  <!-- wall shelves (rows 1 & 2) -->
+  <rect x="10" y="165" width="340" height="10" rx="5" fill="url(#tdkbShelf)" stroke="#D7A267" stroke-width="1.5"/>
+  <rect x="10" y="241" width="340" height="10" rx="5" fill="url(#tdkbShelf)" stroke="#D7A267" stroke-width="1.5"/>
+  <g fill="#D7A267"><path d="M20 175 h13 l-13 13 Z"/><path d="M340 175 h-13 l13 13 Z"/><path d="M20 251 h13 l-13 13 Z"/><path d="M340 251 h-13 l13 13 Z"/></g>
+  <!-- floor -->
+  <rect x="0" y="252" width="360" height="178" fill="url(#tdkbFloor)"/>
+  <g stroke="#C9965A" stroke-width="1.4" opacity=".45" fill="none">
+    <path d="M0 290 H360 M0 326 H360 M0 364 H360 M0 402 H360"/>
+    <path d="M70 252 V290 M170 290 V326 M40 326 V364 M240 326 V364 M120 364 V402 M300 364 V402 M210 402 V430 M60 402 V430"/>
   </g>
-  <g fill="#F4DD9E"><circle cx="66" cy="233" r="3"/><circle cx="134" cy="233" r="3"/><circle cx="202" cy="233" r="3"/><circle cx="268" cy="233" r="3"/><circle cx="342" cy="233" r="3"/></g>
-  <rect x="170" y="213" width="30" height="22" rx="5" fill="#FFC4B5" stroke="#E89C8B" stroke-width="1.5"/>
-  <path d="M180 213 V235 M190 213 V235" stroke="#FFDAD0" stroke-width="2"/>
-  <rect x="0" y="254" width="360" height="176" fill="url(#tdkbFloor)"/>
-  <g stroke="#C9965A" stroke-width="1.4" opacity=".5" fill="none">
-    <path d="M0 286 H360 M0 318 H360 M0 350 H360 M0 382 H360 M0 414 H360"/>
-    <path d="M58 254 V286 M150 286 V318 M40 318 V350 M112 350 V382 M212 382 V414 M302 350 V382 M252 318 V350 M66 382 V414"/>
-  </g>
-  <rect x="22" y="147" width="88" height="56" rx="10" fill="url(#tdkbSink)" stroke="#9AC6D2" stroke-width="2.5"/>
-  <rect x="28" y="152" width="76" height="46" rx="8" fill="#BFE0EA"/>
-  <circle cx="86" cy="186" r="4" fill="#9AC6D2"/>
-  <path d="M68 149 V122 C68 106 92 102 98 114 L98 122" fill="none" stroke="#B6C2CB" stroke-width="6.5" stroke-linecap="round"/>
-  <rect x="59" y="141" width="18" height="10" rx="4" fill="#B6C2CB"/>
-  <circle cx="52" cy="147" r="3.5" fill="#CFD8DE"/>
-  <rect x="95" y="176" width="13" height="22" rx="4" fill="#FFD45E" stroke="#D9AC33" stroke-width="1.4"/>
-  <rect x="99" y="169" width="5" height="9" rx="2" fill="#B6C2CB"/><rect x="99" y="167" width="10" height="3.5" rx="1.7" fill="#B6C2CB"/>
-  <rect x="282" y="148" width="68" height="54" rx="9" fill="#4D5560"/>
-  <circle cx="301" cy="165" r="10.5" fill="none" stroke="#7A8490" stroke-width="3.2"/><circle cx="301" cy="165" r="4.5" fill="#7A8490"/>
-  <circle cx="331" cy="165" r="10.5" fill="none" stroke="#7A8490" stroke-width="3.2"/><circle cx="331" cy="165" r="4.5" fill="#7A8490"/>
-  <circle cx="301" cy="190" r="3.4" fill="#98A2AD"/><circle cx="331" cy="190" r="3.4" fill="#98A2AD"/>
-  <ellipse cx="182" cy="410" rx="170" ry="14" fill="#7C5024" opacity=".16"/>
-  <rect x="22" y="242" width="316" height="166" rx="20" fill="url(#tdkbIsland)" stroke="#E2BB85" stroke-width="3"/>
-  <rect x="32" y="250" width="296" height="150" rx="15" fill="#FFF4DE" opacity=".5"/>
+  <!-- island (rows 3 & 4) -->
+  <ellipse cx="180" cy="414" rx="168" ry="12" fill="#7C5024" opacity=".16"/>
+  <rect x="14" y="252" width="332" height="162" rx="20" fill="url(#tdkbIsland)" stroke="#E2BB85" stroke-width="3"/>
+  <rect x="24" y="260" width="312" height="146" rx="15" fill="#FFF4DE" opacity=".55"/>
   <g transform="rotate(-2 252 322)">
-    <rect x="178" y="264" width="150" height="122" rx="14" fill="#FFE3B8" stroke="#EFCB96" stroke-width="2.5"/>
-    <rect x="186" y="272" width="134" height="106" rx="10" fill="none" stroke="#F6D7AB" stroke-width="2" stroke-dasharray="6 6"/>
+    <rect x="190" y="300" width="140" height="92" rx="14" fill="#FFE3B8" stroke="#EFCB96" stroke-width="2.5"/>
+    <rect x="198" y="308" width="124" height="76" rx="10" fill="none" stroke="#F6D7AB" stroke-width="2" stroke-dasharray="6 6"/>
   </g>
-  <ellipse cx="44" cy="252" rx="14" ry="4" fill="#7C5024" opacity=".15"/>
-  <rect x="33" y="243" width="22" height="14" rx="5" fill="#F08A6C"/>
-  <path d="M44 244 C39 234 35 232 31 230 M44 244 C47 234 52 230 56 232 M44 244 C43 234 43 230 44 226" stroke="#66AE5D" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="44" cy="262" rx="14" ry="4" fill="#7C5024" opacity=".15"/>
+  <rect x="33" y="253" width="22" height="14" rx="5" fill="#F08A6C"/>
+  <path d="M44 254 C39 244 35 242 31 240 M44 254 C47 244 52 240 56 242 M44 254 C43 244 43 240 44 236" stroke="#66AE5D" stroke-width="3" fill="none" stroke-linecap="round"/>
 </svg>`,
 
   store: `<svg viewBox="0 0 360 430" width="360" height="430" aria-hidden="true">
@@ -97,16 +84,11 @@ export const TIDY_BG = {
   <rect x="18" y="88" width="10" height="310" rx="5" fill="#C2DDEF" opacity=".9"/>
   <rect x="332" y="88" width="10" height="310" rx="5" fill="#C2DDEF" opacity=".9"/>
   <!-- shelf boards -->
-  <rect x="22" y="199" width="316" height="10" rx="5" fill="#8FC3E0" stroke="#6FA8C9" stroke-width="1.5"/>
+  <!-- four shelf boards (3 cols x 4 rows) -->
+  <rect x="22" y="165" width="316" height="10" rx="5" fill="#8FC3E0" stroke="#6FA8C9" stroke-width="1.5"/>
+  <rect x="22" y="241" width="316" height="10" rx="5" fill="#8FC3E0" stroke="#6FA8C9" stroke-width="1.5"/>
   <rect x="22" y="318" width="316" height="10" rx="5" fill="#8FC3E0" stroke="#6FA8C9" stroke-width="1.5"/>
-  <rect x="22" y="383" width="316" height="10" rx="5" fill="#8FC3E0" stroke="#6FA8C9" stroke-width="1.5"/>
-  <!-- price tags -->
-  <g><rect x="36" y="188" width="26" height="12" rx="3" fill="#FFFDF5" stroke="#C9DCEB"/><circle cx="42" cy="194" r="2.4" fill="#FF8A6B"/><rect x="47" y="192" width="11" height="4" rx="2" fill="#D6E6F2"/>
-     <rect x="160" y="188" width="26" height="12" rx="3" fill="#FFFDF5" stroke="#C9DCEB"/><circle cx="166" cy="194" r="2.4" fill="#58B368"/><rect x="171" y="192" width="11" height="4" rx="2" fill="#D6E6F2"/>
-     <rect x="290" y="188" width="26" height="12" rx="3" fill="#FFFDF5" stroke="#C9DCEB"/><circle cx="296" cy="194" r="2.4" fill="#4BA3D3"/><rect x="301" y="192" width="11" height="4" rx="2" fill="#D6E6F2"/></g>
-  <g><rect x="52" y="307" width="26" height="12" rx="3" fill="#FFFDF5" stroke="#C9DCEB"/><circle cx="58" cy="313" r="2.4" fill="#F2953A"/><rect x="63" y="311" width="11" height="4" rx="2" fill="#D6E6F2"/>
-     <rect x="196" y="307" width="26" height="12" rx="3" fill="#FFFDF5" stroke="#C9DCEB"/><circle cx="202" cy="313" r="2.4" fill="#FF8A6B"/><rect x="207" y="311" width="11" height="4" rx="2" fill="#D6E6F2"/>
-     <rect x="300" y="307" width="26" height="12" rx="3" fill="#FFFDF5" stroke="#C9DCEB"/><circle cx="306" cy="313" r="2.4" fill="#58B368"/><rect x="311" y="311" width="11" height="4" rx="2" fill="#D6E6F2"/></g>
+  <rect x="22" y="394" width="316" height="10" rx="5" fill="#8FC3E0" stroke="#6FA8C9" stroke-width="1.5"/>
   <!-- floor -->
   <rect x="0" y="406" width="360" height="24" fill="url(#tdsbFloor)"/>
   <g stroke="#A9C8DE" stroke-width="1.2" opacity=".7"><path d="M0 418 H360 M60 406 V418 M150 406 V418 M240 406 V418 M330 406 V418 M30 418 V430 M110 418 V430 M200 418 V430 M290 418 V430"/></g>
@@ -135,11 +117,11 @@ export const TIDY_BG = {
   </g>
   <!-- suitcase -->
   <path d="M134 94 C134 76 226 76 226 94" fill="none" stroke="#7E66C2" stroke-width="8" stroke-linecap="round"/>
-  <rect x="16" y="92" width="328" height="316" rx="30" fill="url(#tdtbCase)" stroke="#7E66C2" stroke-width="4"/>
-  <rect x="30" y="106" width="300" height="288" rx="22" fill="url(#tdtbInner)" stroke="#CDBBEF" stroke-width="2.5"/>
-  <rect x="120" y="106" width="16" height="288" fill="#D9CCF5" opacity=".55"/>
-  <rect x="224" y="106" width="16" height="288" fill="#D9CCF5" opacity=".55"/>
-  <rect x="36" y="112" width="288" height="276" rx="17" fill="none" stroke="#B9A3EA" stroke-width="2" stroke-dasharray="6 6" opacity=".8"/>
+  <rect x="16" y="90" width="328" height="324" rx="30" fill="url(#tdtbCase)" stroke="#7E66C2" stroke-width="4"/>
+  <rect x="30" y="104" width="300" height="304" rx="22" fill="url(#tdtbInner)" stroke="#CDBBEF" stroke-width="2.5"/>
+  <rect x="120" y="104" width="16" height="304" fill="#D9CCF5" opacity=".55"/>
+  <rect x="224" y="104" width="16" height="304" fill="#D9CCF5" opacity=".55"/>
+  <rect x="36" y="110" width="288" height="294" rx="17" fill="none" stroke="#B9A3EA" stroke-width="2" stroke-dasharray="6 6" opacity=".8"/>
   <!-- corner guards -->
   <path d="M16 122 C16 106 28 94 44 92 L52 92 C40 96 32 104 30 116 Z" fill="#8E76CC" opacity=".75"/>
   <path d="M344 122 C344 106 332 94 316 92 L308 92 C320 96 328 104 330 116 Z" fill="#8E76CC" opacity=".75"/>
@@ -176,10 +158,10 @@ export const TIDY_BG = {
   <path d="M335 18 V84 M322 51 H348" stroke="#FFFDF8" stroke-width="3"/>
   <!-- big desk surface (item mat) -->
   <ellipse cx="180" cy="420" rx="172" ry="9" fill="#7C5024" opacity=".14"/>
-  <rect x="14" y="110" width="332" height="302" rx="22" fill="url(#tdscDesk)" stroke="#E2BB85" stroke-width="3"/>
-  <rect x="22" y="118" width="316" height="286" rx="16" fill="none" stroke="#F1DDBC" stroke-width="2" stroke-dasharray="7 7"/>
+  <rect x="14" y="98" width="332" height="314" rx="22" fill="url(#tdscDesk)" stroke="#E2BB85" stroke-width="3"/>
+  <rect x="22" y="104" width="316" height="298" rx="16" fill="none" stroke="#F1DDBC" stroke-width="2" stroke-dasharray="7 7"/>
   <!-- desk props -->
-  <g transform="rotate(-24 48 128)"><rect x="34" y="120" width="10" height="36" rx="2" fill="#FFC93C" stroke="#D9A021" stroke-width="1.6"/><path d="M34 156 L39 166 L44 156 Z" fill="#F2D7B0" stroke="#A66F38" stroke-width="1.4"/><rect x="34" y="114" width="10" height="7" rx="2" fill="#F28B82" stroke="#C9604F" stroke-width="1.3"/></g>
+  <g transform="rotate(-24 26 104)" opacity="0"><rect x="34" y="120" width="10" height="36" rx="2" fill="#FFC93C" stroke="#D9A021" stroke-width="1.6"/><path d="M34 156 L39 166 L44 156 Z" fill="#F2D7B0" stroke="#A66F38" stroke-width="1.4"/><rect x="34" y="114" width="10" height="7" rx="2" fill="#F28B82" stroke="#C9604F" stroke-width="1.3"/></g>
   <g transform="rotate(18 318 128)"><rect x="304" y="118" width="26" height="16" rx="4" fill="#FFC4D0" stroke="#D9708A" stroke-width="1.6"/><rect x="318" y="118" width="12" height="16" rx="4" fill="#9AD3F0" stroke="#4789B8" stroke-width="1.4"/></g>
   <rect x="0" y="406" width="360" height="24" fill="url(#tdscFloor)"/>
 </svg>`,
@@ -215,16 +197,11 @@ export const TIDY_BG = {
   <rect x="18" y="84" width="10" height="316" rx="5" fill="#B9E2C2" opacity=".9"/>
   <rect x="332" y="84" width="10" height="316" rx="5" fill="#B9E2C2" opacity=".9"/>
   <!-- shelf boards -->
-  <rect x="22" y="199" width="316" height="10" rx="5" fill="#8FCB9E" stroke="#5FA874" stroke-width="1.5"/>
+  <!-- four shelf boards (3 cols x 4 rows) -->
+  <rect x="22" y="165" width="316" height="10" rx="5" fill="#8FCB9E" stroke="#5FA874" stroke-width="1.5"/>
+  <rect x="22" y="241" width="316" height="10" rx="5" fill="#8FCB9E" stroke="#5FA874" stroke-width="1.5"/>
   <rect x="22" y="318" width="316" height="10" rx="5" fill="#8FCB9E" stroke="#5FA874" stroke-width="1.5"/>
-  <rect x="22" y="383" width="316" height="10" rx="5" fill="#8FCB9E" stroke="#5FA874" stroke-width="1.5"/>
-  <!-- price tags -->
-  <g><rect x="36" y="188" width="26" height="12" rx="3" fill="#FFFDF5" stroke="#B9DCC2"/><circle cx="42" cy="194" r="2.4" fill="#F2554B"/><rect x="47" y="192" width="11" height="4" rx="2" fill="#D6ECD9"/>
-     <rect x="160" y="188" width="26" height="12" rx="3" fill="#FFFDF5" stroke="#B9DCC2"/><circle cx="166" cy="194" r="2.4" fill="#F2953A"/><rect x="171" y="192" width="11" height="4" rx="2" fill="#D6ECD9"/>
-     <rect x="290" y="188" width="26" height="12" rx="3" fill="#FFFDF5" stroke="#B9DCC2"/><circle cx="296" cy="194" r="2.4" fill="#58B368"/><rect x="301" y="192" width="11" height="4" rx="2" fill="#D6ECD9"/></g>
-  <g><rect x="52" y="307" width="26" height="12" rx="3" fill="#FFFDF5" stroke="#B9DCC2"/><circle cx="58" cy="313" r="2.4" fill="#FFC93C"/><rect x="63" y="311" width="11" height="4" rx="2" fill="#D6ECD9"/>
-     <rect x="196" y="307" width="26" height="12" rx="3" fill="#FFFDF5" stroke="#B9DCC2"/><circle cx="202" cy="313" r="2.4" fill="#F2554B"/><rect x="207" y="311" width="11" height="4" rx="2" fill="#D6ECD9"/>
-     <rect x="300" y="307" width="26" height="12" rx="3" fill="#FFFDF5" stroke="#B9DCC2"/><circle cx="306" cy="313" r="2.4" fill="#F2953A"/><rect x="311" y="311" width="11" height="4" rx="2" fill="#D6ECD9"/></g>
+  <rect x="22" y="394" width="316" height="10" rx="5" fill="#8FCB9E" stroke="#5FA874" stroke-width="1.5"/>
   <!-- floor -->
   <rect x="0" y="406" width="360" height="24" fill="url(#tdmkFloor)"/>
   <g stroke="#A6CFAF" stroke-width="1.2" opacity=".7"><path d="M0 418 H360 M60 406 V418 M150 406 V418 M240 406 V418 M330 406 V418 M30 418 V430 M110 418 V430 M200 418 V430 M290 418 V430"/></g>
@@ -251,12 +228,12 @@ export const TIDY_BG = {
   <path d="M312 62 V96" stroke="#7FC8EA" stroke-width="2.4"/>
   <!-- big clean mat (item area) -->
   <ellipse cx="180" cy="420" rx="172" ry="9" fill="#2C6A94" opacity=".12"/>
-  <rect x="12" y="104" width="336" height="310" rx="22" fill="url(#tdhsMat)" stroke="#A9D6E8" stroke-width="3"/>
-  <rect x="20" y="112" width="320" height="294" rx="16" fill="none" stroke="#CDE7F2" stroke-width="2" stroke-dasharray="7 7"/>
+  <rect x="12" y="94" width="336" height="320" rx="22" fill="url(#tdhsMat)" stroke="#A9D6E8" stroke-width="3"/>
+  <rect x="20" y="100" width="320" height="304" rx="16" fill="none" stroke="#CDE7F2" stroke-width="2" stroke-dasharray="7 7"/>
   <!-- first aid box prop -->
-  <g transform="rotate(8 318 126)"><rect x="298" y="108" width="40" height="32" rx="7" fill="#FFFFFF" stroke="#E85D4A" stroke-width="2.4"/><rect x="310" y="102" width="16" height="8" rx="3" fill="#E85D4A"/><path d="M310 124 H326 M318 116 V132" stroke="#E85D4A" stroke-width="5" stroke-linecap="round"/></g>
+  <g transform="rotate(8 318 126)" opacity="0"><rect x="298" y="108" width="40" height="32" rx="7" fill="#FFFFFF" stroke="#E85D4A" stroke-width="2.4"/><rect x="310" y="102" width="16" height="8" rx="3" fill="#E85D4A"/><path d="M310 124 H326 M318 116 V132" stroke="#E85D4A" stroke-width="5" stroke-linecap="round"/></g>
   <!-- bandage prop -->
-  <g transform="rotate(-20 50 128)"><rect x="30" y="118" width="40" height="16" rx="8" fill="#F2D0A0" stroke="#C98A4B" stroke-width="1.8"/><rect x="43" y="118" width="14" height="16" fill="#FFF3DC" stroke="#C98A4B" stroke-width="1.2"/><circle cx="50" cy="126" r="1.8" fill="#C98A4B"/></g>
+  <g transform="rotate(-20 50 128)" opacity="0"><rect x="30" y="118" width="40" height="16" rx="8" fill="#F2D0A0" stroke="#C98A4B" stroke-width="1.8"/><rect x="43" y="118" width="14" height="16" fill="#FFF3DC" stroke="#C98A4B" stroke-width="1.2"/><circle cx="50" cy="126" r="1.8" fill="#C98A4B"/></g>
   <rect x="0" y="406" width="360" height="24" fill="url(#tdhsFloor)"/>
 </svg>`,
   verbs: `<svg viewBox="0 0 360 430" width="360" height="430" aria-hidden="true">
@@ -284,10 +261,11 @@ export const TIDY_BG = {
   <!-- board -->
   <rect x="18" y="104" width="324" height="306" rx="20" fill="url(#tdvbBoard)" stroke="#E9C48C" stroke-width="3"/>
   <g fill="#F1DDB9"><circle cx="40" cy="126" r="2"/><circle cx="180" cy="126" r="2"/><circle cx="320" cy="126" r="2"/><circle cx="40" cy="392" r="2"/><circle cx="180" cy="392" r="2"/><circle cx="320" cy="392" r="2"/></g>
-  <!-- three shelves (rows) -->
-  <rect x="32" y="202" width="296" height="10" rx="5" fill="#F5D9A8" stroke="#DDB77C" stroke-width="1.5"/>
+  <!-- four shelves (rows) -->
+  <rect x="32" y="165" width="296" height="10" rx="5" fill="#F5D9A8" stroke="#DDB77C" stroke-width="1.5"/>
+  <rect x="32" y="241" width="296" height="10" rx="5" fill="#F5D9A8" stroke="#DDB77C" stroke-width="1.5"/>
   <rect x="32" y="318" width="296" height="10" rx="5" fill="#F5D9A8" stroke="#DDB77C" stroke-width="1.5"/>
-  <rect x="32" y="382" width="296" height="10" rx="5" fill="#F5D9A8" stroke="#DDB77C" stroke-width="1.5"/>
+  <rect x="32" y="394" width="296" height="10" rx="5" fill="#F5D9A8" stroke="#DDB77C" stroke-width="1.5"/>
   <ellipse cx="180" cy="421" rx="168" ry="7" fill="#8C6A3C" opacity=".14"/>
 </svg>`,
 };
