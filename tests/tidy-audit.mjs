@@ -1,11 +1,11 @@
 // 2026-12-27 🧹 싹 정리 단어 퍼즐 (Tidy-Up Word Puzzle) — 정식 탑재 감사
 //   node tests/tidy-audit.mjs
-//  ① 데이터: 7방 · 18세트 · 216장 · 카드 id 고유 · 세트마다 12장 · 상자마다 4장 ·
+//  ① 데이터: 11방 · 30세트 · 360장 · 카드 id 고유 · 세트마다 12장 · 상자마다 4장 ·
 //     보너스 문장 정답 1개(opts[0]===ans·중복 0·q+ans===full·full===wordId.ex) · 단어 중복 0
 //  ② 동사 시제: 세트마다 4동사 × 3시제(과거·현재·미래) · 같은 동사 아이콘 · 동형(예: read) 금지(영고) · 복습 빈칸 성립
-//  ③ 성우 음성: audio/tidy/*.mp3 가 카드 216장과 1:1 (누락 0·빈 파일 0·용량 한도) · edge-tts 재사용 ₩0
+//  ③ 성우 음성: audio/tidy/*.mp3 가 카드 360장과 1:1 (누락 0·빈 파일 0·용량 한도) · edge-tts 재사용 ₩0
 //  ④ 7개국어 문구(TI · HOWTO['game.tidy']): 7개 모두 비어있지 않음 · 외국어에 한글 누출 0 · 코드가 쓰는 tt() 키 모두 존재
-//  ⑤ 그림(TIDY_ICON · TIDY_BG): 카드 아이콘 216 + 상자 21 + 동사 27 + spark · 방 배경 7장 · `<svg` … `</svg>` 정상
+//  ⑤ 그림(TIDY_ICON · TIDY_BG): 카드 아이콘 360 + 상자 33 + 동사 43 + spark · 방 배경 11장 · `<svg` … `</svg>` 정상
 //  ⑥ 연결: #/tidy 라우트(app.js) · 홈 입구 카드(home.js · i18n-dict) · SW 버전·CORE · index.html tidy.css · three.module.min.js 무수정
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,9 +24,9 @@ const { TIDY_CONF, TIDY_CATS, TIDY_CAT_ORDER, TIDY_ROOMS, TIDY_FLAT, TIDY_TOTAL_
 const isKo = TIDY_CONF.targetLang === 'ko';
 
 check('① 세계 설정', ['malmun', 'younggo'].includes(TIDY_CONF.world) && TIDY_CONF.audioBase === './audio/tidy/' && TIDY_CONF.howtoKey === 'game.tidy', JSON.stringify(TIDY_CONF));
-check('① 방 7개 (kitchen·store·travel·school·market·hospital·verbs)', TIDY_ROOMS.length === 7 && TIDY_ROOMS.map((r) => r.id).join(',') === 'kitchen,store,travel,school,market,hospital,verbs', TIDY_ROOMS.map((r) => r.id).join(','));
-check('① 세트 18개 (2·2·2·2·2·2·6)', TIDY_TOTAL_SETS === 18 && TIDY_ROOMS.map((r) => r.sets.length).join(',') === '2,2,2,2,2,2,6' && TIDY_FLAT.length === 18, TIDY_TOTAL_SETS);
-check('① 카드 216장', TIDY_TOTAL_CARDS === 216, TIDY_TOTAL_CARDS);
+check('① 방 11개 (kitchen·store·travel·school·market·hospital·home·cafe·transit·feel·verbs)', TIDY_ROOMS.length === 11 && TIDY_ROOMS.map((r) => r.id).join(',') === 'kitchen,store,travel,school,market,hospital,home,cafe,transit,feel,verbs', TIDY_ROOMS.map((r) => r.id).join(','));
+check('① 세트 30개 (2·2·2·2·2·2·2·2·2·2·10)', TIDY_TOTAL_SETS === 30 && TIDY_ROOMS.map((r) => r.sets.length).join(',') === '2,2,2,2,2,2,2,2,2,2,10' && TIDY_FLAT.length === 30, TIDY_TOTAL_SETS);
+check('① 카드 360장', TIDY_TOTAL_CARDS === 360, TIDY_TOTAL_CARDS);
 
 const allIds = new Set();
 const allCards = [];
@@ -86,17 +86,19 @@ for (const r of TIDY_ROOMS) {
     }
   }
 }
-check('① 카드 id 216개 고유', allIds.size === 216 && allCards.length === 216, allIds.size);
-check('② 시제 방 카드 72장', allCards.filter((c) => c.roomId === 'verbs').length === 72);
-check('② 방마다 다른 상자 이름 21개', new Set(TIDY_ROOMS.flatMap((r) => TIDY_CAT_ORDER[r.id])).size === 21 && TIDY_ROOMS.length === 7);
+check('① 카드 id 360개 고유', allIds.size === 360 && allCards.length === 360, allIds.size);
+check('② 시제 방 카드 120장', allCards.filter((c) => c.roomId === 'verbs').length === 120);
+check('② 방마다 다른 상자 이름 33개', new Set(TIDY_ROOMS.flatMap((r) => TIDY_CAT_ORDER[r.id])).size === 33 && TIDY_ROOMS.length === 11);
 if (!isKo) check('② 영고: read 처럼 과거·현재 동형 동사 없음', !allCards.some((c) => c.roomId === 'verbs' && c.word.toLowerCase() === 'read'));
 check('② 새 동사 12개(걷다·뛰다·웃다·울다·배우다·가르치다·열다·닫다·찾다·씻다·요리하다·청소하다) × 3시제', new Set(allCards.filter((c) => c.roomId === 'verbs' && ['4', '5', '6'].includes(c.setId)).map((c) => c.verb)).size === 12 && allCards.filter((c) => c.roomId === 'verbs' && ['4', '5', '6'].includes(c.setId)).length === 36);
+check('② 일상 동사 16개(7~10세트: 기상·양치·옷 입고 벗기·집안일·요리·설거지·연락·스마트폰·약속·이동· 건강) × 3시제', new Set(allCards.filter((c) => c.roomId === 'verbs' && ['7', '8', '9', '10'].includes(c.setId)).map((c) => c.verb)).size === 16 && allCards.filter((c) => c.roomId === 'verbs' && ['7', '8', '9', '10'].includes(c.setId)).length === 48);
+check('② 새 단어 방 4곳(집·생활·카페·식당·교통·길찾기·감정·날씨) 96장', ['home', 'cafe', 'transit', 'feel'].every((rid) => allCards.filter((c) => c.roomId === rid).length === 24));
 
 // ---------- ③ 성우 음성 MP3 ----------
 const audioDir = path.join(ROOT, 'audio/tidy');
 const files = fs.existsSync(audioDir) ? fs.readdirSync(audioDir).filter((f) => f.endsWith('.mp3')) : [];
-check('③ audio/tidy mp3 216개', files.length === 216, files.length);
-check('③ 카드 216장 ↔ mp3 1:1', files.length === audioIds.length && audioIds.every((id) => files.includes(id + '.mp3')));
+check('③ audio/tidy mp3 360개', files.length === 360, files.length);
+check('③ 카드 360장 ↔ mp3 1:1', files.length === audioIds.length && audioIds.every((id) => files.includes(id + '.mp3')));
 let totalBytes = 0; let empty = 0; let badHead = 0;
 for (const id of audioIds) {
   const p = path.join(audioDir, id + '.mp3');
@@ -111,7 +113,7 @@ for (const id of audioIds) {
 }
 check('③ mp3 빈 파일 0 (모두 1.5KB 이상)', empty === 0, empty);
 check('③ mp3 헤더 정상(MPEG 프레임)', badHead === 0, badHead);
-check('③ mp3 총 용량 가벼움 (≤ 3.0MB)', totalBytes > 0 && totalBytes <= 3.0 * 1024 * 1024, `${(totalBytes / 1024).toFixed(0)}KB`);
+check('③ mp3 총 용량 가벼움 (≤ 6.5MB)', totalBytes > 0 && totalBytes <= 6.5 * 1024 * 1024, `${(totalBytes / 1024).toFixed(0)}KB`);
 check('③ add 전용 코드 ₩0(유료 API 0)', !/openai|anthropic|elevenlabs|googleapis\.com\/v1|api\.elevenlabs/i.test(read('js/core/tidy-audio.js')) && !/https?:\/\//.test(read('js/core/tidy-audio.js')));
 
 // ---------- ④ 7개국어 문구 ----------
@@ -129,7 +131,7 @@ check('④ TI 7개국어 누락 0 · 외국어 한글 0', tiBad.length === 0, ti
 const tidySrc = read('js/screens/tidy.js');
 const used = new Set();
 for (const m of tidySrc.matchAll(/tt\('([a-zA-Z0-9_.]+)'/g)) { if (!m[1].endsWith('.')) used.add(m[1]); }
-for (const m of tidySrc.matchAll(/tt\('td\.(?:room|roomShort)\.' \+ (?:room|r)\.id/g)) { used.add('td.room.kitchen'); used.add('td.room.store'); used.add('td.room.travel'); used.add('td.room.verbs'); used.add('td.roomShort.kitchen'); used.add('td.roomShort.store'); used.add('td.roomShort.travel'); used.add('td.roomShort.verbs'); for (const rid of ['school','market','hospital']) { used.add('td.room.' + rid); used.add('td.roomShort.' + rid); } }
+for (const m of tidySrc.matchAll(/tt\('td\.(?:room|roomShort)\.' \+ (?:room|r)\.id/g)) { used.add('td.room.kitchen'); used.add('td.room.store'); used.add('td.room.travel'); used.add('td.room.verbs'); used.add('td.roomShort.kitchen'); used.add('td.roomShort.store'); used.add('td.roomShort.travel'); used.add('td.roomShort.verbs'); for (const rid of ['school','market','hospital','home','cafe','transit','feel']) { used.add('td.room.' + rid); used.add('td.roomShort.' + rid); } }
 const missingKeys = [...used].filter((k) => !(k in TI));
 check('④ 코드가 쓰는 tt() 키 ' + used.size + '개 모두 TI 에 있음', missingKeys.length === 0, missingKeys.join(','));
 
@@ -149,11 +151,12 @@ const ICO = ART.TIDY_ICON; const BG = ART.TIDY_BG;
 for (const r of TIDY_ROOMS) check('⑤ 배경 ' + r.id, typeof BG[r.id] === 'string' && BG[r.id].startsWith('<svg') && BG[r.id].trim().endsWith('</svg>'));
 for (const cat of Object.values(TIDY_CATS)) check('⑤ 상자 아이콘 ' + cat.icon, typeof ICO[cat.icon] === 'string' && ICO[cat.icon].includes('<svg'));
 const missIco = allCards.filter((c) => !ICO[c.icon || c.id]).map((c) => c.id);
-check('⑤ 카드 아이콘 216장 모두 있음', missIco.length === 0, missIco.slice(0, 10).join(','));
+check('⑤ 카드 아이콘 360장 모두 있음', missIco.length === 0, missIco.slice(0, 10).join(','));
 check('⑤ 반짝이 🌟 아이콘', typeof ICO.spark === 'string');
 const svgBad = Object.entries(ICO).filter(([, v]) => !(String(v).trim().startsWith('<svg') && String(v).trim().endsWith('</svg>'))).map(([k]) => k);
 check('⑤ 아이콘 svg 태그 정상 (' + Object.keys(ICO).length + '개)', svgBad.length === 0, svgBad.slice(0, 8).join(','));
-check('⑤ 아이콘 키 고유 · 최소 60개', Object.keys(ICO).length >= 60, Object.keys(ICO).length);
+check('⑤ 아이콘 키 고유 · 최소 200개', Object.keys(ICO).length >= 200 && new Set(Object.keys(ICO)).size === Object.keys(ICO).length, Object.keys(ICO).length);
+check('⑤ 배경 11장 모두 있음', Object.keys(TIDY_ROOMS).length === 11 && ['home','cafe','transit','feel'].every((k) => typeof BG[k] === 'string'));
 
 // ---------- ⑥ 연결(라우트 · 홈 · SW · index · 감사) ----------
 const app = read('js/app.js');
@@ -169,27 +172,31 @@ for (const k of ['home.tidyBadge', 'home.tidyTitle', 'home.tidyDesc', 'home.tidy
   check('⑥ i18n-dict ' + k + ' 7개국어 · 외국어 한글 0', Array.isArray(row) && row.length === 7 && row.every((s) => s && String(s).trim()) && row.slice(1).every((s) => !HANGUL.test(s)), row);
 }
 const badgeKo = DICT['home.tidyBadge'] ? DICT['home.tidyBadge'][0] : '';
-check('⑥ 홈 카드 배지 = 7방 18세트 · 216카드 · 성우 음성', badgeKo.includes('7방 18세트') && badgeKo.includes('216카드') && badgeKo.includes('성우 음성'), badgeKo);
+check('⑥ 홈 카드 배지 = 11방 30세트 · 360카드 · 성우 음성', badgeKo.includes('11방 30세트') && badgeKo.includes('360카드') && badgeKo.includes('성우 음성'), badgeKo);
 const sw = read('sw.js');
-const VERSION = TIDY_CONF.world === 'malmun' ? 'malmun3d-v44-2026-12-27-tidy1' : 'younggo3d-v39-2026-12-27-tidybig';
-check('⑥ sw.js VERSION ' + VERSION, sw.includes("'" + VERSION + "'") && sw.includes("const V = '20261227-tidybig'"));
+const VERSION = TIDY_CONF.world === 'malmun' ? 'malmun3d-v47-2026-12-28-tidy3' : 'younggo3d-v40-2026-12-28-tidy3';
+check('⑥ sw.js VERSION ' + VERSION, sw.includes("'" + VERSION + "'") && sw.includes("const V = '20261228-tidy3'"));
 for (const f of ['css/tidy.css', 'js/screens/tidy.js', 'js/core/tidy-audio.js', 'js/data/tidy-data.js', 'js/data/tidy-i18n.js', 'js/data/tidy-art.js']) {
   check('⑥ sw.js CORE ' + f, sw.includes('`./' + f + '?v=${V}`'));
 }
 const html = read('index.html');
-check('⑥ index.html tidy.css·style·app tidybig', html.includes('tidy.css?v=20261227-tidybig') && html.includes('style.css?v=20261227-tidybig') && html.includes('app.js?v=20261227-tidybig'));
+check('⑥ index.html tidy.css·style·app tidybig', html.includes('tidy.css?v=20261228-tidy3') && html.includes('style.css?v=20261228-tidy3') && html.includes('app.js?v=20261228-tidy3'));
 const css = read('css/tidy.css');
 check('⑥ css/tidy.css: td- 접두사 · 안내/보너스/복습/요약 스타일', css.includes('.td-page') && css.includes('.td-cabinet') && css.includes('.td-entry') && css.includes('.td-next-btn'));
 const howto = read('js/core/howto-card.js');
 check('⑥ 안내 카드 tutorial-skip · tutorial-start', howto.includes('data-testid="tutorial-skip"') && howto.includes('data-testid="tutorial-start"'));
-for (const tid of ['tutorial-skip', 'help-btn', 'room-tabs', 'set-tabs', 'boxes', 'tray', 'flashcard', 'bonus-quiz', 'review-quiz', 'summary', 'next-set', 'mode-easy', 'mode-hard', 'sound-btn', 'room-tab-', 'set-tab-', 'item-', 'box-', 'tray-slot', 'bonus-option', 'bonus-continue', 'review-option', 'review-next', 'restart', 'listen-all', 'word-chip', 'flash-speak', 'peek-btn', 'stat-progress', 'tray-count', 'hint']) {
+for (const tid of ['tutorial-skip', 'help-btn', 'room-tabs', 'set-tabs', 'boxes', 'tray', 'flashcard', 'bonus-quiz', 'review-quiz', 'summary', 'next-set', 'mode-easy', 'mode-hard', 'sound-btn', 'room-tab-', 'set-tab-', 'item-', 'box-', 'tray-slot', 'bonus-option', 'bonus-continue', 'review-option', 'review-next', 'restart', 'listen-all', 'word-chip', 'flash-speak', 'peek-btn', 'stat-progress', 'tray-count', 'hint', 'top-timer', 'timer-bar', 'timer-progress', 'timeup-card', 'timeup-retry', 'timeup-easy', 'sum-timebonus']) {
   const needle = tid === 'tutorial-skip' ? 'data-testid="tutorial-skip"' : `data-testid="${tid}`;
   check('⑥ tidy.js testid ' + tid, tidySrc.includes(needle) || howto.includes(needle));
 }
 const three = read('js/vendor/three.module.min.js');
-check('⑥ three.module.min.js 무수정 (tidy 태그 0)', !three.includes('tidy1') && !three.includes('tidy2') && !three.includes('tidybig') && three.includes('?v=.5/e'));
+check('⑥ three.module.min.js 무수정 (tidy 태그 0)', !three.includes('tidy1') && !three.includes('tidy2') && !three.includes('tidybig') && !three.includes('tidy3') && three.includes('?v=.5/e'));
+check('⑥ 쉬움 카운트업 · 도전 60초 카운트다운 · 진행 바 초록→주황→빨강 · 시간 종료 카드', tidySrc.includes('const CHALLENGE_MS = 60000') && tidySrc.includes("elPowerbar.dataset.level = ratio > 0.5 ? 'green' : ratio > 0.25 ? 'orange' : 'red'") && tidySrc.includes('function timeUpHTML') && tidySrc.includes('function onTimeUp') && tidySrc.includes('state.timeBonusXp = Math.ceil(state.timeLeft / 1000)') && tidySrc.includes("restart('challenge')") && tidySrc.includes("restart('easy')"));
+check('⑥ 상단 큰 타이머(top-timer) · 하단 stat-time 제거 · 상단 진행 바', tidySrc.includes('data-testid="top-timer"') && tidySrc.includes('data-testid="timer-progress"') && !tidySrc.includes('stat-time'));
+check('⑥ 11방·10세트 가로 스크롤 탭 CSS (scroll-snap · 좌우 페이드 힌트 · 자동 중앙)', css.includes('scroll-snap-type: x proximity') && css.includes('.td-scroll.more-right::after') && css.includes('.td-scroll.more-left::before') && tidySrc.includes('function centerTabs'));
+check('⑥ 잘림 방지 좌우 패딩(10px) · text-size-adjust', /\.td-cabinet \{[^}]*padding: 6px 10px/.test(css.replace(/\n/g, ' ')) && css.includes('text-size-adjust: 100%'));
 check('⑥ 유료 API 없음 (₩0)', !/openai\.com|anthropic\.com|generativelanguage|elevenlabs/i.test(tidySrc + read('js/core/tidy-audio.js')));
 
-console.log(`TIDY AUDIT (${TIDY_CONF.world}): PASS ${pass} · FAIL ${fail} — 7방 18세트 216카드 · mp3 ${files.length}개 ${(totalBytes / 1024).toFixed(0)}KB · 7개국어 · 안내 카드 · 홈 입구 · SW v tidybig`);
+console.log(`TIDY AUDIT (${TIDY_CONF.world}): PASS ${pass} · FAIL ${fail} — 11방 30세트 360카드 · mp3 ${files.length}개 ${(totalBytes / 1024).toFixed(0)}KB · 7개국어 · 안내 카드 · 홈 입구 · SW v tidy3`);
 if (fail) { console.log(`FAIL ${fail}`); process.exit(1); }
 console.log('PASS ✅');

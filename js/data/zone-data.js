@@ -254,14 +254,14 @@ export const HOWTO = {
       { icon: '✅', text: ['5문제를 맞히면 완성! 대화 예문도 볼 수 있어요', 'Five correct replies complete it! You can see the example dialogue too', '5問正解で完成！会話例も見られるよ', '答对 5 题完成！还能看对话例句', 'Đúng 5 câu là xong! Còn xem được ví dụ hội thoại', 'Benar 5 soal selesai! Contoh dialog juga ada', '¡Cinco respuestas correctas y listo! También verás el diálogo de ejemplo'] },
     ],
   },
-  // 🧹 2026-12-27 — 싹 정리 단어 퍼즐 (#/tidy) 첫 안내 카드 (7방 18세트 216장 · 7개국어)
+  // 🧹 2026-12-28 — 싹 정리 단어 퍼즐 (#/tidy) 첫 안내 카드 (11방 30세트 360장 · 7개국어 · 도전 60초 타이머)
   'game.tidy': {
     icon: '🧹',
     title: ['🧹 싹 정리 단어 퍼즐 — 물건을 맞는 상자에 쏙!', '🧹 Tidy-Up Word Puzzle — Snap it in the right box!', '🧹 すっきり整理 単語パズル — 正しい箱へポン！', '🧹 收拾归类单词拼图 — 放进对的箱子！', '🧹 Dọn gọn Từ vựng — Bỏ đồ vào hộp đúng!', '🧹 Rapikan Kata — Masukkan ke kotak yang tepat!', '🧹 Ordena y Aprende — ¡Pon cada cosa en su caja!'],
     steps: [
       { icon: '👆', text: ['카드를 콕 누르면 영어 단어와 문장을 소리로 읽어 줘요', 'Tap a card — you will hear the English word and sentence aloud', 'カードをタップすると英単語と例文を音声で読んでくれるよ', '点一下卡片，会用声音读出英语单词和例句', 'Chạm vào thẻ để nghe từ và câu tiếng Anh', 'Ketuk kartu, lalu dengar kata dan kalimat bahasa Inggris', 'Toca una tarjeta y oirás la palabra y la frase en inglés'] },
       { icon: '📦', text: ['위의 세 상자 중 맞는 곳을 누르면 쏙! 틀리면 7칸 트레이로 가요', 'Tap the right box above — a wrong box sends the card to the 7-slot tray', '上の3つの箱から正しい箱を押すとポン！間違えると7マスのトレーへ', '点上面三个箱子中正确的那个！错了就去7格托盘', 'Nhấn hộp đúng ở trên — sai thì thẻ vào khay 7 ô', 'Ketuk kotak yang benar di atas — salah kartu masuk baki 7 slot', 'Toca la caja correcta de arriba — si fallas la tarjeta va a la bandeja de 7 espacios'] },
-      { icon: '🌟', text: ['상자 4칸을 채우면 문장 보너스! 12장을 다 정리하면 복습 퀴즈와 결과가 나와요', 'Fill a box (4/4) for a sentence bonus! Clear 12/12 for the review quiz and results', '箱を4つ埋めると文ボーナス！12枚全部片付けたら復習クイズと結果', '装满4个箱子就开句子奖励！整理完12张有复习题和结果', 'Đủ 4 ô hộp mở thưởng câu! Xong 12 thẻ sẽ có ôn tập và kết quả', 'Isi penuh kotak (4/4) dapat bonus kalimat! Selesaikan 12/12 untuk ulasan dan hasil', '¡Completa una caja (4/4) para el bonus de frase! Al acabar 12/12 tendrás repaso y resultado'] },
+      { icon: '⏱️', text: ['상자 4칸을 채우면 문장 보너스! 도전 모드는 60초 타이머 — 남은 시간만큼 보너스 XP, 0초가 되면 다시 도전!', 'Fill a box (4/4) for a sentence bonus! Challenge mode has a 60-second timer — earn bonus XP for time left!', '箱を4つ埋めると文ボーナス！チャレンジモードは60秒タイマー — 残り時間でボーナスXP！', '装满4个箱子就开句子奖励！挑战模式有60秒计时——剩余时间换奖励 XP！', 'Đủ 4 ô hộp mở thưởng câu! Chế độ Thử thách có đồng hồ 60 giây — thời gian còn lại nhận XP thưởng!', 'Isi penuh kotak (4/4) dapat bonus kalimat! Mode Tantangan punya timer 60 detik — sisa waktu jadi bonus XP!', '¡Completa una caja (4/4) para el bonus de frase! El modo Reto tiene un temporizador de 60 s: ¡gana XP extra por el tiempo que sobre!'], },
     ],
   },
 };

@@ -1,24 +1,27 @@
 // 🧹 싹 정리 단어 퍼즐 (Tidy-Up Word Puzzle) — 정식 탑재판 (#/tidy)
-// · 7방(부엌 정리 · 편의점 진열 · 여행 가방 · 학교·교실 · 마트 장보기 · 병원·약국 · 동사 시제) × 18세트 = 카드 216장
+// · 11방(부엌 · 편의점 · 여행 가방 · 학교·교실 · 마트 · 병원·약국 · 집·생활 · 카페·식당 · 교통·길찾기 · 감정·날씨 · 동사 시제) × 30세트 = 카드 360장
 // · 규칙: 카드마다 정답 상자(분류)는 언제나 딱 1개 ("무조건 정답은 한개야 두개가 없어")
 // · 소리: 카드마다 미리 만든 성우 음성 audio/tidy/{id}.mp3 (edge-tts · ₩0) + 무료 효과음
 // · 첫 진입 '어떻게 하는지' 안내 카드 3단계(howto-card.js, data-testid="tutorial-skip") + HUD [?] 다시 보기
 // · 7개국어 화면(상자·버튼·안내·결과) · 배우는 말은 세계별 고정(말문=한국어 / 영고=영어)
 // · 쉬움↔도전 · 7칸 임시 트레이 · 상자 4/4 보너스 문장(30초·정답 1개) · 12/12 반짝 청소 → 복습 3문제 → 요약
-// · 세트 버튼(1세트·2세트·3세트 ✓) · 결과 화면 [다음 세트 도전 →]
+// · 2026-12-28 tidy3: 쉬움 = 카운트업 시계(제한 없음) / 도전 = 60초 카운트다운 + 상단 진행 바(초록→주황→빨강) + 남은 시간 보너스 XP(1초=1XP) + 시간 종료 카드
+// · 11방 탭 · 10세트까지 가로 스와이프 스크롤(선택 탭 자동 중앙) · 세트 버튼 ✓ · 결과 화면 [다음 세트 도전 →]
 import { esc, getLang } from '../core/i18n.js';
 import {
   TIDY_CONF, TIDY_CATS, TIDY_CAT_ORDER, TIDY_ROOMS, TIDY_TOTAL_SETS,
   tidyRoom, tidySet, tidyNextSet,
-} from '../data/tidy-data.js?v=20261227-tidybig';
-import { tt, tPick } from '../data/tidy-i18n.js?v=20261227-tidybig';
-import { TIDY_ICON, TIDY_BG } from '../data/tidy-art.js?v=20261227-tidybig';
-import { createTidyAudio } from '../core/tidy-audio.js?v=20261227-tidybig';
-import { maybeShowHowTo, showHowTo, closeHowToCard, hasSeenHowTo } from '../core/howto-card.js?v=20261227-tidybig';
+} from '../data/tidy-data.js?v=20261228-tidy3';
+import { tt, tPick } from '../data/tidy-i18n.js?v=20261228-tidy3';
+import { TIDY_ICON, TIDY_BG } from '../data/tidy-art.js?v=20261228-tidy3';
+import { createTidyAudio } from '../core/tidy-audio.js?v=20261228-tidy3';
+import { maybeShowHowTo, showHowTo, closeHowToCard, hasSeenHowTo } from '../core/howto-card.js?v=20261228-tidy3';
 
 const HUB_URL = 'https://henry88587113-tech.github.io/playon-3d/#/';
 const TRAY_MAX = 7;
 const BONUS_MS = 30000;
+// 2026-12-28 tidy3: 도전 모드는 60초 카운트다운 — 0초가 되면 시간 종료 카드(다시 도전 / 쉬움으로 연습)
+const CHALLENGE_MS = 60000;
 // 2026-12-27 tidybig: 3열 × 4행 (한 칸 120×76) — 초1·70대도 크게 보고 누르기 쉽게
 //   · 아이콘 58 (버튼 68) · 이름표 13px · 선반 y = 165·241·318·394 (배경 7장도 같은 높이)
 const POS12 = [
@@ -58,6 +61,7 @@ const hashStr = (str) => { let h = 0; for (let i = 0; i < str.length; i++) h = (
 const shuffle = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const fmtTime = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+const fmtSecs = (s) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }; 
 
 function loadDone() { try { return JSON.parse(localStorage.getItem(TIDY_CONF.progressKey) || '{}') || {}; } catch (_) { return {}; } }
 function saveDone(map) { try { localStorage.setItem(TIDY_CONF.progressKey, JSON.stringify(map)); } catch (_) {} }
@@ -97,8 +101,12 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
     </div>
     <div class="td-body">
       <aside class="td-tabs" aria-label="${esc(tt('td.roomAria'))}">
-        <div class="td-rooms" id="td-rooms" role="tablist" data-testid="room-tabs"></div>
-        <div class="td-sets" id="td-sets" role="tablist" aria-label="${esc(tt('td.setAria'))}" data-testid="set-tabs"></div>
+        <div class="td-scroll td-rooms-wrap" id="td-rooms-wrap">
+          <div class="td-rooms" id="td-rooms" role="tablist" data-testid="room-tabs"></div>
+        </div>
+        <div class="td-scroll td-sets-wrap" id="td-sets-wrap">
+          <div class="td-sets" id="td-sets" role="tablist" aria-label="${esc(tt('td.setAria'))}" data-testid="set-tabs"></div>
+        </div>
       </aside>
       <div class="td-stage">
         <main class="td-cabinet" id="td-cabinet" aria-live="off">
@@ -118,6 +126,12 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
               </div>
             </div>
           </header>
+          <div class="td-powerbar easy" id="td-powerbar" data-testid="timer-bar" data-level="green">
+            <span class="td-timer" id="td-timer" data-testid="top-timer">⏱ 0:00</span>
+            <div class="td-progress" id="td-progress" role="progressbar" aria-valuemin="0" aria-valuemax="60" aria-valuenow="60" data-testid="timer-progress"><i id="td-progress-fill"></i></div>
+            <span class="td-stat td-pb-stat" id="td-stat-combo" data-testid="stat-combo">🔥 x0</span>
+            <span class="td-stat td-pb-stat" id="td-stat-prog" data-testid="stat-progress">0/12</span>
+          </div>
           <section class="td-boxes" id="td-boxes" data-testid="boxes"></section>
           <section class="td-tray-wrap" id="td-tray-wrap">
             <div class="td-tray-head"><span class="td-tray-title" id="td-tray-label" data-testid="tray-label"></span><span class="td-tray-num" id="td-tray-num" data-testid="tray-count">0/7</span></div>
@@ -134,11 +148,6 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
           <section class="td-flash-dock" id="td-flash" data-testid="flashcard"></section>
           <footer class="td-status">
             <div class="td-hint" id="td-hint" data-testid="hint" aria-live="polite"></div>
-            <div class="td-stats">
-              <span class="td-stat" id="td-stat-time" data-testid="stat-time">⏱ 0:00</span>
-              <span class="td-stat" id="td-stat-combo" data-testid="stat-combo">🔥 x0</span>
-              <span class="td-stat" id="td-stat-prog" data-testid="stat-progress">0/12</span>
-            </div>
           </footer>
         </main>
       </div>
@@ -151,9 +160,10 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
   const q = (sel) => root.querySelector(sel);
   const elBoxes = q('#td-boxes'), elTray = q('#td-tray'), elTrayWrap = q('#td-tray-wrap'), elTrayLabel = q('#td-tray-label'), elTrayNum = q('#td-tray-num');
   const elSceneFit = q('#td-scene-fit'), elScene = q('#td-scene'), elItems = q('#td-items'), elBg = q('#td-bg');
-  const elFlash = q('#td-flash'), elHint = q('#td-hint'), elTime = q('#td-stat-time'), elCombo = q('#td-stat-combo'), elProg = q('#td-stat-prog');
+  const elFlash = q('#td-flash'), elHint = q('#td-hint'), elCombo = q('#td-stat-combo'), elProg = q('#td-stat-prog');
+  const elPowerbar = q('#td-powerbar'), elTimer = q('#td-timer'), elProgress = q('#td-progress'), elProgressFill = q('#td-progress-fill');
   const elCabinet = q('#td-cabinet'), elCleanFx = q('#td-clean-fx'), elCleanBanner = q('#td-clean-banner');
-  const elRooms = q('#td-rooms'), elSets = q('#td-sets'), elDonePill = q('#td-done-pill'), elTitle = q('#td-title'), elChip = q('#td-room-chip');
+  const elRooms = q('#td-rooms'), elSets = q('#td-sets'), elRoomsWrap = q('#td-rooms-wrap'), elSetsWrap = q('#td-sets-wrap'), elDonePill = q('#td-done-pill'), elTitle = q('#td-title'), elChip = q('#td-room-chip');
   const elModalOverlay = q('#td-modal-overlay'), elModal = q('#td-modal');
   const elSound = q('#td-sound'), elEasy = q('#td-easy'), elHard = q('#td-hard'), elHelp = q('#td-help');
 
@@ -170,7 +180,7 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
     cards.forEach((c) => { items[c.id] = { flag: false, peek: false, placed: false, tray: false }; });
     const boxes = {};
     cats.forEach((c) => { boxes[c] = []; });
-    return { phase: 'playing', busy: false, selected: null, items, boxes, tray: [], combo: 0, maxCombo: 0, xp: 0, timeMs: 0, hint: { type: 'default', args: [] }, bonus: null, review: null, mode: 'easy', finished: false };
+    return { phase: 'playing', busy: false, selected: null, items, boxes, tray: [], combo: 0, maxCombo: 0, xp: 0, timeMs: 0, timeLeft: CHALLENGE_MS, timeBonusXp: 0, hint: { type: 'default', args: [] }, bonus: null, review: null, mode: 'easy', finished: false };
   }
   const placedCount = () => cards.filter((c) => state.items[c.id].placed).length;
   const allPlaced = () => cards.every((c) => state.items[c.id].placed);
@@ -188,6 +198,27 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
     if (!w || !h) return;
     const s = Math.min(w / 360, h / 430);
     elScene.style.transform = `scale(${s.toFixed(4)})`;
+  }
+  function updateScrollHint(wrap, box) {
+    if (!wrap || !box) return;
+    const max = box.scrollWidth - box.clientWidth;
+    wrap.classList.toggle('more-left', box.scrollLeft > 4);
+    wrap.classList.toggle('more-right', max > 4 && box.scrollLeft < max - 4);
+  }
+  function centerActiveTab(box, wrap, sel) {
+    if (!box) return;
+    const btn = box.querySelector(sel);
+    if (btn) {
+      const cw = box.clientWidth;
+      const left = btn.offsetLeft - (cw - btn.offsetWidth) / 2;
+      const max = Math.max(0, box.scrollWidth - cw);
+      box.scrollLeft = Math.max(0, Math.min(max, left));
+    }
+    updateScrollHint(wrap, box);
+  }
+  function centerTabs() {
+    centerActiveTab(elRooms, elRoomsWrap, '.td-room-btn.on');
+    centerActiveTab(elSets, elSetsWrap, '.td-set-btn.on');
   }
   function renderTabs() {
     const done = loadDone();
@@ -207,6 +238,7 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
     }).join('');
     const n = Object.keys(done).filter((k) => done[k]).length;
     elDonePill.textContent = tt('td.donePill', { n: Math.min(n, TIDY_TOTAL_SETS), t: TIDY_TOTAL_SETS });
+    requestAnimationFrame(centerTabs);
   }
   function renderBoxes() {
     elBoxes.innerHTML = cats.map((cat) => {
@@ -299,7 +331,27 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
     elHint.classList.toggle('warn', state.hint.type === 'wrong' || state.hint.type === 'trayfull' || state.hint.type === 'pick');
     elHint.classList.toggle('good', state.hint.type === 'placed' || state.hint.type === 'rescue');
   }
-  function updateClock() { elTime.textContent = '⏱ ' + fmtTime(state.timeMs); }
+  function updateClock() {
+    const ch = state.mode === 'challenge';
+    if (ch) {
+      const sec = Math.max(0, Math.ceil(state.timeLeft / 1000));
+      elTimer.textContent = '⏱ ' + fmtSecs(sec);
+      elTimer.classList.toggle('low', sec <= 10 && state.phase === 'playing');
+      const ratio = Math.max(0, Math.min(1, state.timeLeft / CHALLENGE_MS));
+      elProgressFill.style.width = (ratio * 100).toFixed(1) + '%';
+      elPowerbar.dataset.level = ratio > 0.5 ? 'green' : ratio > 0.25 ? 'orange' : 'red';
+      elProgress.setAttribute('aria-valuenow', String(sec));
+      elProgress.setAttribute('aria-valuetext', sec + 's');
+    } else {
+      elTimer.textContent = '⏱ ' + fmtTime(state.timeMs);
+      elTimer.classList.remove('low');
+      elProgressFill.style.width = '100%';
+      elPowerbar.dataset.level = 'green';
+    }
+    elPowerbar.classList.toggle('easy', !ch);
+    elPowerbar.classList.toggle('hard', ch);
+    elPowerbar.setAttribute('aria-label', ch ? tt('td.timerHardAria') : tt('td.timerEasyAria'));
+  }
   function renderStatus() {
     updateClock();
     elCombo.textContent = '🔥 x' + state.combo;
@@ -317,10 +369,11 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
     elHelp.setAttribute('aria-label', tt('td.help'));
   }
   function renderModal() {
-    const open = ['bonus', 'review', 'done'].includes(state.phase);
+    const open = ['bonus', 'review', 'done', 'timeup'].includes(state.phase);
     if (state.phase === 'bonus' && state.bonus) elModal.innerHTML = bonusHTML();
     else if (state.phase === 'review' && state.review) elModal.innerHTML = reviewHTML();
     else if (state.phase === 'done') elModal.innerHTML = summaryHTML();
+    else if (state.phase === 'timeup') elModal.innerHTML = timeUpHTML();
     else elModal.innerHTML = '';
     elModalOverlay.classList.toggle('show', open);
     if (open) elModal.scrollTop = 0;
@@ -408,6 +461,25 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
   }
 
   /* ============================================================
+     MODAL: TIME UP — 도전 모드 60초 종료 카드 (다시 도전 / 쉬움으로 연습)
+     ============================================================ */
+  function timeUpHTML() {
+    const done = placedCount();
+    return `<div class="td-modal timeup" data-testid="timeup-card">
+      <div class="td-modal-top">
+        <div class="td-timeup-ico">⏰</div>
+        <h2>${esc(tt('td.timeUpTitle'))}</h2>
+        <p class="td-modal-sub">${esc(tt('td.timeUpSub'))}</p>
+        <div class="td-timeup-prog" data-testid="timeup-progress">${esc(tt('td.timeUpProg', { n: done, t: cards.length }))}</div>
+      </div>
+      <div class="td-timeup-actions">
+        <button type="button" class="td-btn primary big" data-testid="timeup-retry">${esc(tt('td.tryAgain'))}</button>
+        <button type="button" class="td-btn ghost" data-testid="timeup-easy">${esc(tt('td.practiceEasy'))}</button>
+      </div>
+    </div>`;
+  }
+
+  /* ============================================================
      MODAL: SUMMARY — 12장 요약 + 다음 세트 도전
      ============================================================ */
   function summaryHTML() {
@@ -441,6 +513,7 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
         <div class="td-stat-card"><span>${esc(tt('td.statReview'))}</span><b data-testid="sum-review">${rightCount}/${totalQ}</b></div>
       </div>
       <div class="td-sum-xp" data-testid="sum-xp"><span>${esc(tt('td.statXp'))}</span><b>+${state.xp} XP</b></div>
+      ${state.timeBonusXp > 0 ? `<div class="td-timebonus" data-testid="sum-timebonus"><span>${esc(tt('td.timeBonus'))}</span><b>+${state.timeBonusXp} XP</b></div>` : ''}
       <div class="td-words-box">
         <div class="td-words-head"><span>${esc(tt('td.wordsTitle'))}</span><button type="button" class="td-btn small" data-testid="listen-all">${esc(tt('td.listenAll'))}</button></div>
         <div class="td-word-grid" data-testid="word-list">${chips}</div>
@@ -746,6 +819,10 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
     } else finishGame();
   }
   function finishGame() {
+    if (state.mode === 'challenge' && state.timeLeft > 0 && !state.timeBonusXp) {
+      state.timeBonusXp = Math.ceil(state.timeLeft / 1000);
+      state.xp += state.timeBonusXp;
+    }
     state.phase = 'done';
     state.finished = true;
     audio.sfx.chime();
@@ -756,9 +833,11 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
     renderModal();
     renderStatus();
   }
-  function restart() {
+  function restart(modeOverride) {
     audio.stop();
+    const nextMode = modeOverride || state.mode;
     state = freshState();
+    state.mode = nextMode;
     elModalOverlay.classList.remove('show');
     elModal.innerHTML = '';
     elScene.classList.remove('clean');
@@ -771,10 +850,25 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
   function setMode(mode) {
     if (state.mode === mode) return;
     state.mode = mode;
+    state.timeLeft = CHALLENGE_MS;
+    state.timeMs = 0;
+    state.timeBonusXp = 0;
+    lastTick = performance.now();
     elCabinet.classList.toggle('challenge', mode === 'challenge');
     renderHeaderBits();
+    updateClock();
     elFlash.innerHTML = '';
     renderFlashcard();
+  }
+  function onTimeUp() {
+    if (state.phase !== 'playing') return;
+    state.phase = 'timeup';
+    state.selected = null;
+    state.busy = false;
+    state.timeLeft = 0;
+    audio.stop(); audio.sfx.wrong();
+    renderItems(); renderTray(); renderFlashcard(); renderStatus();
+    renderModal();
   }
   function toggleSound() {
     const muted = audio.toggleMuted();
@@ -833,6 +927,8 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
     if (ropt) { if (!ropt.disabled) reviewChoose(ropt.dataset.reviewOpt); return; }
     if (e.target.closest('[data-testid="review-next"]')) { audio.sfx.click(); reviewNext(); return; }
     if (e.target.closest('[data-testid="review-speak"]')) { if (state.review) { audio.sfx.click(); const qq = state.review.list[state.review.i]; audio.play(qq.id, fullText(qq.id)); } return; }
+    if (e.target.closest('[data-testid="timeup-retry"]')) { audio.sfx.click(); restart('challenge'); return; }
+    if (e.target.closest('[data-testid="timeup-easy"]')) { audio.sfx.click(); restart('easy'); return; }
     if (e.target.closest('[data-testid="restart"]')) { audio.sfx.click(); restart(); return; }
     if (e.target.closest('[data-testid="listen-all"]')) { audio.sfx.click(); audio.playSeq(cards.map((c) => c.id), fullText); return; }
     const nx = e.target.closest('#td-next-set');
@@ -862,7 +958,14 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
   const unlockOnce = () => audio.unlock();
   document.addEventListener('pointerdown', unlockOnce, { capture: true, once: true });
   document.addEventListener('keydown', unlockOnce, { capture: true, once: true });
-  window.addEventListener('resize', fitScene);
+  const onResize = () => {
+    fitScene();
+    updateScrollHint(elRoomsWrap, elRooms);
+    updateScrollHint(elSetsWrap, elSets);
+  };
+  window.addEventListener('resize', onResize);
+  elRooms.addEventListener('scroll', () => updateScrollHint(elRoomsWrap, elRooms), { passive: true });
+  elSets.addEventListener('scroll', () => updateScrollHint(elSetsWrap, elSets), { passive: true });
   let ro = null;
   if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(fitScene); ro.observe(elSceneFit); }
 
@@ -873,7 +976,15 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
     const now = performance.now();
     const dt = Math.min(2000, now - lastTick);
     lastTick = now;
-    if (state.phase === 'playing' && !howtoOpen) { state.timeMs += dt; updateClock(); }
+    if (state.phase === 'playing' && !howtoOpen) {
+      state.timeMs += dt;
+      if (state.mode === 'challenge') {
+        state.timeLeft = Math.max(0, state.timeLeft - dt);
+        if (state.timeLeft <= 0) onTimeUp(); else updateClock();
+      } else {
+        updateClock();
+      }
+    }
     if (state.phase === 'bonus' && state.bonus && state.bonus.chosen === null) {
       state.bonus.left -= dt;
       const bar = q('#td-bonus-bar');
@@ -906,6 +1017,15 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
     get state() { return state; },
     get roomId() { return room.id; },
     get setId() { return set.id; },
+    get timeLeft() { return state.timeLeft; },
+    get timeBonusXp() { return state.timeBonusXp; },
+    setTimeLeft: (ms) => {
+      state.timeLeft = Math.max(0, ms);
+      if (state.mode === 'challenge' && state.phase === 'playing') {
+        if (state.timeLeft <= 0) onTimeUp(); else updateClock();
+      }
+    },
+    centerTabs,
     cards: () => cards,
     audioLog: audio.audioLog,
     select: (id) => selectItem(id, state.items[id].tray ? 'tray' : 'scene'),
@@ -920,7 +1040,7 @@ export function mountTidy(root, { rerender, query = {} } = {}) {
     cleanup() {
       cancelled = true;
       clearInterval(lastTickTimer);
-      window.removeEventListener('resize', fitScene);
+      window.removeEventListener('resize', onResize);
       document.removeEventListener('pointerdown', unlockOnce, { capture: true });
       document.removeEventListener('keydown', unlockOnce, { capture: true });
       try { ro && ro.disconnect(); } catch (_) {}

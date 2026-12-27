@@ -1,6 +1,6 @@
 // 🧹 싹 정리 단어 퍼즐 — 그림(인라인 SVG) 모음 · 외부 이미지 요청 0 · ₩0 · 오프라인 OK
-// · TIDY_BG   : 방마다의 배경 장면 7장 (kitchen · store · travel · school · market · hospital · verbs) — 360×430
-// · TIDY_ICON : 상자(분류) 아이콘 21개 + 물건 카드 144개 + 동사 카드 27개 + 반짝이 1개
+// · TIDY_BG   : 방마다의 배경 장면 11장 (kitchen · store · travel · school · market · hospital · home · cafe · transit · feel · verbs) — 360×430
+// · TIDY_ICON : 상자(분류) 아이콘 33개 + 물건 카드 240개 + 동사 카드 43개 + 반짝이 1개
 // (말문 월드·영고학원 3D 같은 그림 파일 — 그림은 언어와 무관)
 export const TIDY_BG = {
   kitchen: `<svg viewBox="0 0 360 430" width="360" height="430" aria-hidden="true">
@@ -236,6 +236,156 @@ export const TIDY_BG = {
   <g transform="rotate(-20 50 128)" opacity="0"><rect x="30" y="118" width="40" height="16" rx="8" fill="#F2D0A0" stroke="#C98A4B" stroke-width="1.8"/><rect x="43" y="118" width="14" height="16" fill="#FFF3DC" stroke="#C98A4B" stroke-width="1.2"/><circle cx="50" cy="126" r="1.8" fill="#C98A4B"/></g>
   <rect x="0" y="406" width="360" height="24" fill="url(#tdhsFloor)"/>
 </svg>`,
+  home: `<svg viewBox="0 0 360 430" width="360" height="430" aria-hidden="true">
+  <defs>
+    <linearGradient id="tdhmWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF7EA"/><stop offset="1" stop-color="#FFE8CF"/></linearGradient>
+    <linearGradient id="tdhmWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDF2E0"/><stop offset="1" stop-color="#F6E3C7"/></linearGradient>
+    <linearGradient id="tdhmFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8C48E"/><stop offset="1" stop-color="#D7A96B"/></linearGradient>
+  </defs>
+  <rect width="360" height="430" fill="url(#tdhmWall)"/>
+  <!-- picture frame (left) -->
+  <g transform="rotate(-2 58 44)">
+    <rect x="26" y="14" width="64" height="54" rx="8" fill="#FFF8EA" stroke="#D8AC74" stroke-width="4"/>
+    <rect x="33" y="21" width="50" height="40" rx="4" fill="#FFE9C7"/>
+    <circle cx="49" cy="39" r="8" fill="#FFAE4D"/><circle cx="65" cy="46" r="7" fill="#FF8B7B"/>
+    <path d="M37 55 C50 49 68 51 80 57" stroke="#E9C08E" stroke-width="2.4" fill="none"/>
+  </g>
+  <!-- window with sky (right) -->
+  <rect x="236" y="10" width="100" height="70" rx="12" fill="#FFFDF8" stroke="#E7CDA3" stroke-width="3"/>
+  <rect x="243" y="17" width="86" height="56" rx="8" fill="#A6DDF3"/>
+  <circle cx="308" cy="33" r="9" fill="#FFE27A"/>
+  <ellipse cx="264" cy="33" rx="14" ry="5" fill="#fff" opacity=".9"/><ellipse cx="276" cy="30" rx="9" ry="4" fill="#fff" opacity=".9"/>
+  <path d="M243 62 C258 50 274 58 288 53 C302 48 318 56 329 52 L329 73 H243 Z" fill="#B4DFA2"/>
+  <path d="M243 73 C262 65 282 71 300 68 C314 66 324 70 329 69 L329 73 H243 Z" fill="#9BD08C"/>
+  <path d="M286 17 V73 M243 45 H329" stroke="#FFFDF8" stroke-width="4"/>
+  <!-- hanging shelf (middle) -->
+  <rect x="132" y="18" width="86" height="7" rx="3.5" fill="#D7A267"/>
+  <rect x="140" y="8" width="14" height="10" rx="3" fill="#FF9D89"/><rect x="162" y="4" width="12" height="14" rx="3" fill="#9AD3F0"/><rect x="184" y="9" width="14" height="9" rx="3" fill="#FFD34D"/>
+  <!-- shelf unit -->
+  <rect x="12" y="82" width="336" height="322" rx="20" fill="url(#tdhmWood)" stroke="#E0BC8C" stroke-width="3"/>
+  <rect x="18" y="88" width="10" height="310" rx="5" fill="#EBD0A8" opacity=".9"/>
+  <rect x="332" y="88" width="10" height="310" rx="5" fill="#EBD0A8" opacity=".9"/>
+  <!-- four shelf boards (3 cols x 4 rows) -->
+  <rect x="22" y="165" width="316" height="10" rx="5" fill="#E0B67E" stroke="#C0945A" stroke-width="1.5"/>
+  <rect x="22" y="241" width="316" height="10" rx="5" fill="#E0B67E" stroke="#C0945A" stroke-width="1.5"/>
+  <rect x="22" y="318" width="316" height="10" rx="5" fill="#E0B67E" stroke="#C0945A" stroke-width="1.5"/>
+  <rect x="22" y="394" width="316" height="10" rx="5" fill="#E0B67E" stroke="#C0945A" stroke-width="1.5"/>
+  <!-- floor -->
+  <rect x="0" y="406" width="360" height="24" fill="url(#tdhmFloor)"/>
+  <g stroke="#C99E68" stroke-width="1.2" opacity=".7"><path d="M0 418 H360 M60 406 V418 M150 406 V418 M240 406 V418 M330 406 V418 M30 418 V430 M110 418 V430 M200 418 V430 M290 418 V430"/></g>
+  <ellipse cx="180" cy="421" rx="166" ry="7" fill="#8C6A3C" opacity=".12"/>
+</svg>`,
+  cafe: `<svg viewBox="0 0 360 430" width="360" height="430" aria-hidden="true">
+  <defs>
+    <linearGradient id="tdcfWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3E0"/><stop offset="1" stop-color="#FBE2C0"/></linearGradient>
+    <linearGradient id="tdcfShelf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFBF4"/><stop offset="1" stop-color="#F7E8D2"/></linearGradient>
+    <linearGradient id="tdcfFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9A96B"/><stop offset="1" stop-color="#C08B4E"/></linearGradient>
+  </defs>
+  <rect width="360" height="430" fill="url(#tdcfWall)"/>
+  <!-- awning -->
+  <rect x="0" y="0" width="360" height="24" fill="#B5573A"/>
+  <g>
+    <path d="M0 24 h36 a18 18 0 0 1 -36 0 Z" fill="#B5573A"/><path d="M36 24 h36 a18 18 0 0 1 -36 0 Z" fill="#FFF3E0"/>
+    <path d="M72 24 h36 a18 18 0 0 1 -36 0 Z" fill="#B5573A"/><path d="M108 24 h36 a18 18 0 0 1 -36 0 Z" fill="#FFF3E0"/>
+    <path d="M144 24 h36 a18 18 0 0 1 -36 0 Z" fill="#B5573A"/><path d="M180 24 h36 a18 18 0 0 1 -36 0 Z" fill="#FFF3E0"/>
+    <path d="M216 24 h36 a18 18 0 0 1 -36 0 Z" fill="#B5573A"/><path d="M252 24 h36 a18 18 0 0 1 -36 0 Z" fill="#FFF3E0"/>
+    <path d="M288 24 h36 a18 18 0 0 1 -36 0 Z" fill="#B5573A"/><path d="M324 24 h36 a18 18 0 0 1 -36 0 Z" fill="#FFF3E0"/>
+  </g>
+  <!-- menu board (left) -->
+  <rect x="22" y="34" width="100" height="42" rx="8" fill="#3E4A3A" stroke="#2A3328" stroke-width="3"/>
+  <path d="M32 46 H80 M32 54 H96 M32 62 H72" stroke="#F7F1DC" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+  <circle cx="106" cy="43" r="5" fill="#FFD34D"/>
+  <!-- hanging lamps (right) -->
+  <path d="M232 28 V40 M292 28 V44" stroke="#7A5230" stroke-width="2.6"/>
+  <path d="M220 40 C220 50 244 50 244 40 Z" fill="#F2953A" stroke="#A55A10" stroke-width="2"/>
+  <path d="M280 44 C280 54 304 54 304 44 Z" fill="#58B368" stroke="#2C7A3E" stroke-width="2"/>
+  <circle cx="232" cy="46" r="3" fill="#FFE27A"/><circle cx="292" cy="50" r="3" fill="#FFE27A"/>
+  <!-- shelf unit -->
+  <rect x="12" y="82" width="336" height="322" rx="20" fill="url(#tdcfShelf)" stroke="#DDBB8B" stroke-width="3"/>
+  <rect x="18" y="88" width="10" height="310" rx="5" fill="#EBD0A8" opacity=".9"/>
+  <rect x="332" y="88" width="10" height="310" rx="5" fill="#EBD0A8" opacity=".9"/>
+  <!-- four shelf boards -->
+  <rect x="22" y="165" width="316" height="10" rx="5" fill="#C98A4B" stroke="#9E6427" stroke-width="1.5"/>
+  <rect x="22" y="241" width="316" height="10" rx="5" fill="#C98A4B" stroke="#9E6427" stroke-width="1.5"/>
+  <rect x="22" y="318" width="316" height="10" rx="5" fill="#C98A4B" stroke="#9E6427" stroke-width="1.5"/>
+  <rect x="22" y="394" width="316" height="10" rx="5" fill="#C98A4B" stroke="#9E6427" stroke-width="1.5"/>
+  <!-- floor -->
+  <rect x="0" y="406" width="360" height="24" fill="url(#tdcfFloor)"/>
+  <g stroke="#A9743A" stroke-width="1.2" opacity=".55"><path d="M0 418 H360 M45 406 V430 M90 418 V430 M135 406 V430 M180 418 V430 M225 406 V430 M270 418 V430 M315 406 V430"/></g>
+  <ellipse cx="180" cy="421" rx="166" ry="7" fill="#6B4226" opacity=".14"/>
+</svg>`,
+  transit: `<svg viewBox="0 0 360 430" width="360" height="430" aria-hidden="true">
+  <defs>
+    <linearGradient id="tdtrWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF5FF"/><stop offset="1" stop-color="#D6E9FA"/></linearGradient>
+    <linearGradient id="tdtrBoard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EAF3FB"/></linearGradient>
+    <linearGradient id="tdtrFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9C6D4"/><stop offset="1" stop-color="#A4B2C2"/></linearGradient>
+  </defs>
+  <rect width="360" height="430" fill="url(#tdtrWall)"/>
+  <!-- sky strip + clouds -->
+  <rect x="0" y="0" width="360" height="30" fill="#7FC8EA"/>
+  <ellipse cx="50" cy="14" rx="20" ry="7" fill="#fff" opacity=".9"/><ellipse cx="68" cy="11" rx="13" ry="6" fill="#fff" opacity=".9"/>
+  <ellipse cx="290" cy="15" rx="24" ry="8" fill="#fff" opacity=".9"/><ellipse cx="270" cy="12" rx="14" ry="6" fill="#fff" opacity=".9"/>
+  <!-- road sign (left) -->
+  <rect x="60" y="34" width="8" height="48" fill="#8FA2B3"/>
+  <rect x="20" y="34" width="88" height="26" rx="8" fill="#2F7CC0" stroke="#1B5488" stroke-width="3"/>
+  <path d="M32 47 H62 M62 47 L54 40 M62 47 L54 54 M74 47 H96" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+  <!-- bus stop sign (right) -->
+  <rect x="292" y="52" width="7" height="30" fill="#8FA2B3"/>
+  <circle cx="295" cy="44" r="16" fill="#4BA3D3" stroke="#1F6690" stroke-width="2.6"/>
+  <rect x="285" y="38" width="20" height="12" rx="3" fill="#FFFFFF"/>
+  <circle cx="289" cy="53" r="1.8" fill="#3A4654"/><circle cx="301" cy="53" r="1.8" fill="#3A4654"/>
+  <!-- signal lamp (middle) -->
+  <rect x="176" y="34" width="18" height="34" rx="6" fill="#3A4654" stroke="#1E262E" stroke-width="2"/>
+  <circle cx="185" cy="43" r="4" fill="#E85D4A"/><circle cx="185" cy="52" r="4" fill="#FFC93C"/><circle cx="185" cy="61" r="4" fill="#58B368"/>
+  <!-- shelf unit -->
+  <rect x="12" y="82" width="336" height="322" rx="20" fill="url(#tdtrBoard)" stroke="#9FB6CE" stroke-width="3"/>
+  <rect x="18" y="88" width="10" height="310" rx="5" fill="#D3E2EF" opacity=".9"/>
+  <rect x="332" y="88" width="10" height="310" rx="5" fill="#D3E2EF" opacity=".9"/>
+  <!-- four shelf boards -->
+  <rect x="22" y="165" width="316" height="10" rx="5" fill="#8FA8C0" stroke="#6B87A3" stroke-width="1.5"/>
+  <rect x="22" y="241" width="316" height="10" rx="5" fill="#8FA8C0" stroke="#6B87A3" stroke-width="1.5"/>
+  <rect x="22" y="318" width="316" height="10" rx="5" fill="#8FA8C0" stroke="#6B87A3" stroke-width="1.5"/>
+  <rect x="22" y="394" width="316" height="10" rx="5" fill="#8FA8C0" stroke="#6B87A3" stroke-width="1.5"/>
+  <!-- floor (road) -->
+  <rect x="0" y="406" width="360" height="24" fill="url(#tdtrFloor)"/>
+  <path d="M0 418 H360" stroke="#FFE04D" stroke-width="2.6" stroke-dasharray="18 14"/>
+  <ellipse cx="180" cy="421" rx="166" ry="7" fill="#3A4654" opacity=".12"/>
+</svg>`,
+  feel: `<svg viewBox="0 0 360 430" width="360" height="430" aria-hidden="true">
+  <defs>
+    <linearGradient id="tdfeWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2F8"/><stop offset="0.55" stop-color="#EEF3FF"/><stop offset="1" stop-color="#E4F1FF"/></linearGradient>
+    <linearGradient id="tdfeBoard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFEFB"/><stop offset="1" stop-color="#FBF3FF"/></linearGradient>
+    <linearGradient id="tdfeFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6D3EE"/><stop offset="1" stop-color="#D4BEE2"/></linearGradient>
+  </defs>
+  <rect width="360" height="430" fill="url(#tdfeWall)"/>
+  <!-- rainbow -->
+  <g fill="none" stroke-width="5" opacity=".75">
+    <path d="M96 78 A84 84 0 0 1 264 78" stroke="#FF9FB0"/>
+    <path d="M106 78 A74 74 0 0 1 254 78" stroke="#FFD34D"/>
+    <path d="M116 78 A64 64 0 0 1 244 78" stroke="#8FD69C"/>
+    <path d="M126 78 A54 54 0 0 1 234 78" stroke="#9AD3F0"/>
+  </g>
+  <!-- sun + cloud -->
+  <circle cx="54" cy="34" r="16" fill="#FFD84A" stroke="#D9A021" stroke-width="2.4"/>
+  <path d="M54 8 V14 M54 54 V60 M28 34 H34 M74 34 H80 M36 16 L40 20 M68 48 L72 52 M72 16 L68 20 M40 48 L36 52" stroke="#F2953A" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M270 44 C264 36 272 26 282 29 C285 18 304 18 308 29 C318 26 326 34 322 42 C326 48 320 54 312 52 H280 C274 52 270 49 270 44 Z" fill="#FFFFFF" stroke="#8FB2CC" stroke-width="2.4"/>
+  <!-- floating hearts -->
+  <path d="M150 28 C144 24 143 19 146 16 C149 14 151 16 152 18 C153 16 155 14 158 16 C161 19 160 24 150 28 Z" fill="#FF9FB0" opacity=".8"/>
+  <path d="M196 20 C192 17 191 14 193 12 C195 10 197 12 198 13 C199 12 201 10 203 12 C205 14 204 17 196 20 Z" fill="#FFC93C" opacity=".85"/>
+  <!-- shelf unit -->
+  <rect x="12" y="82" width="336" height="322" rx="20" fill="url(#tdfeBoard)" stroke="#D8C3EB" stroke-width="3"/>
+  <rect x="18" y="88" width="10" height="310" rx="5" fill="#EADFF5" opacity=".9"/>
+  <rect x="332" y="88" width="10" height="310" rx="5" fill="#EADFF5" opacity=".9"/>
+  <!-- four shelf boards -->
+  <rect x="22" y="165" width="316" height="10" rx="5" fill="#C9B4E8" stroke="#A48CCB" stroke-width="1.5"/>
+  <rect x="22" y="241" width="316" height="10" rx="5" fill="#C9B4E8" stroke="#A48CCB" stroke-width="1.5"/>
+  <rect x="22" y="318" width="316" height="10" rx="5" fill="#C9B4E8" stroke="#A48CCB" stroke-width="1.5"/>
+  <rect x="22" y="394" width="316" height="10" rx="5" fill="#C9B4E8" stroke="#A48CCB" stroke-width="1.5"/>
+  <!-- floor -->
+  <rect x="0" y="406" width="360" height="24" fill="url(#tdfeFloor)"/>
+  <g stroke="#B79ECC" stroke-width="1.2" opacity=".6"><path d="M0 418 H360 M60 406 V418 M150 406 V418 M240 406 V418 M330 406 V418 M30 418 V430 M110 418 V430 M200 418 V430 M290 418 V430"/></g>
+  <ellipse cx="180" cy="421" rx="166" ry="7" fill="#6B4A8C" opacity=".12"/>
+</svg>`,
   verbs: `<svg viewBox="0 0 360 430" width="360" height="430" aria-hidden="true">
   <defs>
     <linearGradient id="tdvbWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8EA"/><stop offset="1" stop-color="#FFEFD6"/></linearGradient>
@@ -295,6 +445,20 @@ export const TIDY_ICON = {
   cat_symptoms: `<svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(35 16 16)"><rect x="13" y="3" width="6" height="20" rx="3" fill="#FFFFFF" stroke="#8FA2B3" stroke-width="1.8"/><circle cx="16" cy="25" r="4.6" fill="#E85D4A" stroke="#B23A2E" stroke-width="1.8"/><path d="M16 10 V24" stroke="#E85D4A" stroke-width="2.6" stroke-linecap="round"/></g></svg>`,
   cat_exam: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5 V13 C8 18 11 21 15 21 C19 21 22 18 22 13 V5" fill="none" stroke="#4BA3D3" stroke-width="2.4" stroke-linecap="round"/><path d="M15 21 V24 C15 27 18 29 21 28" fill="none" stroke="#4BA3D3" stroke-width="2.4" stroke-linecap="round"/><circle cx="23" cy="27" r="4" fill="#DCE9F2" stroke="#4BA3D3" stroke-width="2"/><circle cx="8" cy="4.5" r="1.6" fill="#4BA3D3"/><circle cx="22" cy="4.5" r="1.6" fill="#4BA3D3"/></svg>`,
   cat_medicine: `<svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-40 16 16)"><rect x="5" y="10" width="22" height="12" rx="6" fill="#FFFFFF" stroke="#8FA2B3" stroke-width="1.8"/><path d="M16 10 H21 C24.3 10 27 12.7 27 16 C27 19.3 24.3 22 21 22 H16 Z" fill="#E85D4A" stroke="#B23A2E" stroke-width="1.6"/><path d="M11 13 C11 12 12 11.5 13 11.5" stroke="#C5D0DA" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></svg>`,
+
+  // ---------- 🏠 ☕ 🚌 🌈 새 방 상자(분류) 아이콘 12개 ----------
+  cat_living: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 13 C5 10 7 9 9 9 H23 C25 9 27 10 27 13 V16 H5 Z" fill="#9AD3F0" stroke="#3E78AE" stroke-width="1.8"/><rect x="3" y="14" width="6" height="11" rx="2.6" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.8"/><rect x="23" y="14" width="6" height="11" rx="2.6" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.8"/><rect x="7" y="17" width="18" height="8" rx="2.4" fill="#BFE3F8" stroke="#3E78AE" stroke-width="1.8"/><path d="M7 25 V28 M25 25 V28" stroke="#8B5A2B" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  cat_bath: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15 V20 C4 25 8 28 16 28 C24 28 28 25 28 20 V15 Z" fill="#EAF6FF" stroke="#4BA3D3" stroke-width="2"/><rect x="3" y="13" width="26" height="4" rx="2" fill="#BFE3F8" stroke="#4BA3D3" stroke-width="1.8"/><circle cx="11" cy="9" r="3.4" fill="#FFFFFF" stroke="#4BA3D3" stroke-width="1.6"/><circle cx="18" cy="6" r="2.4" fill="#FFFFFF" stroke="#4BA3D3" stroke-width="1.5"/><circle cx="23" cy="10" r="2.8" fill="#FFFFFF" stroke="#4BA3D3" stroke-width="1.6"/></svg>`,
+  cat_clean: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25 3 L15 17" stroke="#C98A4B" stroke-width="2.8" stroke-linecap="round"/><path d="M13 15 C9 18 6 22 5 29 C10 29 14 27 18 24 C20 22 20 18 18 16 Z" fill="#FFD98A" stroke="#B98A3C" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 26 L12 19 M13 27 L15 19" stroke="#C9961F" stroke-width="1.5" stroke-linecap="round"/><path d="M25 18 L26 21 L29 22 L26 23 L25 26 L24 23 L21 22 L24 21 Z" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1"/></svg>`,
+  cat_cafedrink: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24 13 C30 13 30 22 23 22" fill="none" stroke="#B98A4C" stroke-width="2.4"/><path d="M6 10 H24 L22 27 C22 28 21 29 20 29 H10 C9 29 8 28 8 27 Z" fill="#FFF7EC" stroke="#B98A4C" stroke-width="2"/><path d="M6 10 H24" stroke="#5A3A22" stroke-width="3"/><path d="M11 7 C10 5 12 4 11 2 M16 7 C15 5 17 4 16 2" fill="none" stroke="#C5D0DA" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  cat_dessert: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 15 C5 8 27 8 27 15 Z" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.8"/><rect x="4" y="14" width="24" height="5" rx="2.5" fill="#FFF4DC" stroke="#C9A26B" stroke-width="1.6"/><path d="M5 19 C5 25 27 25 27 19 Z" fill="#FFB8C6" stroke="#C9607A" stroke-width="1.8"/><circle cx="16" cy="8" r="3" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.2"/></svg>`,
+  cat_meal: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="17" r="10" fill="#FFFFFF" stroke="#8FA2B3" stroke-width="2"/><circle cx="13" cy="17" r="5.4" fill="#F2F9FF" stroke="#C5D0DA" stroke-width="1.5"/><path d="M27 4 C25 4 25 9 26 12 V28 M27 4 V28 M28.5 4 V28" fill="none" stroke="#5B6B7C" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  cat_public: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="5" width="24" height="19" rx="4" fill="#4BA3D3" stroke="#1F6690" stroke-width="2"/><rect x="7" y="8" width="18" height="7" rx="1.6" fill="#DDF2FC"/><circle cx="9" cy="25" r="3.2" fill="#3A4654"/><circle cx="23" cy="25" r="3.2" fill="#3A4654"/><circle cx="9.5" cy="19.5" r="1.6" fill="#FFE04D"/><circle cx="22.5" cy="19.5" r="1.6" fill="#FFE04D"/></svg>`,
+  cat_road: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 30 L11 4 H21 L26 30 Z" fill="#5B6B7C" stroke="#3A4654" stroke-width="1.8"/><path d="M13 7 H19 M12 13 H20 M11 20 H21 M9 27 H23" stroke="#FFFFFF" stroke-width="2.2"/><rect x="22" y="4" width="7" height="9" rx="2" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.4"/><path d="M25.5 12 V22" stroke="#5B6B7C" stroke-width="2.2"/></svg>`,
+  cat_direction: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 12 V30" stroke="#8B5A2B" stroke-width="2.8" stroke-linecap="round"/><path d="M4 6 H22 L27 10 L22 14 H4 Z" fill="#8FD69C" stroke="#3F8E5A" stroke-width="1.8" stroke-linejoin="round"/><path d="M28 16 H10 L5 20 L10 24 H28 Z" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  cat_mood: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#FFD84A" stroke="#D9A021" stroke-width="2"/><circle cx="11" cy="13" r="1.8" fill="#5A3A14"/><circle cx="21" cy="13" r="1.8" fill="#5A3A14"/><path d="M10 19 C13 24 19 24 22 19" fill="none" stroke="#5A3A14" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  cat_express: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 7 C4 4 6 3 9 3 H23 C26 3 28 4 28 7 V18 C28 21 26 22 23 22 H14 L8 28 V22 C5 22 4 20 4 18 Z" fill="#FF9FB0" stroke="#C9607A" stroke-width="2"/><path d="M16 18 C11 15 10 12 10 10 C10 8 12 7 14 7 C15 7 16 8 16 9 C16 8 17 7 18 7 C20 7 22 8 22 10 C22 12 21 15 16 18 Z" fill="#FFFFFF"/></svg>`,
+  cat_weather: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="22" cy="10" r="6.6" fill="#FFD84A" stroke="#D9A021" stroke-width="1.6"/><path d="M22 1 V3.2 M31 10 H28.8 M28.5 3.5 L26.8 5.2 M28.5 16.5 L26.8 14.8" stroke="#F2953A" stroke-width="1.8" stroke-linecap="round"/><path d="M5 24 C2 21 4 16 8 17 C9 11 18 10 20 16 C25 14 29 18 27 22 C28 25 25 27 22 26 H9 C7 26 6 25 5 24 Z" fill="#FFFFFF" stroke="#8FB2CC" stroke-width="1.9"/></svg>`,
 
   // ---------- 🍳 부엌 정리 · 1세트 ----------
   k1_banana: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
@@ -1014,5 +1178,801 @@ export const TIDY_ICON = {
   v_wash: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round"><path d="M14 36 C14 30 18 28 22 30 L26 32 L24 26 C23 22 28 20 30 24 L34 32 C36 28 42 30 40 36 L38 46 C36 52 30 56 24 54 C18 52 14 46 14 40 Z" fill="#FFD1A6" stroke="#C98A5B" stroke-width="1.9"/><path d="M20 18 C18 22 18 24 20 26 C22 24 22 22 20 18 Z" fill="#7FC8EA" stroke="#4789B8" stroke-width="1.3"/><path d="M34 10 C32 14 32 16 34 18 C36 16 36 14 34 10 Z" fill="#7FC8EA" stroke="#4789B8" stroke-width="1.3"/><path d="M46 18 C44 22 44 24 46 26 C48 24 48 22 46 18 Z" fill="#7FC8EA" stroke="#4789B8" stroke-width="1.3"/><circle cx="48" cy="40" r="5" fill="#FFFFFF" stroke="#7FC8EA" stroke-width="1.8"/><circle cx="54" cy="30" r="3" fill="#FFFFFF" stroke="#7FC8EA" stroke-width="1.5"/><circle cx="44" cy="52" r="3.4" fill="#FFFFFF" stroke="#7FC8EA" stroke-width="1.5"/><path d="M18 40 C20 44 24 46 28 46" fill="none" stroke="#F2B88A" stroke-width="2"/></g></svg>`,
   v_cook: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round"><path d="M20 22 C20 16 44 16 44 22 L42 44 C42 52 22 52 22 44 Z" fill="#4A5663" stroke="#2C3540" stroke-width="2"/><ellipse cx="32" cy="24" rx="14" ry="6" fill="#6B7A88" stroke="#2C3540" stroke-width="1.6"/><ellipse cx="32" cy="24" rx="9" ry="3.8" fill="#FFFFFF"/><circle cx="32" cy="24" r="3" fill="#FFC93C"/><path d="M44 30 L58 24" stroke="#8B5A2B" stroke-width="5"/><path d="M22 14 C24 9 28 9 26 4 M32 13 C34 8 38 8 36 3 M40 14 C42 10 46 10 44 6" fill="none" stroke="#C5D0DA" stroke-width="2.2"/><path d="M26 46 C30 49 34 49 38 46" fill="none" stroke="#8A98A6" stroke-width="2"/></g></svg>`,
   v_clean: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round"><path d="M44 6 L30 30" stroke="#C98A4B" stroke-width="4.4"/><path d="M20 28 L36 36 L42 58 C42 60 40 60 39 59 L24 54 L10 58 C9 58 8 57 9 55 Z" fill="#FFD34D" stroke="#D9A021" stroke-width="1.9"/><path d="M22 38 L14 52 M28 40 L22 56 M34 42 L34 56" stroke="#D9A021" stroke-width="1.8"/><path d="M50 30 L52 36 L58 38 L52 40 L50 46 L48 40 L42 38 L48 36 Z" fill="#7FC8EA" stroke="#4789B8" stroke-width="1.2"/><circle cx="54" cy="16" r="2" fill="#7FC8EA"/></g></svg>`,
+  // ---------- 🏠 집·생활 · 물건 12 (1세트) ----------
+  hm1_sofa: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="8" y="14" width="48" height="24" rx="9" fill="#9AD3F0" stroke="#3E78AE" stroke-width="1.9"/>
+  <rect x="4" y="28" width="12" height="22" rx="5" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.9"/>
+  <rect x="48" y="28" width="12" height="22" rx="5" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.9"/>
+  <rect x="12" y="34" width="40" height="18" rx="5" fill="#BFE3F8" stroke="#3E78AE" stroke-width="1.9"/>
+  <path d="M32 35 V51" stroke="#3E78AE" stroke-width="1.6"/>
+  <rect x="15" y="20" width="14" height="12" rx="4" fill="#FFD34D" stroke="#C9961F" stroke-width="1.4" transform="rotate(-10 22 26)"/>
+  <path d="M14 52 V58 M50 52 V58" stroke="#8B5A2B" stroke-width="4.4"/>
+</g></svg>`,
+  hm1_towel: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="14" y="6" width="36" height="10" rx="5" fill="#C98A4B" stroke="#8B5A2B" stroke-width="1.7"/>
+  <rect x="15" y="14" width="34" height="40" rx="5" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.9"/>
+  <rect x="15" y="26" width="34" height="7" fill="#FFFFFF" opacity=".9"/>
+  <rect x="15" y="41" width="34" height="4" fill="#FFD34D" opacity=".95"/>
+  <path d="M19 54 V59 M25 54 V59 M31 54 V59 M37 54 V59 M43 54 V59" stroke="#C9607A" stroke-width="2"/>
+</g></svg>`,
+  hm1_broom: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M48 5 L28 38" stroke="#C98A4B" stroke-width="5"/>
+  <path d="M27 34 C18 40 12 48 10 58 C18 58 26 55 34 51 C38 48 40 42 38 36 Z" fill="#FFD98A" stroke="#B98A3C" stroke-width="1.9"/>
+  <path d="M16 53 L24 40 M22 56 L28 41 M29 54 L32 42" stroke="#C9961F" stroke-width="1.8"/>
+  <rect x="26" y="30" width="14" height="6" rx="3" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.4" transform="rotate(-28 33 33)"/>
+</g></svg>`,
+  hm1_tv: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="5" y="12" width="54" height="34" rx="6" fill="#3F5D7A" stroke="#243B52" stroke-width="2"/>
+  <rect x="9" y="16" width="46" height="26" rx="3" fill="#8FD3F4"/>
+  <path d="M27 22 L39 29 L27 36 Z" fill="#FFFFFF" opacity=".92"/>
+  <path d="M22 48 V53 M42 48 V53" stroke="#5B6B7C" stroke-width="3.4"/>
+  <rect x="14" y="53" width="36" height="5" rx="2.5" fill="#5B6B7C" stroke="#3A4654" stroke-width="1.4"/>
+</g></svg>`,
+  hm1_shampoo: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="21" y="20" width="24" height="37" rx="8" fill="#8FD69C" stroke="#3F8E5A" stroke-width="1.9"/>
+  <rect x="28" y="12" width="9" height="9" fill="#B5DDBB" stroke="#3F8E5A" stroke-width="1.6"/>
+  <path d="M36 14 H47 V19 H41" fill="none" stroke="#3F8E5A" stroke-width="3.4"/>
+  <rect x="25" y="30" width="16" height="15" rx="3" fill="#FFF7E6" stroke="#3F8E5A" stroke-width="1.3"/>
+  <path d="M27 38 C30 34 32 41 35 37 C36 36 37 36 39 37" fill="none" stroke="#4BA3D3" stroke-width="1.8"/>
+</g></svg>`,
+  hm1_vacuum: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M30 28 C36 16 48 12 52 24" fill="none" stroke="#6B7A88" stroke-width="5"/>
+  <path d="M52 24 L58 40 L48 44" fill="none" stroke="#6B7A88" stroke-width="5"/>
+  <circle cx="24" cy="42" r="16" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.9"/>
+  <circle cx="24" cy="42" r="8" fill="#FFD5CE" stroke="#9E2F22" stroke-width="1.5"/>
+  <path d="M8 24 H44" stroke="#6B7A88" stroke-width="4.4"/>
+  <circle cx="10" cy="24" r="4.4" fill="#6B7A88"/>
+  <circle cx="18" cy="57" r="2.6" fill="#3A4654"/><circle cx="32" cy="57" r="2.6" fill="#3A4654"/>
+</g></svg>`,
+  hm1_remote: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <g transform="rotate(-18 32 32)">
+    <rect x="21" y="7" width="22" height="50" rx="8" fill="#4D5566" stroke="#2C3340" stroke-width="1.9"/>
+    <circle cx="32" cy="16" r="4.4" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.3"/>
+    <circle cx="27" cy="27" r="2.2" fill="#FFF7E6"/><circle cx="37" cy="27" r="2.2" fill="#FFF7E6"/>
+    <circle cx="27" cy="36" r="2.2" fill="#FFF7E6"/><circle cx="37" cy="36" r="2.2" fill="#FFF7E6"/>
+    <rect x="28" y="43" width="8" height="4" rx="2" fill="#FFC93C"/>
+    <circle cx="27" cy="51" r="2" fill="#8FA2B3"/><circle cx="37" cy="51" r="2" fill="#8FA2B3"/>
+  </g>
+</g></svg>`,
+  hm1_soap: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="13" y="26" width="38" height="24" rx="11" fill="#A7D8F2" stroke="#4B93BE" stroke-width="1.9"/>
+  <ellipse cx="32" cy="33" rx="12" ry="4.4" fill="#DDF2FC" opacity=".9"/>
+  <circle cx="20" cy="16" r="5" fill="#FFFFFF" stroke="#7FB8E8" stroke-width="1.5"/>
+  <circle cx="32" cy="10" r="3.6" fill="#FFFFFF" stroke="#7FB8E8" stroke-width="1.5"/>
+  <circle cx="43" cy="16" r="4.2" fill="#FFFFFF" stroke="#7FB8E8" stroke-width="1.5"/>
+  <circle cx="24" cy="9" r="1.8" fill="#FFFFFF" stroke="#7FB8E8" stroke-width="1.2"/>
+</g></svg>`,
+  hm1_sponge: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="10" y="28" width="44" height="22" rx="8" fill="#FFD34D" stroke="#C9961F" stroke-width="1.9"/>
+  <rect x="10" y="28" width="44" height="11" rx="6" fill="#8FD69C" stroke="#3F8E5A" stroke-width="1.8"/>
+  <circle cx="18" cy="19" r="4.6" fill="#FFFFFF" stroke="#7FB8E8" stroke-width="1.5"/>
+  <circle cx="30" cy="12" r="3.6" fill="#FFFFFF" stroke="#7FB8E8" stroke-width="1.5"/>
+  <circle cx="42" cy="18" r="4" fill="#FFFFFF" stroke="#7FB8E8" stroke-width="1.5"/>
+  <path d="M18 40 H44 M18 45 H36" stroke="#E8B84A" stroke-width="2"/>
+</g></svg>`,
+  hm1_cushion: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="9" y="15" width="46" height="36" rx="15" fill="#FFB36B" stroke="#C97A2E" stroke-width="1.9"/>
+  <path d="M18 19 C22 24 22 42 18 47 M46 19 C42 24 42 42 46 47" fill="none" stroke="#E89A52" stroke-width="1.6"/>
+  <circle cx="32" cy="33" r="5" fill="#FFF0D4" stroke="#C97A2E" stroke-width="1.4"/>
+  <path d="M29 33 H35 M32 30 V36" stroke="#C97A2E" stroke-width="1.4"/>
+</g></svg>`,
+  hm1_mirror: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="29" y="40" width="6" height="12" fill="#C98A4B" stroke="#8B5A2B" stroke-width="1.5"/>
+  <ellipse cx="32" cy="56" rx="15" ry="4.4" fill="#C98A4B" stroke="#8B5A2B" stroke-width="1.6"/>
+  <ellipse cx="32" cy="26" rx="19" ry="21" fill="#C98A4B" stroke="#8B5A2B" stroke-width="2"/>
+  <ellipse cx="32" cy="26" rx="13.5" ry="15.5" fill="#DDF3FF" stroke="#8FB9D4" stroke-width="1.5"/>
+  <path d="M25 20 L28 17 M24 27 L29 22" stroke="#FFFFFF" stroke-width="2.4"/>
+</g></svg>`,
+  hm1_dustpan: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M44 8 L54 16" stroke="#3E78AE" stroke-width="5.4"/>
+  <path d="M10 22 H46 L40 50 C39 53 36 55 33 55 H17 C14 55 12 53 12 50 Z" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.9"/>
+  <path d="M12 28 H44" stroke="#BFE3F8" stroke-width="2.4"/>
+  <circle cx="22" cy="38" r="2.6" fill="#C98A4B"/><circle cx="31" cy="44" r="2.2" fill="#A56F2E"/><circle cx="29" cy="33" r="1.8" fill="#E85D4A"/>
+</g></svg>`,
+
+  // ---------- 🏠 집·생활 2세트 ----------
+  hm2_bed: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="6" y="12" width="11" height="38" rx="4" fill="#C98A4B" stroke="#8B5A2B" stroke-width="1.8"/>
+  <rect x="12" y="30" width="46" height="15" rx="4" fill="#FFF4E3" stroke="#B98A3C" stroke-width="1.8"/>
+  <rect x="26" y="31" width="32" height="13" rx="4" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.6"/>
+  <rect x="16" y="21" width="15" height="10" rx="4" fill="#FFFFFF" stroke="#B98A3C" stroke-width="1.5"/>
+  <path d="M10 50 V56 M54 50 V56" stroke="#8B5A2B" stroke-width="4.4"/>
+</g></svg>`,
+  hm2_toothpaste: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <g transform="rotate(-14 32 32)">
+    <path d="M46 22 H54 C57 22 59 25 59 28 V36 C59 39 57 42 54 42 H46 Z" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.8"/>
+    <path d="M6 24 C2 26 2 38 6 40 H46 V24 Z" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.9"/>
+    <path d="M10 28 H40 M10 36 H32" stroke="#DDF2FC" stroke-width="2.4"/>
+    <path d="M14 24 C17 20 21 20 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4"/>
+  </g>
+</g></svg>`,
+  hm2_bucket: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M15 22 H49 L44 55 C43.6 57 42 58 40 58 H24 C22 58 20.4 57 20 55 Z" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.9"/>
+  <ellipse cx="32" cy="22" rx="17" ry="5.4" fill="#DDF2FC" stroke="#3E78AE" stroke-width="1.8"/>
+  <path d="M13 20 C13 8 51 8 51 20" fill="none" stroke="#3E78AE" stroke-width="3.2"/>
+  <path d="M25 38 H39 M24 46 H40" stroke="#DDF2FC" stroke-width="2.2"/>
+</g></svg>`,
+  hm2_pillow: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="7" y="17" width="50" height="32" rx="15" fill="#FFF4E3" stroke="#C9A26B" stroke-width="1.9"/>
+  <path d="M15 24 C21 29 21 37 15 42 M49 24 C43 29 43 37 49 42" fill="none" stroke="#E8D2AC" stroke-width="1.6"/>
+  <path d="M23 27 C26 24 29 28 32 25 C35 28 38 24 41 27" fill="none" stroke="#FFB36B" stroke-width="2.2"/>
+  <circle cx="32" cy="35" r="2.2" fill="#E8D2AC"/>
+</g></svg>`,
+  hm2_comb: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <g transform="rotate(-18 32 32)">
+    <rect x="6" y="10" width="52" height="12" rx="6" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.9"/>
+    <path d="M11 22 V46 M17 22 V46 M23 22 V46 M29 22 V46 M35 22 V46 M41 22 V46 M47 22 V46 M53 22 V46" stroke="#C9607A" stroke-width="2.6"/>
+    <path d="M11 40 H53" stroke="#FF9FB0" stroke-width="3"/>
+  </g>
+</g></svg>`,
+  hm2_laundrybasket: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M18 20 C15 12 21 8 26 12 C30 7 38 8 39 14 C45 10 50 15 46 20 Z" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.7"/>
+  <path d="M11 22 H53 L47 55 C46.6 57 45 58 43 58 H21 C19 58 17.4 57 17 55 Z" fill="#E8B472" stroke="#A56F2E" stroke-width="1.9"/>
+  <path d="M14 32 H50 M15 42 H49 M22 22 L26 56 M32 22 V58 M42 22 L38 56" stroke="#A56F2E" stroke-width="1.8" opacity=".65"/>
+  <rect x="20" y="22" width="10" height="8" rx="3" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.3"/>
+</g></svg>`,
+  hm2_blanket: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="8" y="34" width="48" height="16" rx="6" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.8"/>
+  <rect x="11" y="18" width="42" height="18" rx="6" fill="#FF9F68" stroke="#B9612E" stroke-width="1.9"/>
+  <path d="M18 19 V35 M27 19 V35 M36 19 V35 M45 19 V35" stroke="#FFD9C2" stroke-width="2.6" opacity=".85"/>
+  <path d="M8 39 H56" stroke="#FFD5CE" stroke-width="2"/>
+  <path d="M8 50 V56 M16 50 V56 M24 50 V56 M32 50 V56 M40 50 V56 M48 50 V56 M56 50 V56" stroke="#E85D4A" stroke-width="2"/>
+</g></svg>`,
+  hm2_dryer: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="6" y="18" width="34" height="20" rx="9" fill="#FF9F68" stroke="#B9612E" stroke-width="1.9"/>
+  <path d="M40 18 H54 L58 24 V32 L54 38 H40 Z" fill="#FFD34D" stroke="#B9612E" stroke-width="1.8"/>
+  <rect x="12" y="36" width="12" height="22" rx="5" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.8"/>
+  <path d="M59 22 H62 M59 34 H62 M56 28 H63" stroke="#7FB8E8" stroke-width="2.2"/>
+  <circle cx="15" cy="27" r="3.4" fill="#FFF0D4"/>
+</g></svg>`,
+  hm2_rag: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M14 20 C18 8 46 8 50 20 L54 50 C46 56 40 50 32 54 C24 58 18 52 10 54 Z" fill="#FFD34D" stroke="#C9961F" stroke-width="1.9"/>
+  <path d="M22 22 C26 18 38 18 42 22" fill="none" stroke="#FFF0A8" stroke-width="2.6"/>
+  <path d="M18 32 C26 36 38 30 46 34 M16 44 C26 48 40 42 50 46" fill="none" stroke="#E8B84A" stroke-width="2"/>
+</g></svg>`,
+  hm2_wardrobe: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="9" y="7" width="46" height="49" rx="4" fill="#C98A4B" stroke="#8B5A2B" stroke-width="1.9"/>
+  <rect x="13" y="11" width="17" height="41" rx="2" fill="#E0A967" stroke="#8B5A2B" stroke-width="1.4"/>
+  <rect x="34" y="11" width="17" height="41" rx="2" fill="#E0A967" stroke="#8B5A2B" stroke-width="1.4"/>
+  <path d="M29 11 V52 M35 11 V52" stroke="#8B5A2B" stroke-width="1.6"/>
+  <circle cx="26" cy="32" r="2.2" fill="#5C3A1A"/><circle cx="38" cy="32" r="2.2" fill="#5C3A1A"/>
+  <path d="M12 56 V60 M52 56 V60" stroke="#8B5A2B" stroke-width="4.4"/>
+</g></svg>`,
+  hm2_bathtub: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M8 26 V40 C8 50 18 56 32 56 C46 56 56 50 56 40 V26 Z" fill="#EAF6FF" stroke="#4BA3D3" stroke-width="1.9"/>
+  <rect x="5" y="21" width="54" height="7" rx="3.5" fill="#BFE3F8" stroke="#4BA3D3" stroke-width="1.8"/>
+  <path d="M10 18 V8 C10 5 13 4 15 5" fill="none" stroke="#4BA3D3" stroke-width="3.2"/>
+  <circle cx="20" cy="15" r="4" fill="#FFFFFF" stroke="#7FB8E8" stroke-width="1.5"/>
+  <circle cx="30" cy="10" r="3" fill="#FFFFFF" stroke="#7FB8E8" stroke-width="1.4"/>
+  <circle cx="40" cy="15" r="3.6" fill="#FFFFFF" stroke="#7FB8E8" stroke-width="1.5"/>
+  <path d="M12 56 V60 M52 56 V60" stroke="#4BA3D3" stroke-width="4"/>
+</g></svg>`,
+  hm2_iron: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M10 42 C14 28 24 22 38 22 H52 C55 22 57 25 57 28 V42 Z" fill="#FF9F68" stroke="#B9612E" stroke-width="1.9"/>
+  <path d="M22 22 C26 10 44 10 48 22" fill="none" stroke="#E85D4A" stroke-width="4.4"/>
+  <path d="M8 42 H58 C59 42 60 43 60 44 V49 H9 Z" fill="#B9C4CE" stroke="#7A8794" stroke-width="1.6"/>
+  <path d="M50 12 C48 8 51 6 54 7 M58 10 C56 6 60 4 62 6" fill="none" stroke="#9AD3F0" stroke-width="2.2"/>
+  <circle cx="40" cy="32" r="3" fill="#FFD34D"/>
+</g></svg>`,
+
+  // ---------- ☕ 카페·식당 · 물건 12 (1세트) ----------
+  cf1_americano: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M17 22 H47 L43 56 C42.7 58 41 59 39 59 H25 C23 59 21.3 58 21 56 Z" fill="#FFF7EC" stroke="#B98A4C" stroke-width="1.9"/>
+  <path d="M16 14 H48 L46 22 H18 Z" fill="#5A3A22" stroke="#3A2412" stroke-width="1.8"/>
+  <path d="M18 35 H46 L44 47 H20 Z" fill="#C98A4B" stroke="#8B5A2B" stroke-width="1.7"/>
+  <path d="M27 41 C29 37 35 37 37 41 C35 45 29 45 27 41 Z" fill="#FFF7EC" stroke="#8B5A2B" stroke-width="1.2"/>
+</g></svg>`,
+  cf1_donut: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="34" r="22" fill="#E0A05B" stroke="#9E6427" stroke-width="1.9"/>
+  <path d="M11 30 C12 20 20 12 32 12 C44 12 52 20 53 30 C48 34 46 26 40 30 C34 34 30 26 24 30 C19 33 15 30 11 30 Z" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.6"/>
+  <circle cx="32" cy="34" r="7" fill="#FFF7EC" stroke="#9E6427" stroke-width="1.8"/>
+  <path d="M20 42 L22 46 M30 44 L32 48 M40 40 L43 44" stroke="#FFFFFF" stroke-width="2.4"/>
+  <circle cx="24" cy="24" r="1.6" fill="#FFE04D"/><circle cx="38" cy="22" r="1.6" fill="#7FB8E8"/><circle cx="45" cy="32" r="1.6" fill="#8FD69C"/>
+</g></svg>`,
+  cf1_pasta: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="32" cy="42" rx="26" ry="13" fill="#FFFFFF" stroke="#8FA2B3" stroke-width="1.9"/>
+  <ellipse cx="32" cy="40" rx="19" ry="9" fill="#FFF3DC" stroke="#C9A26B" stroke-width="1.4"/>
+  <path d="M18 38 C22 30 42 30 46 38 C48 44 42 48 32 48 C22 48 16 44 18 38 Z" fill="#FFE08A" stroke="#C98A1E" stroke-width="1.6"/>
+  <path d="M22 40 C26 34 38 34 42 40 M24 43 C28 39 36 39 40 43" fill="none" stroke="#E8B84A" stroke-width="2"/>
+  <circle cx="32" cy="38" r="5" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.4"/>
+  <circle cx="36" cy="35" r="1.6" fill="#3F8E5A"/><circle cx="28" cy="35" r="1.6" fill="#3F8E5A"/>
+</g></svg>`,
+  cf1_latte: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M51 26 C59 26 59 44 49 44" fill="none" stroke="#B98A4C" stroke-width="4.4"/>
+  <path d="M15 14 H49 L45 55 C44.7 57 43 58 41 58 H23 C21 58 19.3 57 19 55 Z" fill="#FFF1DE" stroke="#B98A4C" stroke-width="1.9"/>
+  <path d="M17 36 H47 L45 55 C44.7 57 43 58 41 58 H23 C21 58 19.3 57 19 55 Z" fill="#FFFDF8"/>
+  <path d="M16 26 H48 L47 36 H17 Z" fill="#C98A4B"/>
+  <path d="M18 18 H46" stroke="#FFFFFF" stroke-width="3.6"/>
+  <ellipse cx="32" cy="21" rx="10" ry="3" fill="#FFFFFF"/>
+</g></svg>`,
+  cf1_cake: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M8 52 H56 V34 L10 40 Z" fill="#FFE6B8" stroke="#B98A4C" stroke-width="1.8"/>
+  <path d="M9 41 L12 44 L15 40 L19 43 L23 39 L27 42 L31 38 L35 41 L39 37 L43 40 L47 36 L51 39 L55 35 V34 L10 40 Z" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.4"/>
+  <path d="M8 52 H56 V47 H9 Z" fill="#D98A4B" opacity=".45"/>
+  <circle cx="42" cy="24" r="7" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.6"/>
+  <path d="M42 18 C42 14 45 13 47 12" fill="none" stroke="#3F8E5A" stroke-width="2.6"/>
+  <circle cx="22" cy="30" r="3.4" fill="#FFFFFF" opacity=".9"/>
+</g></svg>`,
+  cf1_burger: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M10 26 C10 10 54 10 54 26 Z" fill="#E8B472" stroke="#A56F2E" stroke-width="1.9"/>
+  <path d="M16 16 C20 13 24 13 27 14" fill="none" stroke="#FFF0D4" stroke-width="2.2"/>
+  <circle cx="26" cy="18" r="1.2" fill="#FFF7E6"/><circle cx="36" cy="16" r="1.2" fill="#FFF7E6"/><circle cx="44" cy="20" r="1.2" fill="#FFF7E6"/>
+  <path d="M8 28 C14 24 18 30 24 28 C30 26 34 30 40 28 C46 26 50 30 56 28 V33 H8 Z" fill="#8FD69C" stroke="#3F8E5A" stroke-width="1.6"/>
+  <rect x="10" y="33" width="44" height="9" rx="4" fill="#A5562E" stroke="#6B3216" stroke-width="1.7"/>
+  <path d="M12 40 H22 L26 46 H30 L34 40 H52 V42 C52 44 50 45 48 45 H16 C14 45 12 44 12 42 Z" fill="#FFD34D" stroke="#C99A1E" stroke-width="1.4"/>
+  <path d="M10 45 H54 C54 53 48 56 40 56 H24 C16 56 10 53 10 45 Z" fill="#E8B472" stroke="#A56F2E" stroke-width="1.9"/>
+</g></svg>`,
+  cf1_lemonade: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M36 6 L30 22" stroke="#E85D4A" stroke-width="4"/>
+  <path d="M17 22 H47 L44 56 C43.7 58 42 59 40 59 H24 C22 59 20.3 58 20 56 Z" fill="#FFF0A0" stroke="#C9A21E" stroke-width="1.9"/>
+  <path d="M20 34 H44" stroke="#FFFFFF" stroke-width="3" opacity=".8"/>
+  <rect x="24" y="38" width="8" height="8" rx="2" fill="#FFFFFF" opacity=".55"/><rect x="34" y="44" width="7" height="7" rx="2" fill="#FFFFFF" opacity=".55"/>
+  <circle cx="48" cy="30" r="8" fill="#FFE04D" stroke="#C9A21E" stroke-width="1.8"/>
+  <path d="M48 22 V38 M40 30 H56 M42 24 L54 36 M54 24 L42 36" stroke="#E8B84A" stroke-width="1.2"/>
+</g></svg>`,
+  cf1_macaron: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M12 30 C12 16 52 16 52 30 Z" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.8"/>
+  <rect x="11" y="29" width="42" height="8" rx="4" fill="#FFF4DC" stroke="#C9A26B" stroke-width="1.6"/>
+  <path d="M12 36 C12 48 52 48 52 36 Z" fill="#FFB8C6" stroke="#C9607A" stroke-width="1.8"/>
+  <path d="M20 22 C25 19 31 19 35 20" fill="none" stroke="#FFFFFF" stroke-width="2.4"/>
+  <path d="M18 42 C24 44 40 44 46 42" fill="none" stroke="#FFFFFF" stroke-width="1.8" opacity=".8"/>
+</g></svg>`,
+  cf1_pizza: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M32 6 L58 52 C44 58 20 58 6 52 Z" fill="#FFD34D" stroke="#C99A1E" stroke-width="1.9"/>
+  <path d="M32 6 L58 52 C54 53.5 50 54.6 46 55.4 L32 26 Z" fill="#F2B450" opacity=".6"/>
+  <circle cx="32" cy="28" r="4" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.4"/>
+  <circle cx="22" cy="44" r="4" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.4"/>
+  <circle cx="43" cy="45" r="4" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.4"/>
+  <circle cx="33" cy="48" r="2" fill="#3F8E5A"/><circle cx="40" cy="34" r="2" fill="#3F8E5A"/><circle cx="25" cy="35" r="2" fill="#3F8E5A"/>
+</g></svg>`,
+  cf1_icedtea: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M38 6 L34 22" stroke="#4BA3D3" stroke-width="4"/>
+  <path d="M17 22 H47 L43 56 C42.7 58 41 59 39 59 H25 C23 59 21.3 58 21 56 Z" fill="#E8A55B" stroke="#8B5A2B" stroke-width="1.9"/>
+  <path d="M20 30 H44 L42 54 H22 Z" fill="#C97A3B" opacity=".55"/>
+  <rect x="23" y="32" width="9" height="9" rx="2.4" fill="#FFF7E6" opacity=".85"/><rect x="33" y="42" width="8" height="8" rx="2.4" fill="#FFF7E6" opacity=".75"/>
+  <circle cx="47" cy="30" r="7.4" fill="#FFE04D" stroke="#C9A21E" stroke-width="1.6"/>
+</g></svg>`,
+  cf1_waffle: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="10" y="14" width="44" height="40" rx="9" fill="#FFC96B" stroke="#C98A1E" stroke-width="1.9"/>
+  <path d="M22 15 V53 M32 15 V53 M42 15 V53 M11 25 H53 M11 35 H53 M11 45 H53" stroke="#D99A3B" stroke-width="2.2"/>
+  <rect x="13" y="17" width="20" height="16" rx="3" fill="#FFF7E6" stroke="#C98A1E" stroke-width="1.3" transform="rotate(-8 23 25)"/>
+  <rect x="25" y="21" width="9" height="9" rx="2" fill="#FFE04D" stroke="#D9A021" stroke-width="1.3"/>
+</g></svg>`,
+  cf1_salad: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M24 22 C20 12 32 8 36 16 C40 8 50 14 44 24 Z" fill="#8FD69C" stroke="#3F8E5A" stroke-width="1.7"/>
+  <circle cx="20" cy="26" r="6" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.5"/>
+  <circle cx="44" cy="25" r="6.4" fill="#8FD69C" stroke="#3F8E5A" stroke-width="1.5"/>
+  <circle cx="32" cy="22" r="5.4" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.5"/>
+  <path d="M8 28 H56 C56 44 46 56 32 56 C18 56 8 44 8 28 Z" fill="#FFF7EC" stroke="#4BA3D3" stroke-width="1.9"/>
+  <path d="M15 35 C20 45 26 49 32 50" fill="none" stroke="#BFE3F8" stroke-width="2.4"/>
+</g></svg>`,
+
+  // ---------- ☕ 카페·식당 2세트 ----------
+  cf2_smoothie: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M41 6 L33 24" stroke="#3F8E5A" stroke-width="4.4"/>
+  <path d="M16 22 H48 L44 56 C43.7 58 42 59 40 59 H24 C22 59 20.3 58 20 56 Z" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.9"/>
+  <path d="M17 34 H47 L45 54 H19 Z" fill="#FF7F98" opacity=".5"/>
+  <path d="M14 22 C14 10 50 10 50 22 Z" fill="#FFFFFF" opacity=".6" stroke="#C9607A" stroke-width="1.6"/>
+  <circle cx="46" cy="32" r="7" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.5"/>
+  <path d="M46 25 C47 22 50 21 52 21" fill="none" stroke="#3F8E5A" stroke-width="2.4"/>
+</g></svg>`,
+  cf2_pudding: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="32" cy="54" rx="24" ry="6" fill="#EAF1F7" stroke="#6B7A88" stroke-width="1.8"/>
+  <path d="M14 48 C12 30 22 18 32 18 C42 18 52 30 50 48 Z" fill="#FFE08A" stroke="#C99A1E" stroke-width="1.9"/>
+  <path d="M16 30 C20 22 28 18 32 18 C36 18 44 22 48 30 C44 34 40 26 36 31 C32 35 28 28 24 32 C21 35 18 33 16 30 Z" fill="#B8722E" stroke="#7A4A14" stroke-width="1.5"/>
+  <path d="M14 48 H50" stroke="#C99A1E" stroke-width="1.6"/>
+  <path d="M24 42 C26 39 30 38 34 39" fill="none" stroke="#FFFFFF" stroke-width="2.2" opacity=".8"/>
+</g></svg>`,
+  cf2_bibimbap: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M8 28 H56 C56 44 46 56 32 56 C18 56 8 44 8 28 Z" fill="#4A5663" stroke="#2C3540" stroke-width="1.9"/>
+  <ellipse cx="32" cy="28" rx="24" ry="7" fill="#FFF7E6" stroke="#2C3540" stroke-width="1.8"/>
+  <path d="M14 26 C18 20 24 22 26 26 Z" fill="#FF9F68" stroke="#C96A2E" stroke-width="1.4"/>
+  <path d="M28 24 C32 18 40 18 42 24 Z" fill="#8FD69C" stroke="#3F8E5A" stroke-width="1.4"/>
+  <circle cx="32" cy="27" r="5" fill="#FFE04D" stroke="#D9A021" stroke-width="1.4"/>
+  <circle cx="44" cy="27" r="4" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.3"/>
+  <circle cx="20" cy="28" r="3.6" fill="#8B5A2B"/>
+  <path d="M40 6 L34 20" stroke="#C98A4B" stroke-width="3.6"/>
+</g></svg>`,
+  cf2_milktea: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M37 6 L33 22" stroke="#E85D4A" stroke-width="4.6"/>
+  <path d="M16 20 H48 L44 56 C43.7 58 42 59 40 59 H24 C22 59 20.3 58 20 56 Z" fill="#E8C08A" stroke="#9E7A3C" stroke-width="1.9"/>
+  <path d="M17 30 H47 L45 54 H19 Z" fill="#D9A86B" opacity=".7"/>
+  <circle cx="25" cy="52" r="3" fill="#5A3A22"/><circle cx="33" cy="53" r="3" fill="#5A3A22"/><circle cx="40" cy="51" r="3" fill="#5A3A22"/><circle cx="29" cy="46" r="2.6" fill="#5A3A22"/><circle cx="37" cy="46" r="2.6" fill="#5A3A22"/>
+  <rect x="14" y="14" width="36" height="7" rx="3.5" fill="#FFFFFF" stroke="#9E7A3C" stroke-width="1.7"/>
+</g></svg>`,
+  cf2_tiramisu: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M10 24 L32 16 L54 24 V48 L32 56 L10 48 Z" fill="#FFF4E3" stroke="#B98A4C" stroke-width="1.8"/>
+  <path d="M10 24 L32 32 V56 L10 48 Z" fill="#E8C89B" stroke="#B98A4C" stroke-width="1.5"/>
+  <path d="M32 32 L54 24 V48 L32 56 Z" fill="#FFF9EF" stroke="#B98A4C" stroke-width="1.5"/>
+  <path d="M10 32 L32 40 V46 L10 38 Z" fill="#C98A4B" opacity=".7"/>
+  <path d="M32 40 L54 32 V38 L32 46 Z" fill="#C98A4B" opacity=".55"/>
+  <path d="M13 24 L32 17 L51 24 L32 31 Z" fill="#6B4226" stroke="#3E2512" stroke-width="1.5"/>
+  <circle cx="38" cy="21" r="1.6" fill="#FFF7E6"/><circle cx="28" cy="23" r="1.6" fill="#FFF7E6"/><circle cx="44" cy="25" r="1.4" fill="#FFF7E6"/>
+</g></svg>`,
+  cf2_steak: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M8 36 C8 22 24 14 40 16 C54 18 58 28 54 40 C50 52 34 56 20 52 C12 50 8 44 8 36 Z" fill="#C9604A" stroke="#7A2C1E" stroke-width="1.9"/>
+  <path d="M16 30 C22 24 34 22 44 24" fill="none" stroke="#E8937B" stroke-width="2.6"/>
+  <path d="M19 38 L45 32 M21 45 L48 39" stroke="#7A2C1E" stroke-width="2.4" opacity=".6"/>
+  <path d="M48 22 C54 18 60 18 62 22" fill="none" stroke="#FFF7E6" stroke-width="4"/>
+  <circle cx="36" cy="46" r="3" fill="#3F8E5A"/><circle cx="28" cy="46" r="2.4" fill="#8FD69C"/>
+</g></svg>`,
+  cf2_espresso: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M50 28 C58 28 58 42 48 42" fill="none" stroke="#8FA2B3" stroke-width="4.2"/>
+  <path d="M14 24 H50 L46 46 C45 50 41 52 37 52 H27 C23 52 19 50 18 46 Z" fill="#FFFFFF" stroke="#6B7A88" stroke-width="1.9"/>
+  <ellipse cx="32" cy="24" rx="18" ry="5" fill="#7A4A2B" stroke="#4A2A14" stroke-width="1.8"/>
+  <path d="M20 34 H44" stroke="#E85D4A" stroke-width="3.4"/>
+  <ellipse cx="32" cy="56" rx="24" ry="5" fill="#EAF1F7" stroke="#6B7A88" stroke-width="1.7"/>
+  <path d="M24 16 C22 12 26 11 25 8 M36 16 C34 12 38 11 37 8" fill="none" stroke="#C5D0DA" stroke-width="2"/>
+</g></svg>`,
+  cf2_brownie: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="10" y="20" width="44" height="34" rx="6" fill="#6B4226" stroke="#3E2512" stroke-width="1.9"/>
+  <path d="M10 26 L24 14 L54 14 L54 20 Z" fill="#8B5A35" stroke="#3E2512" stroke-width="1.6"/>
+  <path d="M24 14 V48" stroke="#4A2C15" stroke-width="1.6"/>
+  <rect x="18" y="28" width="8" height="7" rx="2" fill="#4A2C15"/><rect x="34" y="30" width="8" height="7" rx="2" fill="#4A2C15"/><rect x="24" y="40" width="8" height="6" rx="2" fill="#4A2C15"/>
+  <path d="M42 42 C44 39 48 39 50 42" fill="none" stroke="#A56F3C" stroke-width="2"/>
+</g></svg>`,
+  cf2_cutlet: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M8 36 C10 24 24 18 38 20 C52 22 58 30 54 42 C50 52 34 54 20 50 C12 48 8 44 8 36 Z" fill="#FFC96B" stroke="#B9872E" stroke-width="1.9"/>
+  <path d="M14 36 C22 32 36 36 48 34 M16 43 C26 40 38 44 48 42" fill="none" stroke="#E8A23C" stroke-width="2"/>
+  <path d="M18 28 L22 32 M28 25 L32 29 M40 27 L44 31 M22 46 L26 49 M36 47 L40 50" stroke="#D9A03C" stroke-width="2"/>
+  <path d="M14 32 C22 34 30 30 38 32" fill="none" stroke="#8B3A1E" stroke-width="3.4" opacity=".8"/>
+  <circle cx="46" cy="22" r="5" fill="#8FD69C" stroke="#3F8E5A" stroke-width="1.4"/>
+</g></svg>`,
+  cf2_hotchoco: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M52 24 C60 24 60 42 48 42" fill="none" stroke="#E85D4A" stroke-width="4.4"/>
+  <path d="M12 20 H48 V42 C48 51 41 56 32 56 H28 C19 56 12 51 12 42 Z" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.9"/>
+  <ellipse cx="30" cy="20" rx="18" ry="5" fill="#7A4A2B" stroke="#4A2A14" stroke-width="1.8"/>
+  <rect x="20" y="16" width="8" height="7" rx="2" fill="#FFFFFF"/><rect x="31" y="15" width="8" height="7" rx="2" fill="#FFF7E6"/>
+  <path d="M20 12 C18 8 22 7 21 4 M32 12 C30 8 34 7 33 4" fill="none" stroke="#C5D0DA" stroke-width="2"/>
+  <path d="M18 34 H42" stroke="#FFD5CE" stroke-width="2.4"/>
+</g></svg>`,
+  cf2_croissant: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M10 44 C6 26 22 12 32 14 C42 12 58 26 54 44 C48 38 42 38 32 42 C22 38 16 38 10 44 Z" fill="#F2B450" stroke="#A56A1E" stroke-width="1.9"/>
+  <path d="M20 22 C24 28 24 36 22 40 M32 15 C32 24 32 34 32 42 M44 22 C40 28 40 36 42 40" fill="none" stroke="#C98A2E" stroke-width="2"/>
+  <path d="M14 34 C18 31 22 32 24 34" fill="none" stroke="#FFE0A8" stroke-width="2.2"/>
+</g></svg>`,
+  cf2_udon: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M14 16 C20 8 30 8 34 12 C40 8 50 12 50 20" fill="none" stroke="#C5D0DA" stroke-width="2.4"/>
+  <path d="M8 26 H56 C56 44 46 56 32 56 C18 56 8 44 8 26 Z" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.9"/>
+  <ellipse cx="32" cy="26" rx="24" ry="7" fill="#F2C86B" stroke="#9E2F22" stroke-width="1.8"/>
+  <path d="M14 26 C18 20 26 24 30 20 C34 24 42 20 48 26" fill="none" stroke="#FFF0C2" stroke-width="2.8"/>
+  <circle cx="24" cy="26" r="2.4" fill="#3F8E5A"/><circle cx="38" cy="24" r="2.4" fill="#3F8E5A"/>
+  <rect x="28" y="20" width="10" height="4" rx="1.6" fill="#FFFFFF" stroke="#C9607A" stroke-width="1.2"/>
+</g></svg>`,
+
+  // ---------- 🚌 교통·길찾기 · 물건 12 (1세트) ----------
+  tr1_bus: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="8" y="12" width="48" height="36" rx="8" fill="#4BA3D3" stroke="#1F6690" stroke-width="1.9"/>
+  <rect x="13" y="18" width="18" height="14" rx="3" fill="#DDF2FC" stroke="#1F6690" stroke-width="1.4"/>
+  <rect x="35" y="18" width="16" height="14" rx="3" fill="#DDF2FC" stroke="#1F6690" stroke-width="1.4"/>
+  <rect x="12" y="36" width="40" height="6" rx="3" fill="#FFFFFF" opacity=".9"/>
+  <circle cx="20" cy="49" r="6" fill="#3A4654" stroke="#1E262E" stroke-width="1.6"/><circle cx="20" cy="49" r="2.2" fill="#C5D0DA"/>
+  <circle cx="44" cy="49" r="6" fill="#3A4654" stroke="#1E262E" stroke-width="1.6"/><circle cx="44" cy="49" r="2.2" fill="#C5D0DA"/>
+  <circle cx="48" cy="39" r="2" fill="#FFE04D"/>
+</g></svg>`,
+  tr1_crosswalk: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M10 58 L22 14 H42 L54 58 Z" fill="#5B6B7C" stroke="#3A4654" stroke-width="1.9"/>
+  <path d="M22 22 H42 M20 30 H44 M18 38 H46 M15 46 H49 M12 54 H52" stroke="#FFFFFF" stroke-width="4.4"/>
+</g></svg>`,
+  tr1_left: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="32" r="25" fill="#4BA3D3" stroke="#1F6690" stroke-width="2.4"/>
+  <path d="M40 18 L24 32 L40 46 V38 H46 V26 H40 Z" fill="#FFFFFF" stroke="#1F6690" stroke-width="1.8"/>
+</g></svg>`,
+  tr1_subway: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M14 10 H50 C54 10 56 13 56 17 V42 C56 46 53 48 49 48 H15 C11 48 8 46 8 42 V17 C8 13 10 10 14 10 Z" fill="#5B8DEF" stroke="#2F55A8" stroke-width="1.9"/>
+  <rect x="14" y="16" width="36" height="16" rx="4" fill="#DDEBFF" stroke="#2F55A8" stroke-width="1.4"/>
+  <circle cx="19" cy="39" r="3.4" fill="#FFE04D"/><circle cx="45" cy="39" r="3.4" fill="#FFE04D"/>
+  <path d="M8 48 H56 M14 52 L8 58 M50 52 L56 58 M24 56 H40" stroke="#3A4654" stroke-width="3"/>
+  <path d="M22 24 H42" stroke="#8FA2B3" stroke-width="2.4"/>
+</g></svg>`,
+  tr1_trafficlight: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="20" y="4" width="24" height="46" rx="8" fill="#3A4654" stroke="#1E262E" stroke-width="1.9"/>
+  <circle cx="32" cy="15" r="6" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.4"/>
+  <circle cx="32" cy="27" r="6" fill="#FFC93C" stroke="#C99A1E" stroke-width="1.4"/>
+  <circle cx="32" cy="39" r="6" fill="#58B368" stroke="#2C7A3E" stroke-width="1.4"/>
+  <path d="M32 50 V58 M22 58 H42" stroke="#5B6B7C" stroke-width="4.4"/>
+  <path d="M14 15 H17 M14 27 H17 M47 39 H50" stroke="#FFE04D" stroke-width="2.4"/>
+</g></svg>`,
+  tr1_right: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="32" r="25" fill="#4BA3D3" stroke="#1F6690" stroke-width="2.4"/>
+  <path d="M24 18 L40 32 L24 46 V38 H18 V26 H24 Z" fill="#FFFFFF" stroke="#1F6690" stroke-width="1.8"/>
+</g></svg>`,
+  tr1_taxi: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="20" y="8" width="24" height="9" rx="3" fill="#FFF7E6" stroke="#C99A1E" stroke-width="1.6"/>
+  <text x="32" y="15.4" text-anchor="middle" font-size="7" font-weight="900" fill="#3A2A1E" font-family="Arial, Helvetica, sans-serif">TAXI</text>
+  <path d="M8 34 L14 22 H50 L56 34 V46 H8 Z" fill="#FFC93C" stroke="#C99A1E" stroke-width="1.9"/>
+  <path d="M17 24 H47 L51 33 H13 Z" fill="#DDF2FC" stroke="#C99A1E" stroke-width="1.5"/>
+  <circle cx="19" cy="46" r="6" fill="#3A4654" stroke="#1E262E" stroke-width="1.6"/><circle cx="19" cy="46" r="2.2" fill="#C5D0DA"/>
+  <circle cx="45" cy="46" r="6" fill="#3A4654" stroke="#1E262E" stroke-width="1.6"/><circle cx="45" cy="46" r="2.2" fill="#C5D0DA"/>
+  <path d="M8 38 H56" stroke="#3A2A1E" stroke-width="2.4" opacity=".5" stroke-dasharray="4 4"/>
+</g></svg>`,
+  tr1_streetlamp: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M32 58 V22" stroke="#5B6B7C" stroke-width="4.4"/>
+  <path d="M24 58 H40" stroke="#3A4654" stroke-width="4.4"/>
+  <path d="M32 22 C32 12 44 10 48 16" fill="none" stroke="#5B6B7C" stroke-width="4"/>
+  <path d="M40 16 H56 L53 26 H43 Z" fill="#FFD34D" stroke="#C99A1E" stroke-width="1.9"/>
+  <path d="M46 27 L44 36 M50 27 L52 36 M48 28 V37" stroke="#FFE27A" stroke-width="2.6"/>
+  <circle cx="48" cy="21" r="3.6" fill="#FFFFFF" opacity=".9"/>
+</g></svg>`,
+  tr1_straight: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="32" r="25" fill="#58B368" stroke="#2C7A3E" stroke-width="2.4"/>
+  <path d="M32 16 L44 30 H37 V46 H27 V30 H20 Z" fill="#FFFFFF" stroke="#2C7A3E" stroke-width="1.8"/>
+</g></svg>`,
+  tr1_train: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="10" y="20" width="44" height="26" rx="6" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.9"/>
+  <rect x="14" y="14" width="12" height="10" rx="3" fill="#C98A4B" stroke="#8B5A2B" stroke-width="1.6"/>
+  <circle cx="20" cy="10" r="3.4" fill="#FFFFFF" opacity=".85"/><circle cx="27" cy="7" r="2.4" fill="#FFFFFF" opacity=".7"/>
+  <rect x="30" y="25" width="18" height="11" rx="3" fill="#DDF2FC" stroke="#9E2F22" stroke-width="1.4"/>
+  <circle cx="20" cy="48" r="6" fill="#3A4654" stroke="#1E262E" stroke-width="1.6"/><circle cx="44" cy="48" r="6" fill="#3A4654" stroke="#1E262E" stroke-width="1.6"/>
+  <path d="M6 56 H58 M16 52 L12 56 M48 52 L52 56" stroke="#8B5A2B" stroke-width="3"/>
+  <rect x="12" y="30" width="8" height="5" rx="2" fill="#FFE04D"/>
+</g></svg>`,
+  tr1_overpass: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="6" y="22" width="52" height="8" rx="3" fill="#9FB6CE" stroke="#5B6B7C" stroke-width="1.8"/>
+  <path d="M10 22 V13 H54 V22 M18 22 V13 M26 22 V13 M34 22 V13 M42 22 V13" fill="none" stroke="#5B6B7C" stroke-width="2.4"/>
+  <path d="M12 30 V58 M20 34 L20 44 L16 44 L16 54 L12 54" fill="none" stroke="#5B6B7C" stroke-width="3"/>
+  <path d="M52 30 V58 M44 34 L44 44 L48 44 L48 54 L52 54" fill="none" stroke="#5B6B7C" stroke-width="3"/>
+  <path d="M24 46 H40 V54 H24 Z" fill="#5B6B7C"/>
+  <path d="M27 50 H37" stroke="#FFFFFF" stroke-width="2.4" stroke-dasharray="4 3"/>
+</g></svg>`,
+  tr1_uturn: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="32" r="25" fill="#F2953A" stroke="#A55A10" stroke-width="2.4"/>
+  <path d="M40 46 V26 C40 19 24 19 24 26 V34" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+  <path d="M15 32 L24 47 L33 32 Z" fill="#FFFFFF"/>
+</g></svg>`,
+
+  // ---------- 🚌 교통·길찾기 2세트 ----------
+  tr2_bicycle: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="16" cy="44" r="11" fill="none" stroke="#3A4654" stroke-width="3.4"/>
+  <circle cx="48" cy="44" r="11" fill="none" stroke="#3A4654" stroke-width="3.4"/>
+  <path d="M16 44 L26 24 H40 L48 44 M26 24 L32 44 H16 M40 24 L32 44 M40 24 L44 16 H50" fill="none" stroke="#E85D4A" stroke-width="3.6"/>
+  <path d="M22 20 H30" stroke="#3A4654" stroke-width="4"/>
+</g></svg>`,
+  tr2_underpass: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M6 58 L6 20 C6 12 14 8 22 8 H38 C46 8 54 12 54 20 V58" fill="#9FB6CE" stroke="#5B6B7C" stroke-width="1.9"/>
+  <path d="M16 58 V24 C16 18 20 16 24 16 H36 C40 16 44 18 44 24 V58 Z" fill="#5B6B7C"/>
+  <path d="M30 24 V42 M30 42 L24 36 M30 42 L36 36" fill="none" stroke="#FFFFFF" stroke-width="3.6"/>
+  <path d="M12 16 H52" stroke="#5B6B7C" stroke-width="3"/>
+</g></svg>`,
+  tr2_exit: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="6" y="8" width="52" height="48" rx="8" fill="#3F9E62" stroke="#256B40" stroke-width="2"/>
+  <path d="M16 20 H34 V44 H16 Z" fill="#FFFFFF" opacity=".28"/>
+  <path d="M20 24 H30 V40 H20 Z" fill="#FFFFFF"/>
+  <path d="M30 32 H52 M52 32 L43 23 M52 32 L43 41" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+</g></svg>`,
+  tr2_airplane: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <g transform="rotate(-28 32 32)">
+    <path d="M32 4 C36 4 38 8 38 12 V24 L58 36 V42 L38 36 V48 L46 54 V58 L32 54 L18 58 V54 L26 48 V36 L6 42 V36 L26 24 V12 C26 8 28 4 32 4 Z" fill="#9AD3F0" stroke="#4789B8" stroke-width="1.9"/>
+    <circle cx="32" cy="18" r="2.6" fill="#FFFFFF"/>
+    <path d="M28 30 H36" stroke="#4789B8" stroke-width="3"/>
+  </g>
+</g></svg>`,
+  tr2_intersection: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="24" y="4" width="16" height="56" fill="#5B6B7C" stroke="#3A4654" stroke-width="1.6"/>
+  <rect x="4" y="24" width="56" height="16" fill="#5B6B7C" stroke="#3A4654" stroke-width="1.6"/>
+  <path d="M32 8 V22 M32 42 V56 M8 32 H22 M42 32 H56" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="5 4"/>
+  <rect x="26" y="26" width="12" height="12" fill="#5B6B7C"/>
+</g></svg>`,
+  tr2_entrance: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="6" y="8" width="52" height="48" rx="8" fill="#4B7BD3" stroke="#2A4E9E" stroke-width="2"/>
+  <path d="M30 20 H48 V44 H30 Z" fill="#FFFFFF" opacity=".28"/>
+  <path d="M34 24 H44 V40 H34 Z" fill="#FFFFFF"/>
+  <path d="M12 32 H34 M34 32 L25 23 M34 32 L25 41" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+</g></svg>`,
+  tr2_boat: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="18" y="20" width="26" height="18" rx="4" fill="#FFF7E6" stroke="#8B5A2B" stroke-width="1.7"/>
+  <rect x="23" y="24" width="8" height="7" rx="2" fill="#9AD3F0"/><rect x="33" y="24" width="8" height="7" rx="2" fill="#9AD3F0"/>
+  <path d="M14 16 H44 V20 H14 Z" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.5"/>
+  <path d="M6 42 H58 L50 56 H18 Z" fill="#C98A4B" stroke="#8B5A2B" stroke-width="1.9"/>
+  <path d="M6 56 C12 52 18 60 24 56 C30 52 36 60 42 56 C48 52 52 58 58 56" fill="none" stroke="#4BA3D3" stroke-width="3.4"/>
+</g></svg>`,
+  tr2_tunnel: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M4 58 V34 C4 16 18 6 32 6 C46 6 60 16 60 34 V58 Z" fill="#8FD69C" stroke="#3F8E5A" stroke-width="1.9"/>
+  <path d="M14 58 V38 C14 24 22 18 32 18 C42 18 50 24 50 38 V58 Z" fill="#3A4654"/>
+  <path d="M32 58 L32 30 M24 58 L27 30 M40 58 L37 30" stroke="#C5D0DA" stroke-width="2.2" opacity=".7"/>
+  <circle cx="32" cy="26" r="3" fill="#FFE04D"/>
+</g></svg>`,
+  tr2_stairs: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M6 58 H20 V48 H32 V38 H44 V28 H58 V16" fill="none" stroke="#5B6B7C" stroke-width="11"/>
+  <path d="M6 58 H20 V48 H32 V38 H44 V28 H58 V16" fill="none" stroke="#C5D0DA" stroke-width="6"/>
+  <path d="M10 44 H22 V34 H34 V24 H46 V14 H58" fill="none" stroke="#8FA2B3" stroke-width="2.4"/>
+  <path d="M52 20 L60 14 M60 14 H53 M60 14 V21" fill="none" stroke="#E85D4A" stroke-width="3.4"/>
+</g></svg>`,
+  tr2_motorcycle: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="14" cy="46" r="9" fill="none" stroke="#3A4654" stroke-width="4"/>
+  <circle cx="50" cy="46" r="9" fill="none" stroke="#3A4654" stroke-width="4"/>
+  <path d="M14 46 L24 30 H44 L50 46 M24 30 L30 20 H40 L44 30 M24 34 H44" fill="none" stroke="#E85D4A" stroke-width="4.4"/>
+  <path d="M42 18 H52" stroke="#3A4654" stroke-width="4"/>
+  <rect x="24" y="24" width="16" height="7" rx="3.5" fill="#3A4654"/>
+</g></svg>`,
+  tr2_sidewalk: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M4 58 V34 L26 26 H60 V58 Z" fill="#9FB6CE" stroke="#5B6B7C" stroke-width="1.8"/>
+  <path d="M26 26 H60 V58 H26 Z" fill="#E8C48E" stroke="#A56F2E" stroke-width="1.8"/>
+  <path d="M40 26 V58 M26 38 H60 M26 49 H60" stroke="#C99A5E" stroke-width="1.8"/>
+  <path d="M4 34 L26 26 V58 H4 Z" fill="#5B6B7C"/>
+  <path d="M4 46 H26" stroke="#FFFFFF" stroke-width="2.4" stroke-dasharray="5 4"/>
+  <circle cx="42" cy="18" r="6" fill="#3F8E5A"/><circle cx="48" cy="20" r="4.4" fill="#58B368"/>
+</g></svg>`,
+  tr2_across: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="4" y="26" width="56" height="12" fill="#5B6B7C" stroke="#3A4654" stroke-width="1.6"/>
+  <path d="M8 32 H56" stroke="#FFFFFF" stroke-width="2.6" stroke-dasharray="5 4"/>
+  <path d="M10 15 H44 M44 15 L36 9 M44 15 L36 21" fill="none" stroke="#4BA3D3" stroke-width="4"/>
+  <path d="M54 50 H20 M20 50 L28 44 M20 50 L28 56" fill="none" stroke="#F2953A" stroke-width="4"/>
+</g></svg>`,
+
+  // ---------- 🌈 감정·날씨 · 물건 12 (1세트) ----------
+  fe1_joy: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="34" r="22" fill="#FFD84A" stroke="#D9A021" stroke-width="1.9"/>
+  <path d="M21 30 C23 27 27 27 29 30 M35 30 C37 27 41 27 43 30" fill="none" stroke="#5A3A14" stroke-width="2.6"/>
+  <path d="M20 39 C24 49 40 49 44 39 Z" fill="#FFFFFF" stroke="#5A3A14" stroke-width="1.9"/>
+  <circle cx="16" cy="38" r="4" fill="#FF9FB0" opacity=".75"/><circle cx="48" cy="38" r="4" fill="#FF9FB0" opacity=".75"/>
+  <path d="M52 8 L53.5 13 L58 14.5 L53.5 16 L52 21 L50.5 16 L46 14.5 L50.5 13 Z" fill="#FFE04D" stroke="#D9A021" stroke-width="1.2"/>
+  <path d="M10 12 L11 15 L14 16 L11 17 L10 20 L9 17 L6 16 L9 15 Z" fill="#FFE04D" stroke="#D9A021" stroke-width="1.1"/>
+</g></svg>`,
+  fe1_smile: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="32" r="22" fill="#FFD84A" stroke="#D9A021" stroke-width="1.9"/>
+  <path d="M22 28 C24 24 28 24 30 27 M34 27 C36 24 40 24 42 28" fill="none" stroke="#5A3A14" stroke-width="2.6"/>
+  <path d="M20 36 C24 47 40 47 44 36" fill="none" stroke="#5A3A14" stroke-width="2.8"/>
+  <circle cx="19" cy="36" r="3.6" fill="#FF9FB0" opacity=".7"/><circle cx="45" cy="36" r="3.6" fill="#FF9FB0" opacity=".7"/>
+</g></svg>`,
+  fe1_spring: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M32 54 V36" stroke="#3F8E5A" stroke-width="3.6"/>
+  <path d="M32 46 C24 42 18 44 16 48 C22 50 28 50 32 46 Z" fill="#8FD69C" stroke="#3F8E5A" stroke-width="1.5"/>
+  <circle cx="32" cy="14" r="8" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.6"/>
+  <circle cx="22" cy="21" r="8" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.6"/>
+  <circle cx="42" cy="21" r="8" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.6"/>
+  <circle cx="25" cy="32" r="8" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.6"/>
+  <circle cx="39" cy="32" r="8" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.6"/>
+  <circle cx="32" cy="25" r="6" fill="#FFE04D" stroke="#C99A1E" stroke-width="1.5"/>
+</g></svg>`,
+  fe1_sadness: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="32" r="22" fill="#9AD3F0" stroke="#4789B8" stroke-width="1.9"/>
+  <path d="M21 31 C23 28 27 28 29 31 M35 31 C37 28 41 28 43 31" fill="none" stroke="#1E4A6B" stroke-width="2.6"/>
+  <path d="M23 45 C27 38 37 38 41 45" fill="none" stroke="#1E4A6B" stroke-width="2.8"/>
+  <path d="M23 15 C21 20 21 22 23 24 C25 22 25 20 23 15 Z" fill="#4BA3D3" stroke="#1F6690" stroke-width="1.2"/>
+  <path d="M45 22 C43.4 26 43.4 27.6 45 29.2 C46.6 27.6 46.6 26 45 22 Z" fill="#4BA3D3" stroke="#1F6690" stroke-width="1.2"/>
+</g></svg>`,
+  fe1_tears: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M22 12 C12 26 10 34 14 40 C18 46 28 46 31 39 C34 32 30 24 22 12 Z" fill="#7FC8EA" stroke="#3E78AE" stroke-width="1.9"/>
+  <path d="M16 32 C15 36 17 39 20 40" fill="none" stroke="#FFFFFF" stroke-width="2.6"/>
+  <path d="M44 22 C36 33 35 40 38 44 C41 48 50 48 52 43 C54 38 50 32 44 22 Z" fill="#A6DBF5" stroke="#3E78AE" stroke-width="1.9"/>
+  <path d="M42 39 C42 42 44 44 46 44" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+</g></svg>`,
+  fe1_summer: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="32" r="16" fill="#FFD84A" stroke="#D9A021" stroke-width="1.9"/>
+  <path d="M32 4 V11 M32 53 V60 M4 32 H11 M53 32 H60 M12 12 L17 17 M47 47 L52 52 M52 12 L47 17 M17 47 L12 52" stroke="#F2953A" stroke-width="3.2"/>
+  <path d="M15 27 H28 V33 H15 Z M36 27 H49 V33 H36 Z M28 29 H36" fill="#3A4654" stroke="#1E262E" stroke-width="1.4"/>
+  <path d="M25 42 C29 46 36 46 40 42" fill="none" stroke="#5A3A14" stroke-width="2.4"/>
+</g></svg>`,
+  fe1_worry: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="32" r="22" fill="#FFC98A" stroke="#C98A3C" stroke-width="1.9"/>
+  <path d="M20 26 C23 24 27 25 29 27 M35 27 C37 25 41 24 44 26" fill="none" stroke="#5A3A14" stroke-width="2.4"/>
+  <path d="M22 44 C26 40 30 46 34 42 C37 40 40 43 42 44" fill="none" stroke="#5A3A14" stroke-width="2.8"/>
+  <path d="M52 14 C48 20 46 24 48 27 C50 29 54 28 54 25 C54 22 52 18 52 14 Z" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.3"/>
+  <path d="M16 52 C14 48 18 46 21 49" fill="none" stroke="#C98A3C" stroke-width="2"/>
+</g></svg>`,
+  fe1_laughter: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="32" r="22" fill="#FFD84A" stroke="#D9A021" stroke-width="1.9"/>
+  <path d="M20 27 C22 23 27 23 29 27 M35 27 C37 23 42 23 44 27" fill="none" stroke="#5A3A14" stroke-width="2.8"/>
+  <path d="M20 36 C24 49 40 49 44 36 Z" fill="#FFFFFF" stroke="#5A3A14" stroke-width="1.9"/>
+  <path d="M26 44 C29 41 35 41 38 44" fill="none" stroke="#E85D4A" stroke-width="2.4"/>
+  <path d="M12 14 L15 18 M52 14 L49 18 M8 32 H12 M56 32 H52" stroke="#E8A23C" stroke-width="2.6"/>
+</g></svg>`,
+  fe1_autumn: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M32 8 C30 16 20 14 16 22 C22 23 24 26 24 30 C30 28 32 32 32 38 C32 32 34 28 40 30 C40 26 42 23 48 22 C44 14 34 16 32 8 Z" fill="#F2953A" stroke="#A55A10" stroke-width="1.9"/>
+  <path d="M32 22 V34 M26 26 L32 30 M38 26 L32 30" fill="none" stroke="#A55A10" stroke-width="1.6"/>
+  <path d="M32 38 C32 46 30 52 26 58" fill="none" stroke="#8B5A2B" stroke-width="3.2"/>
+  <path d="M32 8 L32 2" stroke="#8B5A2B" stroke-width="3"/>
+</g></svg>`,
+  fe1_surprise: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="36" r="21" fill="#FFE08A" stroke="#C99A1E" stroke-width="1.9"/>
+  <path d="M20 30 C22 25 27 25 29 30 M35 30 C37 25 42 25 44 30" fill="none" stroke="#5A3A14" stroke-width="2.6"/>
+  <ellipse cx="32" cy="46" rx="7" ry="6" fill="#7A3A1E" stroke="#5A3A14" stroke-width="1.6"/>
+  <path d="M32 6 V14 M12 12 L18 18 M52 12 L46 18" stroke="#E85D4A" stroke-width="3.4"/>
+</g></svg>`,
+  fe1_sigh: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M8 34 C8 26 16 22 22 24 C24 16 38 14 42 24 C50 22 56 28 54 36 C52 42 46 44 42 42 H18 C12 42 8 40 8 34 Z" fill="#C5D6E3" stroke="#6B879B" stroke-width="1.9"/>
+  <path d="M16 30 C20 27 26 27 30 30 M36 30 C39 28 43 27 46 30" fill="none" stroke="#4A6274" stroke-width="2.2"/>
+  <path d="M22 38 C26 36 30 40 34 37" fill="none" stroke="#4A6274" stroke-width="2.2"/>
+  <path d="M58 32 C60 29 60 24 57 20 M58 40 C62 37 62 31 59 27" fill="none" stroke="#9AD3F0" stroke-width="2.6"/>
+  <path d="M6 51 C10 48 14 52 18 49 C22 46 26 51 30 48 C34 46 38 51 42 49" fill="none" stroke="#B5C6D4" stroke-width="2.4"/>
+</g></svg>`,
+  fe1_winter: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="20" r="11" fill="#FFFFFF" stroke="#8FB2CC" stroke-width="1.9"/>
+  <circle cx="32" cy="42" r="15" fill="#FFFFFF" stroke="#8FB2CC" stroke-width="1.9"/>
+  <circle cx="28" cy="18" r="1.8" fill="#3A4654"/><circle cx="36" cy="18" r="1.8" fill="#3A4654"/>
+  <path d="M32 21 L35 23 L32 25 Z" fill="#F2953A"/>
+  <path d="M22 26 H42 L40 31 H24 Z" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.5"/>
+  <path d="M29 31 L28 40 M36 31 L37 40" stroke="#E85D4A" stroke-width="4"/>
+  <circle cx="32" cy="40" r="2" fill="#3A4654"/><circle cx="32" cy="46" r="2" fill="#3A4654"/>
+  <path d="M6 14 H12 M8 11 V17 M54 16 H60 M57 13 V19 M52 48 H57 M54.5 45.5 V50.5" stroke="#7FB8E8" stroke-width="2.2"/>
+</g></svg>`,
+
+  // ---------- 🌈 감정·날씨 2세트 ----------
+  fe2_shyness: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="34" cy="32" r="21" fill="#FFD1A6" stroke="#C98A5B" stroke-width="1.9"/>
+  <path d="M24 30 C26 28 29 28 31 30 M38 30 C40 28 43 28 45 30" fill="none" stroke="#7A4A2B" stroke-width="2.4"/>
+  <circle cx="23" cy="37" r="5" fill="#FF9FB0" opacity=".8"/><circle cx="45" cy="37" r="5" fill="#FF9FB0" opacity=".8"/>
+  <path d="M30 41 C32 43 36 43 38 41" fill="none" stroke="#7A4A2B" stroke-width="2.2"/>
+  <path d="M8 34 C4 30 4 24 8 20 M12 36 C8 32 8 26 12 22" fill="none" stroke="#C98A5B" stroke-width="2.4"/>
+</g></svg>`,
+  fe2_greeting: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M20 30 C18 22 21 14 24 12 C27 10 29 14 29 20 L29 30 C29 20 32 12 35 12 C38 12 39 18 38 24 C42 16 47 14 49 17 C51 20 47 26 45 30 C50 26 55 26 56 30 C57 34 50 42 44 46 C38 50 28 50 24 44 Z" fill="#FFD1A6" stroke="#C98A5B" stroke-width="1.9"/>
+  <path d="M6 22 C4 28 4 36 8 42 M12 24 C10 29 10 35 13 40" fill="none" stroke="#4BA3D3" stroke-width="3"/>
+</g></svg>`,
+  fe2_rain: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M10 30 C10 20 20 16 26 20 C28 10 46 8 50 22 C56 20 60 26 58 32 C56 38 50 38 46 36 H18 C12 36 10 34 10 30 Z" fill="#C5D6E3" stroke="#6B879B" stroke-width="1.9"/>
+  <path d="M18 44 L15 54 M30 44 L27 56 M42 44 L39 54 M52 42 L50 50" stroke="#4BA3D3" stroke-width="3.6"/>
+  <path d="M14 58 C17 55 20 60 23 58" fill="none" stroke="#9AD3F0" stroke-width="2.4"/>
+</g></svg>`,
+  fe2_tiredness: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="28" cy="36" r="20" fill="#C9D6F2" stroke="#6B7FA8" stroke-width="1.9"/>
+  <path d="M18 34 C20 37 24 37 26 34 M31 34 C33 37 37 37 39 34" fill="none" stroke="#3A4A6B" stroke-width="2.4"/>
+  <ellipse cx="28" cy="45" rx="4" ry="2.6" fill="#6B7FA8"/>
+  <path d="M44 12 H52 L44 20 H52 M46 24 H56 L46 34 H56" fill="none" stroke="#4BA3D3" stroke-width="3"/>
+</g></svg>`,
+  fe2_handshake: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M4 22 L16 18 L28 28 L24 38 L12 34 L4 36 Z" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.8"/>
+  <path d="M60 22 L48 18 L36 28 L40 38 L52 34 L60 36 Z" fill="#8FD69C" stroke="#3F8E5A" stroke-width="1.8"/>
+  <path d="M24 28 C26 24 31 23 34 26 L44 34 C47 36 46 41 42 41 L34 41 C29 44 24 42 22 38 Z" fill="#FFD1A6" stroke="#C98A5B" stroke-width="1.8"/>
+  <path d="M34 33 L40 37 M30 36 L37 40 M27 39 L32 41" fill="none" stroke="#C98A5B" stroke-width="1.6"/>
+</g></svg>`,
+  fe2_snow: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M32 6 V58 M10 19 L54 45 M54 19 L10 45" stroke="#7FC8EA" stroke-width="4"/>
+  <path d="M26 12 L32 6 L38 12 M26 52 L32 58 L38 52 M13 24 L10 19 L16 16 M50 48 L54 45 L48 42 M48 16 L54 19 L50 24 M16 42 L10 45 L13 48" fill="none" stroke="#7FC8EA" stroke-width="3.4"/>
+  <circle cx="32" cy="32" r="4" fill="#FFFFFF" stroke="#4BA3D3" stroke-width="1.6"/>
+</g></svg>`,
+  fe2_excitement: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="32" cy="34" r="20" fill="#FFD84A" stroke="#D9A021" stroke-width="1.9"/>
+  <path d="M21 31 L24 26 L27 31 M37 31 L40 26 L43 31" fill="none" stroke="#5A3A14" stroke-width="2.4"/>
+  <path d="M22 39 C26 48 38 48 42 39 Z" fill="#FFFFFF" stroke="#5A3A14" stroke-width="1.8"/>
+  <path d="M10 10 L13 13 M54 10 L51 13 M32 4 V8" stroke="#E85D4A" stroke-width="3"/>
+  <path d="M12 50 C10 48 10 45 13 44 C13 41 18 41 18 44 C21 45 21 48 19 50 Z" fill="#FF9FB0"/>
+  <path d="M50 52 C48 50 48 47 51 46 C51 43 56 43 56 46 C59 47 59 50 57 52 Z" fill="#FF9FB0"/>
+</g></svg>`,
+  fe2_hug: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M32 54 C14 42 8 32 8 24 C8 16 15 11 22 11 C26 11 30 13 32 17 C34 13 38 11 42 11 C49 11 56 16 56 24 C56 32 50 42 32 54 Z" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.9"/>
+  <path d="M6 30 C14 24 22 26 26 32 M58 30 C50 24 42 26 38 32" fill="none" stroke="#FFD1A6" stroke-width="6"/>
+  <path d="M6 30 C14 24 22 26 26 32 M58 30 C50 24 42 26 38 32" fill="none" stroke="#C98A5B" stroke-width="1.6"/>
+  <path d="M24 22 C26 19 30 19 32 22" fill="none" stroke="#FFFFFF" stroke-width="2.4"/>
+</g></svg>`,
+  fe2_wind: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M6 22 H38 C46 22 46 12 39 12 C35 12 33 15 34 18 M6 34 H50 C58 34 58 46 49 46 C45 46 42 43 43 39 M10 46 H28 C34 46 34 54 29 54" fill="none" stroke="#7FB8E8" stroke-width="3.8"/>
+  <path d="M44 24 C48 20 54 22 56 26 C52 28 46 28 44 24 Z" fill="#8FD69C" stroke="#3F8E5A" stroke-width="1.5"/>
+</g></svg>`,
+  fe2_fear: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M32 4 C44 4 54 14 54 30 C54 46 44 58 32 58 C20 58 10 46 10 30 C10 14 20 4 32 4 Z" fill="#B5C6F0" stroke="#5B6BA8" stroke-width="1.9"/>
+  <ellipse cx="23" cy="28" rx="5" ry="6.4" fill="#FFFFFF" stroke="#3A4A6B" stroke-width="1.6"/><circle cx="23" cy="29" r="2" fill="#3A4A6B"/>
+  <ellipse cx="41" cy="28" rx="5" ry="6.4" fill="#FFFFFF" stroke="#3A4A6B" stroke-width="1.6"/><circle cx="41" cy="29" r="2" fill="#3A4A6B"/>
+  <path d="M20 45 L24 41 L28 45 L32 41 L36 45 L40 41 L44 45" fill="none" stroke="#3A4A6B" stroke-width="2.4"/>
+</g></svg>`,
+  fe2_applause: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M24 52 L12 30 C10 26 14 23 17 26 L24 34 L20 16 C19 12 24 11 25 15 L29 30 L28 12 C28 8 33 8 33 12 L34 30 L38 16 C39 12 44 13 43 18 L40 36 L46 36 C51 36 52 42 47 46 L38 54 C33 58 27 57 24 52 Z" fill="#FFD1A6" stroke="#C98A5B" stroke-width="1.9"/>
+  <path d="M8 14 L11 18 M54 14 L51 18 M10 44 L14 42 M54 44 L50 42" stroke="#FFC93C" stroke-width="2.6"/>
+  <path d="M32 2 L32 6 M26 4 L28 7 M38 4 L36 7" stroke="#E85D4A" stroke-width="2.4"/>
+</g></svg>`,
+  fe2_cloud: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M10 38 C6 30 12 22 20 24 C22 12 40 10 44 22 C52 18 60 24 58 32 C60 38 54 44 46 42 H16 C12 42 10 40 10 38 Z" fill="#FFFFFF" stroke="#8FB2CC" stroke-width="1.9"/>
+  <path d="M22 32 C24 28 30 28 32 32 C34 28 40 28 42 32" fill="none" stroke="#C5D6E3" stroke-width="2.4"/>
+  <path d="M16 52 H22 M30 52 H44 M50 52 H54" stroke="#9AD3F0" stroke-width="3"/>
+</g></svg>`,
+
+  // ---------- ⏰ 동사 시제 7~10세트 · 새 동사 16 ----------
+  v_getup: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="28" cy="38" r="18" fill="#FFD84A" stroke="#D9A021" stroke-width="2"/>
+  <path d="M28 38 V28 M28 38 L36 42" stroke="#5A3A14" stroke-width="2.8"/>
+  <path d="M14 16 L20 22 M42 16 L36 22" fill="none" stroke="#D9A021" stroke-width="3.6"/>
+  <path d="M52 46 V14 M52 14 L44 22 M52 14 L60 22" fill="none" stroke="#E85D4A" stroke-width="4"/>
+</g></svg>`,
+  v_brush: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M14 14 C14 10 20 8 26 10 C30 8 40 8 44 12 C46 18 44 28 40 32 C38 36 38 44 38 52 H16 C16 44 16 36 14 30 C12 26 10 20 14 14 Z" fill="#FFFFFF" stroke="#8FA2B3" stroke-width="1.9"/>
+  <path d="M24 44 V52 M32 44 V52" stroke="#C5D0DA" stroke-width="2"/>
+  <g transform="rotate(-35 44 40)">
+    <rect x="38" y="22" width="12" height="34" rx="4" fill="#4BA3D3" stroke="#1F6690" stroke-width="1.7"/>
+    <path d="M40 18 H48 V24 H40 Z" fill="#8FD69C" stroke="#3F8E5A" stroke-width="1.4"/>
+    <path d="M42 10 V18 M46 8 V18" stroke="#FFFFFF" stroke-width="3"/>
+  </g>
+</g></svg>`,
+  v_wear: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M32 14 V8 C32 4 37 4 38 7" fill="none" stroke="#8B5A2B" stroke-width="3.2"/>
+  <path d="M18 14 L32 20 L46 14 L60 24 L54 34 L48 30 V56 H16 V30 L10 34 L4 24 Z" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.9"/>
+  <path d="M26 18 C28 24 36 24 38 18" fill="none" stroke="#3E78AE" stroke-width="1.8"/>
+  <circle cx="32" cy="38" r="6" fill="#FFD34D" stroke="#C99A1E" stroke-width="1.4"/>
+</g></svg>`,
+  v_takeoff: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M10 20 H24 V40 L46 44 C50 45 52 48 50 52 H10 Z" fill="#C98A4B" stroke="#8B5A2B" stroke-width="1.9"/>
+  <path d="M10 46 H50" stroke="#8B5A2B" stroke-width="2.2"/>
+  <path d="M18 26 H24 M18 32 H24" stroke="#FFF0D4" stroke-width="2.2"/>
+  <path d="M40 16 H58 M58 16 L50 8 M58 16 L50 24" fill="none" stroke="#E85D4A" stroke-width="4"/>
+</g></svg>`,
+  v_tidy: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="12" y="30" width="40" height="24" rx="5" fill="#FFC96B" stroke="#C98A1E" stroke-width="1.9"/>
+  <path d="M12 38 H52" stroke="#C98A1E" stroke-width="1.8"/>
+  <circle cx="20" cy="20" r="6" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.6"/>
+  <rect x="34" y="14" width="12" height="12" rx="3" fill="#FF9FB0" stroke="#C9607A" stroke-width="1.6" transform="rotate(12 40 20)"/>
+  <path d="M32 4 V26 M32 26 L25 19 M32 26 L39 19" fill="none" stroke="#3F8E5A" stroke-width="3.8"/>
+</g></svg>`,
+  v_wipe: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="8" y="42" width="48" height="8" rx="4" fill="#E8C48E" stroke="#A56F2E" stroke-width="1.8"/>
+  <path d="M20 22 C24 14 42 14 46 22 L48 40 H18 Z" fill="#FFD34D" stroke="#C9961F" stroke-width="1.9"/>
+  <path d="M26 24 C30 20 36 20 40 24" fill="none" stroke="#FFF0A8" stroke-width="2.4"/>
+  <path d="M6 24 L14 28 M50 26 L58 22 M10 34 L16 36" stroke="#7FB8E8" stroke-width="2.6"/>
+  <path d="M48 8 L50 12 L54 14 L50 16 L48 20 L46 16 L42 14 L46 12 Z" fill="#FFE04D" stroke="#D9A021" stroke-width="1.2"/>
+</g></svg>`,
+  v_laundry: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="10" y="6" width="44" height="52" rx="7" fill="#FFFFFF" stroke="#8FA2B3" stroke-width="1.9"/>
+  <rect x="14" y="10" width="36" height="9" rx="3" fill="#EAF1F7" stroke="#C5D0DA" stroke-width="1.4"/>
+  <circle cx="40" cy="14.5" r="2.4" fill="#58B368"/><circle cx="20" cy="14.5" r="2.4" fill="#4BA3D3"/>
+  <circle cx="32" cy="36" r="15" fill="#BFE3F8" stroke="#4BA3D3" stroke-width="2"/>
+  <path d="M20 38 C24 32 30 42 34 36 C38 30 42 38 44 36" fill="none" stroke="#4BA3D3" stroke-width="2.6"/>
+  <circle cx="26" cy="28" r="3.4" fill="#FFFFFF" stroke="#7FB8E8" stroke-width="1.4"/><circle cx="37" cy="26" r="2.6" fill="#FFFFFF" stroke="#7FB8E8" stroke-width="1.4"/>
+</g></svg>`,
+  v_dishes: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="30" cy="34" r="20" fill="#FFFFFF" stroke="#8FA2B3" stroke-width="1.9"/>
+  <circle cx="30" cy="34" r="13" fill="#F2F9FF" stroke="#C5D0DA" stroke-width="1.6"/>
+  <path d="M20 32 C24 26 36 26 40 32" fill="none" stroke="#C5D0DA" stroke-width="2"/>
+  <path d="M48 40 H58 L56 56 H46 Z" fill="#FFD34D" stroke="#C9961F" stroke-width="1.6"/>
+  <circle cx="48" cy="14" r="4.4" fill="#DDF2FC" stroke="#4BA3D3" stroke-width="1.5"/>
+  <circle cx="38" cy="10" r="3" fill="#DDF2FC" stroke="#4BA3D3" stroke-width="1.4"/>
+  <circle cx="57" cy="22" r="2.6" fill="#DDF2FC" stroke="#4BA3D3" stroke-width="1.4"/>
+</g></svg>`,
+  v_send: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M6 30 L58 8 L42 56 L30 38 Z" fill="#7FB8E8" stroke="#3E78AE" stroke-width="1.9"/>
+  <path d="M30 38 L58 8" fill="none" stroke="#3E78AE" stroke-width="1.7"/>
+  <path d="M30 38 L28 50 L36 44" fill="#BFE3F8" stroke="#3E78AE" stroke-width="1.6"/>
+  <path d="M4 46 H16 M8 54 H20 M2 38 H10" stroke="#9AD3F0" stroke-width="2.6"/>
+</g></svg>`,
+  v_receive: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="10" y="36" width="44" height="20" rx="5" fill="#FFC96B" stroke="#C98A1E" stroke-width="1.9"/>
+  <rect x="14" y="6" width="36" height="22" rx="4" fill="#FFFFFF" stroke="#8FA2B3" stroke-width="1.8"/>
+  <path d="M14 8 L32 19 L50 8" fill="none" stroke="#8FA2B3" stroke-width="1.7"/>
+  <path d="M32 26 V46 M32 46 L25 39 M32 46 L39 39" fill="none" stroke="#3F8E5A" stroke-width="3.8"/>
+</g></svg>`,
+  v_take: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="6" y="18" width="52" height="36" rx="7" fill="#4D5566" stroke="#2C3340" stroke-width="1.9"/>
+  <path d="M22 18 L26 10 H38 L42 18 Z" fill="#4D5566" stroke="#2C3340" stroke-width="1.8"/>
+  <circle cx="32" cy="36" r="12" fill="#DDF2FC" stroke="#1F6690" stroke-width="2"/>
+  <circle cx="32" cy="36" r="6" fill="#4BA3D3" stroke="#1F6690" stroke-width="1.6"/>
+  <circle cx="29" cy="33" r="2" fill="#FFFFFF"/>
+  <circle cx="48" cy="24" r="2.6" fill="#FFE04D"/>
+</g></svg>`,
+  v_press: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="16" y="38" width="32" height="14" rx="7" fill="#E85D4A" stroke="#9E2F22" stroke-width="1.9"/>
+  <ellipse cx="32" cy="38" rx="16" ry="6" fill="#FF9F8A" stroke="#9E2F22" stroke-width="1.7"/>
+  <path d="M30 8 C25 8 23 12 23 18 V30 C23 34 26 36 30 36 H36 C40 36 43 34 43 30 V16 C43 11 39 8 35 8 Z" fill="#FFD1A6" stroke="#C98A5B" stroke-width="1.9"/>
+  <path d="M30 20 H42 M29 26 H43" stroke="#C98A5B" stroke-width="1.7"/>
+  <path d="M8 32 L14 34 M50 32 L56 34 M8 44 L14 42 M50 44 L56 42" stroke="#FFC93C" stroke-width="2.4"/>
+</g></svg>`,
+  v_wait: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="16" y="6" width="32" height="5" rx="2.5" fill="#C98A4B" stroke="#8B5A2B" stroke-width="1.5"/>
+  <rect x="16" y="53" width="32" height="5" rx="2.5" fill="#C98A4B" stroke="#8B5A2B" stroke-width="1.5"/>
+  <path d="M20 11 V20 L32 32 L44 20 V11 Z" fill="#DDF2FC" stroke="#4BA3D3" stroke-width="1.8"/>
+  <path d="M20 53 V44 L32 32 L44 44 V53 Z" fill="#FFE04D" stroke="#C99A1E" stroke-width="1.8"/>
+  <path d="M22 48 C26 44 30 46 32 44 C34 46 38 44 42 48 Z" fill="#E8B84A"/>
+  <path d="M32 32 V40" stroke="#E8B84A" stroke-width="2.2"/>
+</g></svg>`,
+  v_ride: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="16" cy="44" r="11" fill="none" stroke="#3A4654" stroke-width="3.4"/>
+  <circle cx="48" cy="44" r="11" fill="none" stroke="#3A4654" stroke-width="3.4"/>
+  <path d="M16 44 L26 24 H40 L48 44 M26 24 L32 44 H16 M40 24 L32 44 M40 24 L44 16 H50" fill="none" stroke="#3F8E5A" stroke-width="3.6"/>
+  <path d="M22 20 H30" stroke="#3A4654" stroke-width="4"/>
+</g></svg>`,
+  v_getoff: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <rect x="8" y="8" width="30" height="48" rx="5" fill="#4BA3D3" stroke="#1F6690" stroke-width="1.9"/>
+  <rect x="13" y="14" width="20" height="30" rx="3" fill="#DDF2FC" stroke="#1F6690" stroke-width="1.5"/>
+  <path d="M13 24 H33 M23 14 V44" stroke="#1F6690" stroke-width="1.6"/>
+  <path d="M38 32 H58 M58 32 L50 24 M58 32 L50 40" fill="none" stroke="#E85D4A" stroke-width="4"/>
+  <path d="M12 52 H56" stroke="#3A4654" stroke-width="3.4"/>
+</g></svg>`,
+  v_exercise: `<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+  <g transform="rotate(-25 32 32)">
+    <rect x="24" y="27" width="16" height="10" rx="3" fill="#8FA2B3" stroke="#5B6B7C" stroke-width="1.7"/>
+    <rect x="12" y="18" width="10" height="28" rx="4" fill="#3A4654" stroke="#1E262E" stroke-width="1.7"/>
+    <rect x="42" y="18" width="10" height="28" rx="4" fill="#3A4654" stroke="#1E262E" stroke-width="1.7"/>
+    <rect x="5" y="22" width="7" height="20" rx="3" fill="#5B6B7C" stroke="#1E262E" stroke-width="1.5"/>
+    <rect x="52" y="22" width="7" height="20" rx="3" fill="#5B6B7C" stroke="#1E262E" stroke-width="1.5"/>
+  </g>
+  <path d="M8 52 L14 56 M50 8 L56 12" stroke="#FFC93C" stroke-width="2.8"/>
+</g></svg>`,
   spark: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 C17.5 10 20 13 30 16 C20 19 17.5 22 16 30 C14.5 22 12 19 2 16 C12 13 14.5 10 16 2 Z" fill="#FFC93C" stroke="#E2A60E" stroke-width="1.4"/></svg>`,
 };
