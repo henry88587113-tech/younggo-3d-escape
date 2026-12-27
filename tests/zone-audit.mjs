@@ -88,7 +88,7 @@ for (const g of Object.keys(GAMES)) check('③ 게임 첫 안내 game.' + g, !!H
 for (const sp of Object.keys(SPACES)) check('③ 공간 첫 안내 space.' + sp, !!HOWTO['space.' + sp] && HOWTO['space.' + sp].steps.length === 3, sp);
 check('③ 방탈출 공간 첫 안내 space.escape', !!HOWTO['space.escape'] && HOWTO['space.escape'].steps.length === 3);
 const howtoKeys = Object.keys(HOWTO);
-check('③ HOWTO 19개 (공간 6 + 게임 13)', howtoKeys.length === 19, howtoKeys.length);
+check('③ HOWTO 20개 (공간 6 + 게임 13 + 싹 정리 1)', howtoKeys.length === 20, howtoKeys.length);
 let hBad = [];
 for (const [k, h] of Object.entries(HOWTO)) {
   if (!Array.isArray(h.title) || h.title.length !== 7 || h.title.some((s) => !String(s || '').trim())) hBad.push(k + ':title');
@@ -110,12 +110,12 @@ const appSrc = read('js/app.js');
 for (const r of ['studio', 'classroom', 'arcade', 'gallery', 'talk']) check('④ app.js 라우트 #/' + r, appSrc.includes('(studio|classroom|arcade|gallery|talk)') && appSrc.includes('mountZone'));
 check('④ app.js 라우트 #/escape', /\\\/escape/.test(appSrc) && appSrc.includes("route.name === 'escape'") && appSrc.includes('mountEscape'));
 const sw = read('sw.js');
-check('④ sw.js VERSION younggo3d-v36-2026-12-26-zones1', sw.includes("'younggo3d-v36-2026-12-26-zones1'") && sw.includes("const V = '20261226-zones1'"));
+check('④ sw.js VERSION younggo3d-v37-2026-12-27-tidy1', sw.includes("'younggo3d-v37-2026-12-27-tidy1'") && sw.includes("const V = '20261227-tidy1'"));
 for (const f of ['screens/zone.js', 'screens/escape.js', 'three/zone-rooms.js', 'three/escape.js', 'core/zone-stage.js', 'core/zone-games.js', 'core/howto-card.js', 'data/zone-data.js', 'data/zone-i18n.js', 'data/escape-data.js', 'data/zone-bank.json', 'data/escape-bank.json', 'assets/studio-hero.svg', 'assets/escape-hero.svg', 'assets/zone-iw-12.svg']) {
   check('④ sw.js CORE 에 ' + f, sw.includes(f));
 }
 const html = read('index.html');
-check('④ index.html style/app zones1', html.includes('style.css?v=20261226-zones1') && html.includes('app.js?v=20261226-zones1'));
+check('④ index.html style/app zones1', html.includes('style.css?v=20261227-tidy1') && html.includes('app.js?v=20261227-tidy1'));
 check('④ 홈: 새 게임 공간 5곳 섹션', read('js/screens/home.js').includes('new-zones-section') && read('js/screens/home.js').includes('p.newZone'));
 check('④ #/more: 새 공간 목록', read('js/screens/more.js').includes('more-new-zones'));
 const placesSrc = read('js/data/places.js');

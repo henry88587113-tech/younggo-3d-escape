@@ -9,6 +9,7 @@ import * as store from '../core/store.js';
 import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261226-zones1';
 import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261226-zones1';
 import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261226-zones1';
+import { TIDY_CONF, TIDY_TOTAL_SETS } from '../data/tidy-data.js?v=20261227-tidy1';
 
 export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('yg3d_level') === 'inter' ? 'inter' : 'beginner';
@@ -48,6 +49,22 @@ export function mountHome(root, { rerender }) {
     </section>
 
     ${wadizBannerHtml({ testid: 'wadiz-banner-home', cls: 'wadiz-home' })}
+
+    <section class="verb-entry td-entry" data-testid="tidy-entry-section">
+      <div class="verb-entry-glow" aria-hidden="true"></div>
+      <span class="verb-entry-emoji td-entry-emoji" aria-hidden="true">🧹</span>
+      <div class="verb-entry-text">
+        <span class="verb-entry-badge" data-testid="tidy-new-badge">${esc(t('home.tidyBadge'))}</span>
+        <h2>${esc(t('home.tidyTitle'))}</h2>
+        <p>${esc(t('home.tidyDesc'))}</p>
+        <div class="verb-entry-meta">
+          <span class="verb-entry-flow" aria-hidden="true">🍳 → 🏪 → 🧳 → ⏰</span>
+          <span>${esc(t('home.tidyMeta'))}</span>
+          <span id="home-tidy-progress" data-testid="tidy-home-progress"></span>
+        </div>
+      </div>
+      <a class="btn btn-gold btn-big verb-entry-cta td-entry-cta" id="home-tidy" href="#/tidy" data-testid="tidy-entry-btn">${esc(t('home.tidyCta'))}</a>
+    </section>
 
     <section class="section new-zones" data-testid="new-zones-section">
       <div class="sec-head">
@@ -279,6 +296,14 @@ export function mountHome(root, { rerender }) {
       if (st > 0) sel.textContent = t('vb.streakN', { n: st });
       else if (sh.conversations > 0) sel.textContent = `💬 ${sh.conversations}`;
     }
+  } catch (_) {}
+
+  // 🧹 싹 정리 단어 퍼즐 — 완료한 세트가 있으면 홈 입구 카드에 🏆 배지
+  try {
+    const tdDone = JSON.parse(localStorage.getItem(TIDY_CONF.progressKey) || '{}') || {};
+    const n = Object.keys(tdDone).filter((k) => tdDone[k]).length;
+    const tdp = root.querySelector('#home-tidy-progress');
+    if (tdp && n > 0) tdp.textContent = t('home.tidyDone', { n: Math.min(n, TIDY_TOTAL_SETS) });
   } catch (_) {}
 
   root.querySelector('#home-start').addEventListener('click', () => startDemo(level));

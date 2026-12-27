@@ -1,29 +1,31 @@
-// 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/verbs)
-import { mountHome } from './screens/home.js?v=20261226-zones1';
-import { mountMore } from './screens/more.js?v=20261226-zones1';
-import { mountCreate } from './screens/create.js?v=20261226-zones1';
-import { mountAdmin } from './screens/admin.js?v=20261226-zones1';
-import { mountPlay } from './screens/play.js?v=20261226-zones1';
-import { mountQuizOnly } from './screens/quiz.js?v=20261226-zones1';
-import { mountVerbs } from './screens/verbs.js?v=20261226-zones1';
-import { mountScramble } from './screens/scramble.js?v=20261226-zones1';
-import { mountSpeak } from './screens/speak.js?v=20261226-zones1';
+// 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/verbs, #/tidy)
+import { mountHome } from './screens/home.js?v=20261227-tidy1';
+import { mountMore } from './screens/more.js?v=20261227-tidy1';
+import { mountCreate } from './screens/create.js?v=20261227-tidy1';
+import { mountAdmin } from './screens/admin.js?v=20261227-tidy1';
+import { mountPlay } from './screens/play.js?v=20261227-tidy1';
+import { mountQuizOnly } from './screens/quiz.js?v=20261227-tidy1';
+import { mountVerbs } from './screens/verbs.js?v=20261227-tidy1';
+import { mountScramble } from './screens/scramble.js?v=20261227-tidy1';
+import { mountSpeak } from './screens/speak.js?v=20261227-tidy1';
 // 🎮 2026-12-26 — 새 게임 공간 5곳 (#/studio · #/classroom · #/arcade · #/gallery · #/talk · #/escape)
-import { mountZone } from './screens/zone.js?v=20261226-zones1';
-import { mountEscape } from './screens/escape.js?v=20261226-zones1';
-import { mountSalon } from './screens/salon.js?v=20261226-zones1';
-import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261226-zones1';
-import { mountRestaurant } from './screens/restaurant.js?v=20261226-zones1';
-import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261226-zones1';
-import { mountAirport } from './screens/airport.js?v=20261226-zones1';
-import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261226-zones1';
+import { mountZone } from './screens/zone.js?v=20261227-tidy1';
+import { mountEscape } from './screens/escape.js?v=20261227-tidy1';
+// 🧹 2026-12-27 — 싹 정리 단어 퍼즐 (#/tidy) · 4방 9세트 108장 · 영어 성우 음성
+import { mountTidy } from './screens/tidy.js?v=20261227-tidy1';
+import { mountSalon } from './screens/salon.js?v=20261227-tidy1';
+import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261227-tidy1';
+import { mountRestaurant } from './screens/restaurant.js?v=20261227-tidy1';
+import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261227-tidy1';
+import { mountAirport } from './screens/airport.js?v=20261227-tidy1';
+import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261227-tidy1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
-import { initAuth } from './core/auth.js?v=20261226-zones1';
+import { initAuth } from './core/auth.js?v=20261227-tidy1';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
 import * as store from './core/store.js';
-import * as tutorial from './core/tutorial-overlay.js?v=20261226-zones1';
+import * as tutorial from './core/tutorial-overlay.js?v=20261227-tidy1';
 
 const root = document.getElementById('app');
 let cleanup = null;
@@ -46,6 +48,7 @@ function parseHash() {
   // 🎮 새 게임 공간 5곳 (2026-12-26)
   if ((m = path.match(/^\/(studio|classroom|arcade|gallery|talk)\/?$/))) return { name: 'zone', query, params: { space: m[1] } };
   if (path.match(/^\/escape\/?$/)) return { name: 'escape', query };
+  if (path.match(/^\/tidy\/?$/)) return { name: 'tidy', query };
   if (path.match(/^\/airport-broadcast\/?$/)) return { name: 'airport-broadcast', query };
   if (path.match(/^\/airport\/?$/)) return { name: 'airport', query };
   if (path.match(/^\/restaurant-broadcast\/?$/)) return { name: 'restaurant-broadcast', query };
@@ -125,6 +128,14 @@ function render() {
       const inst = mountZone(root, { rerender, query: route.query, spaceId: route.params.space });
       cleanup = () => inst.cleanup();
       window.__zoneInst = inst;
+      return;
+    }
+    else if (route.name === 'tidy') {
+      // 🧹 싹 정리 단어 퍼즐 (#/tidy?room=kitchen|store|travel|verbs&set=1|2|3) — 4방 9세트 108장 · 영어 성우 음성
+      document.body.classList.remove('play-mode');
+      const inst = mountTidy(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      window.__tidyPage = inst;
       return;
     }
     else if (route.name === 'escape') {
