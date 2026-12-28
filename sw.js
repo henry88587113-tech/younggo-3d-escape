@@ -72,6 +72,7 @@ const CORE = [
   `./js/core/lingo-history.js?v=${V}`,
   './games/lingo-match.html',
   './games/word-rain.html',
+  './lingo-writer.html',
   `./js/screens/escape.js?v=${V}`,
   `./js/three/zone-rooms.js?v=${V}`,
   `./js/three/escape.js?v=${V}`,

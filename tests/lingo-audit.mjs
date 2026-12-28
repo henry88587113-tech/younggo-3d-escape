@@ -70,6 +70,7 @@ check('⑤ 로그인 이메일 자동 키 연결(connectKeyFromAuth) · 이 기�
 
 // ⑥ SW · 기존 기능 보존
 check('⑥ SW VERSION younggo3d-v42-2026-12-28-lingo1 + 링고 모듈 CORE 등록', SW.includes("'younggo3d-v42-2026-12-28-lingo1'") && SW.includes('lingo-overlay.js') && SW.includes('lingo-history.js'));
+check('⑥ github.io 대신 쓰기 도우미 lingo-writer.html (커스텀 도메인 403 폴백)', exists('lingo-writer.html') && read('lingo-writer.html').includes('LINGO_HISTORY_WRITE') && read('lingo-writer.html').includes('recordUnifiedSession') && SW.includes('lingo-writer.html'));
 check('⑥ 기존 3D 기능 보존 (BGM 덕킹 · 클릭하세요 · #/speak · 싹 정리)', exists('js/core/bgm.js') && read('js/core/bgm.js').includes('setMicActive') && ZONE.includes('zn-clickhere') && exists('js/screens/speak.js') && exists('js/screens/tidy.js'));
 check('⑥ index.html 새 버전 태그 ?v=20261228-lingo1', HTML.includes('style.css?v=20261228-lingo1') && HTML.includes('app.js?v=20261228-lingo1'));
 

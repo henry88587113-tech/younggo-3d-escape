@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>링고 학습 이력 기록 도우미</title>
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body style="margin:0;background:transparent">
+<!-- 🌐 통합 학생 이력(student_history · playon-academy) 대신 쓰기 도우미 — ₩0 · append 전용
+     · 말문클릭(malmoonclick.com) · 영고(younggo.kr) 커스텀 도메인은 playon-academy API 키의 HTTP referrer 제한으로
+       identitytoolkit 익명 토큰(signUp)이 403 → Firestore 에 직접 쓸 수 없다.
+     · github.io(이 페이지 · 허용 referrer)에서 대신 써 준다. 우리 도메인에서 온 postMessage 만 허용 · 돌려주는 건 ok 불리언뿐.
+     · 같은 sess.id 는 addToStudent 가 중복으로 넣지 않는다. -->
+<script type="module">
+import { recordUnifiedSession } from './js/core/lingo-history.js?v=20261228-lingo1';
+const ALLOW = new Set(['https://malmoonclick.com', 'https://younggo.kr']);
+window.addEventListener('message', async (e) => {
+  if (!ALLOW.has(e.origin)) return;
+  const d = e.data;
+  if (!d || typeof d !== 'object' || d.type !== 'LINGO_HISTORY_WRITE' || !d.key || !d.payload) return;
+  let res = { ok: false };
+  try { res = await recordUnifiedSession({ ...d.payload, email: '' }, { key: String(d.key) }); }
+  catch (err) { res = { ok: false, error: String((err && err.message) || err) }; }
+  try { if (e.source) e.source.postMessage({ type: 'LINGO_HISTORY_WRITE_RESULT', id: d.id || null, ok: !!(res && res.ok) }, e.origin); } catch (_) {}
+});
+</script>
+</body>
+</html>
