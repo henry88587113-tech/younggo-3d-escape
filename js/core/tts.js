@@ -2,8 +2,8 @@
 // · 1순위: 무료 성우 서버(en-US-JennyNeural) → 실패/오프라인 시 window.speechSynthesis 자동 폴백
 // · 실제 구현은 3D 월드 공용 ../core/neural-tts.js 한 곳에 모아 둔다.
 // · 2026-12-28: 성우/브라우저 음성 재생 중에는 BGM 을 3.5% 로 부드럽게 낮추고(덕킹) 끝나면 복귀한다.
-import { speak as neuralSpeak, stopSpeak as neuralStop, ttsAvailable as neuralAvailable } from './neural-tts.js?v=20261228-bgm1';
-import * as bgm from './bgm.js?v=20261228-bgm1';
+import { speak as neuralSpeak, stopSpeak as neuralStop, ttsAvailable as neuralAvailable } from './neural-tts.js?v=20261228-lingo1';
+import * as bgm from './bgm.js?v=20261228-lingo1';
 
 let ttsHold = null;
 function releaseTtsHold() { if (ttsHold) { const r = ttsHold; ttsHold = null; try { r(); } catch (_) {} } }

@@ -47,7 +47,7 @@ check('② app.js bgm import·initBgm·storageKey', /core\/bgm\.js/.test(app) &&
 check('② app.js 방탈출(#/escape) → mystery, 나머지 bright', /route\.name === 'escape' \? 'mystery' : 'bright'/.test(app));
 check('② app.js 화면 바뀔 때 토글 다시 붙임(syncToggle)', /bgm\.syncToggle\(\)/.test(app));
 check('② sw.js CORE 에 bgm.js·speak-suggest.js', sw.includes('js/core/bgm.js') && sw.includes('js/core/speak-suggest.js'));
-check('② index.html 새 버전 태그 bgm1', html.includes('style.css?v=20261228-bgm1') && html.includes('app.js?v=20261228-bgm1'));
+check('② index.html 새 버전 태그 bgm1', html.includes('style.css?v=20261228-lingo1') && html.includes('app.js?v=20261228-lingo1'));
 check('② CSS .bgm-toggle 스타일', read('css/style.css').includes('.bgm-toggle'));
 
 // ───────── 3) 덕킹 연결 (TTS 재생 중 3.5% · 마이크 중 0%) ─────────

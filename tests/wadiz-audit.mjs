@@ -60,10 +60,10 @@ check('home.js: 히어로 </section> 바로 뒤 홈 배너', /<\/section>\s*\n\s
 
 // ---------- 4) 버전 · SW · CSS ----------
 const sw = read('sw.js');
-check("sw.js VERSION = younggo3d-v41-2026-12-28-bgm1", sw.includes("'younggo3d-v41-2026-12-28-bgm1'") && sw.includes("const V = '20261228-bgm1'"));
+check("sw.js VERSION = younggo3d-v42-2026-12-28-lingo1", sw.includes("'younggo3d-v42-2026-12-28-lingo1'") && sw.includes("const V = '20261228-lingo1'"));
 check('sw.js CORE: wadiz-banner.js?v=${V}', sw.includes('`./js/core/wadiz-banner.js?v=${V}`'));
 const html = read('index.html');
-check('index.html: style/app zones1', html.includes('style.css?v=20261228-bgm1') && html.includes('app.js?v=20261228-bgm1'));
+check('index.html: style/app zones1', html.includes('style.css?v=20261228-lingo1') && html.includes('app.js?v=20261228-lingo1'));
 const css = read('css/style.css');
 check('css: .wadiz-banner 스타일', css.includes('.wadiz-banner {') && css.includes('.wadiz-banner.wadiz-home') && css.includes('linear-gradient(135deg, #ff5b3d'));
 const app = read('js/app.js');

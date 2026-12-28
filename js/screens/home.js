@@ -6,10 +6,11 @@ import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
 import { openModal, closeModal } from '../core/ui.js';
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as store from '../core/store.js';
-import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261228-bgm1';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261228-bgm1';
-import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261228-bgm1';
-import { TIDY_CONF, TIDY_TOTAL_SETS } from '../data/tidy-data.js?v=20261228-bgm1';
+import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261228-lingo1';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261228-lingo1';
+import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261228-lingo1';
+import { TIDY_CONF, TIDY_TOTAL_SETS } from '../data/tidy-data.js?v=20261228-lingo1';
+import { openLingo } from '../core/lingo-overlay.js?v=20261228-lingo1';
 
 export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('yg3d_level') === 'inter' ? 'inter' : 'beginner';
@@ -65,6 +66,28 @@ export function mountHome(root, { rerender }) {
       </div>
       <a class="btn btn-gold btn-big verb-entry-cta td-entry-cta" id="home-tidy" href="#/tidy" data-testid="tidy-entry-btn">${esc(t('home.tidyCta'))}</a>
     </section>
+    <section class="section lingo-entry" data-testid="lingo-entry-section">
+      <div class="sec-head">
+        <div>
+          <h2>🧩🌧️ 링고 매치 · 워드 레인 <span style="font-size:12px;color:#b45309;font-weight:900">NEW</span></h2>
+          <p>바로 플레이 · 원어민 MP3 발음 · 🎵 BGM · 학습 이력 자동 합산 · Play now — Lingo Match &amp; Word Rain</p>
+        </div>
+      </div>
+      <div class="lingo-grid">
+        <button type="button" class="lingo-card" data-lingo="lingo-match" data-testid="lingo-open-match">
+          <span class="lc-em" aria-hidden="true">🧩</span>
+          <span class="lc-tx"><span class="lc-badge">NEW</span><b>🧩 링고 매치 · Lingo Match</b><small>타일 연결 단어 퍼즐 · 한국어/영어/한·영 · 4×4·6×4·6×6 · L1·L2·L3</small></span>
+          <span class="lc-go">▶ 바로 플레이</span>
+        </button>
+        <button type="button" class="lingo-card rain" data-lingo="word-rain" data-testid="lingo-open-rain">
+          <span class="lc-em" aria-hidden="true">🌧️</span>
+          <span class="lc-tx"><span class="lc-badge">NEW</span><b>🌧️ 링고 클릭: 워드 레인 · Word Rain</b><small>낙하 단어 타이핑 &amp; 🎤 말하기 · 20단어면 스테이지 클리어</small></span>
+          <span class="lc-go">▶ 바로 플레이</span>
+        </button>
+      </div>
+    </section>
+
+
 
     <section class="section new-zones" data-testid="new-zones-section">
       <div class="sec-head">
@@ -307,6 +330,7 @@ export function mountHome(root, { rerender }) {
   } catch (_) {}
 
   root.querySelector('#home-start').addEventListener('click', () => startDemo(level));
+  root.querySelectorAll('[data-lingo]').forEach((b) => b.addEventListener('click', () => { try { openLingo(b.dataset.lingo); } catch (_) {} }));
   root.querySelector('#home-quiz').addEventListener('click', () => startQuizOnly(level));
   root.querySelector('#home-how').addEventListener('click', openHowTo);
 

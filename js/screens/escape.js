@@ -2,19 +2,19 @@
 //  · 잠긴 문 3~5개(마지막 문은 👑 보스: 3문제 연속) · 키패드·자물쇠·힌트 메모판·카운트다운·진행등·빛나는 출구
 //  · 문제은행: speak-young-go 영어 방탈출 340문항 + 타이핑 40 + 문장 배열 40 → 유형을 섞어(객관식·빈칸·타이핑·문장 조합) 출제
 //  · 틀리면 🔒 잠금 피드백 + 힌트, 2번 틀리면 정답 공개 → 따라 누르고 문 열기 · 모든 문을 열면 출구가 활짝! 🎉
-import { THREE } from '../three/engine.js?v=20261228-bgm1';
-import { buildEscape } from '../three/escape.js?v=20261228-bgm1';
-import { createZoneStage } from '../core/zone-stage.js?v=20261228-bgm1';
-import { ESCAPE_SPACE, ESCAPE_DOORS, ESCAPE_EXIT, ESCAPE_COURSES, buildCoursePlan, loadEscapeBank, TYPE_LABEL } from '../data/escape-data.js?v=20261228-bgm1';
-import { zt } from '../data/zone-i18n.js?v=20261228-bgm1';
+import { THREE } from '../three/engine.js?v=20261228-lingo1';
+import { buildEscape } from '../three/escape.js?v=20261228-lingo1';
+import { createZoneStage } from '../core/zone-stage.js?v=20261228-lingo1';
+import { ESCAPE_SPACE, ESCAPE_DOORS, ESCAPE_EXIT, ESCAPE_COURSES, buildCoursePlan, loadEscapeBank, TYPE_LABEL } from '../data/escape-data.js?v=20261228-lingo1';
+import { zt } from '../data/zone-i18n.js?v=20261228-lingo1';
 import { esc, t } from '../core/i18n.js';
 import { openModal, closeModal, toast } from '../core/ui.js';
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as sfx from '../core/sfx.js';
 import * as store from '../core/store.js';
 import { HUB_URL } from './common.js';
-import { maybeShowHowTo, showHowTo, isHowToOpen } from '../core/howto-card.js?v=20261228-bgm1';
-import { normalizeKo, answerMatches, orderCorrect, pointsFor, isEnUi, wordPattern } from '../core/zone-games.js?v=20261228-bgm1';
+import { maybeShowHowTo, showHowTo, isHowToOpen } from '../core/howto-card.js?v=20261228-lingo1';
+import { normalizeKo, answerMatches, orderCorrect, pointsFor, isEnUi, wordPattern } from '../core/zone-games.js?v=20261228-lingo1';
 
 export function mountEscape(root, { rerender, query = {} } = {}) {
   const learner = (query && query.name) || store.getSavedName() || t('play.guest');
