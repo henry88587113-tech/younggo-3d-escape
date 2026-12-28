@@ -32,19 +32,20 @@ export function sfxStamp() {
   tone(880, 0, 0.12, { type: 'triangle', gain: 0.14 });
   tone(1320, 0.09, 0.16, { type: 'triangle', gain: 0.13 });
 }
-// 정답
+// 정답 — 산뜻한 딩동 차임 (C6 → E6)
 export function sfxCorrect() {
-  tone(660, 0, 0.1, { type: 'sine', gain: 0.12 });
-  tone(880, 0.08, 0.14, { type: 'sine', gain: 0.12 });
+  tone(1046, 0, 0.14, { type: 'sine', gain: 0.12 });
+  tone(1318, 0.09, 0.22, { type: 'sine', gain: 0.11 });
+  tone(1318, 0.09, 0.18, { type: 'triangle', gain: 0.035 });
 }
-// 오답
+// 오답 — 귀에 부드러운 낮은 '톡' 소리 (시끄러운 삐- 소리 X)
 export function sfxWrong() {
-  tone(300, 0, 0.14, { type: 'sawtooth', gain: 0.07 });
-  tone(220, 0.12, 0.18, { type: 'sawtooth', gain: 0.06 });
+  tone(196, 0, 0.12, { type: 'sine', gain: 0.085 });
+  tone(147, 0.06, 0.16, { type: 'sine', gain: 0.07 });
 }
-// 문 열림
+// 문 열림 — 반짝이는 4음 차임 (C5 → E5 → G5 → C6)
 export function sfxDoor() {
-  [392, 523, 659, 784].forEach((f, i) => tone(f, i * 0.1, 0.22, { type: 'triangle', gain: 0.12 }));
+  [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.09, 0.24, { type: 'triangle', gain: 0.11 }));
 }
 // 완주 팡파레
 export function sfxFanfare() {

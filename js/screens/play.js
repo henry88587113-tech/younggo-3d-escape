@@ -6,17 +6,18 @@ import { createActionRunner } from '../three/action-queue.js';
 import { t, pick, getLang, esc, numUnit } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
-import { buildMissionRound } from '../data/mission-quiz.js?v=20261228-tidy3';
+import { buildMissionRound } from '../data/mission-quiz.js?v=20261228-bgm1';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261228-tidy3';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261228-tidy3';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261228-tidy3';
+import { COMMANDS, CHAIN_CHIPS, DEST_LABELS, parseChain, matchCommand } from '../data/commands.js?v=20261228-bgm1';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261228-bgm1';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261228-bgm1';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261228-tidy3';
+import * as bgm from '../core/bgm.js?v=20261228-bgm1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261228-bgm1';
 import * as store from '../core/store.js';
 import { HUB_URL } from './common.js';
-import { DICT } from '../data/i18n-dict.js?v=20261228-tidy3';
-import { studyBackBoxHtml, missedLessonsHtml, missionStudyBoxHtml, studyQuickLinkHtml, resolveLessonKey, lessonUrl, lessonTitle, missionLessonKey, STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261228-tidy3';
+import { DICT } from '../data/i18n-dict.js?v=20261228-bgm1';
+import { studyBackBoxHtml, missedLessonsHtml, missionStudyBoxHtml, studyQuickLinkHtml, resolveLessonKey, lessonUrl, lessonTitle, missionLessonKey, STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261228-bgm1';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const CTRL_KEY = 'yg3d_ctrl_mode_v1';
@@ -960,6 +961,24 @@ export function mountPlay(root, { room, onExit }) {
 
   // ---------- 음성 인식 (en-US) ----------
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // 🎵 마이크 음성 인식 중에는 BGM 0% (에코·오인식 방지) — 모든 SpeechRecognition 인스턴스를 감싸 시작/종료를 자동 추적
+  let micHolds = 0;
+  function micDuckBegin() { micHolds += 1; if (micHolds === 1) { try { bgm.setMicActive(true); } catch (_) {} } }
+  function micDuckEnd() { if (micHolds > 0) micHolds -= 1; if (micHolds === 0) { try { bgm.setMicActive(false); } catch (_) {} } }
+  function newRecog(Base) {
+    const r = new Base();
+    let held = false;
+    const hold = () => { if (!held) { held = true; micDuckBegin(); } };
+    const rel = () => { if (held) { held = false; micDuckEnd(); } };
+    const _start = r.start ? r.start.bind(r) : null;
+    const _stop = r.stop ? r.stop.bind(r) : null;
+    const _abort = r.abort ? r.abort.bind(r) : null;
+    r.start = (...a) => { hold(); try { return _start ? _start(...a) : undefined; } catch (e) { rel(); throw e; } };
+    if (_stop) r.stop = (...a) => { rel(); return _stop(...a); };
+    if (_abort) r.abort = (...a) => { rel(); return _abort(...a); };
+    try { r.addEventListener('end', rel); r.addEventListener('error', rel); } catch (_) {}
+    return r;
+  }
   let recog = null;
   let recogSupported = !!SR;
 
@@ -973,7 +992,7 @@ export function mountPlay(root, { room, onExit }) {
     if (!recogSupported) { toast(t('play.noSpeech')); showFallback(); return; }
     if (state.listening) { stopListen(); return; }
     try {
-      recog = new SR();
+      recog = newRecog(SR);
       recog.lang = 'en-US';
       recog.interimResults = false;
       recog.maxAlternatives = 3;
@@ -1080,7 +1099,7 @@ export function mountPlay(root, { room, onExit }) {
     if (cmdListening) { stopCmdListen(); return; }
     stopListen();
     try {
-      cmdRecog = new SR();
+      cmdRecog = newRecog(SR);
       cmdRecog.lang = 'en-US';
       cmdRecog.interimResults = false;
       cmdRecog.maxAlternatives = 3;
@@ -1532,7 +1551,7 @@ export function mountPlay(root, { room, onExit }) {
     if (!recogSupported) { toast(t('play.noSpeech')); if (st) st.textContent = t('play.noSpeech'); return; }
     try {
       stopListen(); stopSpeak();
-      const r = new SR();
+      const r = newRecog(SR);
       r.lang = 'en-US';
       r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
       r.onstart = () => {
@@ -2055,7 +2074,7 @@ export function mountPlay(root, { room, onExit }) {
       if (!SRr) { el.status.textContent = t('review.noSpeech'); return; }
       try {
         stopReviewRecog(); stopSpeak();
-        const r = new SRr();
+        const r = newRecog(SRr);
         r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
         r.onstart = () => { review.listening = true; el.speak.classList.add('listening'); el.speak.textContent = t('review.listening'); el.status.textContent = t('review.listening'); };
         r.onresult = (ev) => {
@@ -2191,6 +2210,7 @@ export function mountPlay(root, { room, onExit }) {
 
   function cleanup() {
     cancelled = true;
+    try { bgm.setMicActive(false); } catch (_) {}
     state.running = false;
     review.active = false;
     clearInterval(timerId);

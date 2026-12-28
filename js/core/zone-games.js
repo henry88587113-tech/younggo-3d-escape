@@ -14,7 +14,7 @@ export const isEnUi = () => getLang() === 'en';
 let bankPromise = null;
 export function loadZoneBank() {
   if (!bankPromise) {
-    bankPromise = fetch(new URL('../data/zone-bank.json?v=20261226-zones1', import.meta.url).href)
+    bankPromise = fetch(new URL('../data/zone-bank.json?v=20261228-bgm1', import.meta.url).href)
       .then((r) => { if (!r.ok) throw new Error('zone-bank ' + r.status); return r.json(); })
       .then((b) => validateBank(b));
   }

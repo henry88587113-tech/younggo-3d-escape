@@ -2,19 +2,19 @@
 //  · 잠긴 문 3~5개(마지막 문은 👑 보스: 3문제 연속) · 키패드·자물쇠·힌트 메모판·카운트다운·진행등·빛나는 출구
 //  · 문제은행: speak-young-go 영어 방탈출 340문항 + 타이핑 40 + 문장 배열 40 → 유형을 섞어(객관식·빈칸·타이핑·문장 조합) 출제
 //  · 틀리면 🔒 잠금 피드백 + 힌트, 2번 틀리면 정답 공개 → 따라 누르고 문 열기 · 모든 문을 열면 출구가 활짝! 🎉
-import { THREE } from '../three/engine.js?v=20261226-zones1';
-import { buildEscape } from '../three/escape.js?v=20261226-zones1';
-import { createZoneStage } from '../core/zone-stage.js?v=20261226-zones1';
-import { ESCAPE_SPACE, ESCAPE_DOORS, ESCAPE_EXIT, ESCAPE_COURSES, buildCoursePlan, loadEscapeBank, TYPE_LABEL } from '../data/escape-data.js?v=20261226-zones1';
-import { zt } from '../data/zone-i18n.js?v=20261226-zones1';
+import { THREE } from '../three/engine.js?v=20261228-bgm1';
+import { buildEscape } from '../three/escape.js?v=20261228-bgm1';
+import { createZoneStage } from '../core/zone-stage.js?v=20261228-bgm1';
+import { ESCAPE_SPACE, ESCAPE_DOORS, ESCAPE_EXIT, ESCAPE_COURSES, buildCoursePlan, loadEscapeBank, TYPE_LABEL } from '../data/escape-data.js?v=20261228-bgm1';
+import { zt } from '../data/zone-i18n.js?v=20261228-bgm1';
 import { esc, t } from '../core/i18n.js';
 import { openModal, closeModal, toast } from '../core/ui.js';
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as sfx from '../core/sfx.js';
 import * as store from '../core/store.js';
 import { HUB_URL } from './common.js';
-import { maybeShowHowTo, showHowTo, isHowToOpen } from '../core/howto-card.js?v=20261226-zones1';
-import { normalizeKo, answerMatches, orderCorrect, pointsFor, isEnUi, wordPattern } from '../core/zone-games.js?v=20261226-zones1';
+import { maybeShowHowTo, showHowTo, isHowToOpen } from '../core/howto-card.js?v=20261228-bgm1';
+import { normalizeKo, answerMatches, orderCorrect, pointsFor, isEnUi, wordPattern } from '../core/zone-games.js?v=20261228-bgm1';
 
 export function mountEscape(root, { rerender, query = {} } = {}) {
   const learner = (query && query.name) || store.getSavedName() || t('play.guest');
@@ -187,9 +187,18 @@ export function mountEscape(root, { rerender, query = {} } = {}) {
       </div>`;
     panel.querySelector('#es-go')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} goToDoor(); });
   }
+  let clickHereTimer = 0; // 2026-12-28: 3D 화면 가림 방지 — 잠깐 보였다가 자동 페이드
+  function showClickHere(text) {
+    clickHereBtn.textContent = text;
+    clickHereBtn.hidden = false;
+    clickHereBtn.classList.remove('is-faded');
+    clearTimeout(clickHereTimer);
+    clickHereTimer = setTimeout(() => { if (!clickHereBtn.hidden) clickHereBtn.classList.add('is-faded'); }, 3500);
+  }
+  function hideClickHere() { clearTimeout(clickHereTimer); clickHereBtn.hidden = true; }
   function goToDoor() {
     const d = curPlanDoor(); if (!d || state.quiz || state.escaped) return;
-    const di = doorInfo(d.n); clickHereBtn.hidden = true;
+    const di = doorInfo(d.n); hideClickHere();
     stage.setNavTarget(di.ax, di.az, { visible: true, color: '#ffd24a' });
     setBubble(zt('e.todoBefore', { n: d.n }));
     stage.walkTo(di.ax, di.az, { type: 'auto', onDone: () => { if (curPlanDoor() && !state.atDoor) arriveDoor(); } });
@@ -198,10 +207,10 @@ export function mountEscape(root, { rerender, query = {} } = {}) {
     const d = curPlanDoor(); if (!d || state.atDoor || state.quiz) return;
     state.atDoor = true; stage.stopWalker(); stage.setNavTarget(0, 0, { visible: false });
     setBubble(zt('z.here'));
-    clickHereBtn.textContent = `${zt('z.clickHere')} · 🔢 ${zt('e.door', { n: d.n })}`; clickHereBtn.hidden = false;
+    showClickHere(`${zt('z.clickHere')} · 🔢 ${zt('e.door', { n: d.n })}`);
     renderGuide(); refreshHud();
   }
-  clickHereBtn.addEventListener('click', () => { try { clickHereBtn.blur(); } catch (_) {} try { sfx.sfxTap(); } catch (_) {} enterDoor(); });
+  clickHereBtn.addEventListener('click', () => { try { clickHereBtn.blur(); } catch (_) {} try { sfx.sfxTap(); } catch (_) {} clickHereBtn.classList.add('is-faded'); enterDoor(); });
 
   // ---------- 문 문제 (같은 문에서 보스면 3문제 연속) ----------
   function setupItem(Q) {
@@ -210,7 +219,7 @@ export function mountEscape(root, { rerender, query = {} } = {}) {
   }
   function enterDoor() {
     const d = curPlanDoor(); if (!d) return;
-    clickHereBtn.hidden = true;
+    hideClickHere();
     state.quiz = { door: d, boss: d.boss, items: d.items, bi: 0, item: null, wrong: 0, revealed: false, passed: false, fb: '', fbKind: '', hintShown: false, typed: '', tokens: [], placed: [], opened: false };
     setupItem(state.quiz);
     setBubble(`${d.boss ? '👑 ' + zt('e.boss') : '🔒 ' + zt('e.door', { n: d.n })} — ${doorTypeText(d)}`);

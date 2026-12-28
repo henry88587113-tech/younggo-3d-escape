@@ -2164,7 +2164,7 @@ body.sc-in-play .topbar { position: static; }
   .sal-arrive-cta .ac-text { font-size: 16.5px; }
 }
 
-/* ================= 🎮 20261226-zones1(영고): 누락된 공용 sal-* 클래스 (말문 3D 와 동일) ================= */
+/* ================= 🎮 20261228-bgm1(영고): 누락된 공용 sal-* 클래스 (말문 3D 와 동일) ================= */
 .sal-qnum { flex: 0 0 auto; font-size: 12px; font-weight: 900; color: #3f2206; background: linear-gradient(135deg, #ffe066, #ffb347); border-radius: 999px; padding: 4px 9px; white-space: nowrap; letter-spacing: -.2px; }
 .sal-steps { flex: 0 0 auto; display: flex; gap: 2px; align-items: center; }
 .sal-step { display: block; width: 7px; height: 8px; border-radius: 3px; background: rgba(255, 255, 255, .16); }
@@ -2180,7 +2180,7 @@ body.sc-in-play .topbar { position: static; }
   .sal-qnum { font-size: 10.5px; padding: 3px 7px; }
 }
 
-/* ================= 🎮 20261226-zones1: 새 게임 공간 5곳 · 게임 13종 · 방탈출 3D · '어떻게 하는지' 첫 안내 카드 ================= */
+/* ================= 🎮 20261228-bgm1: 새 게임 공간 5곳 · 게임 13종 · 방탈출 3D · '어떻게 하는지' 첫 안내 카드 ================= */
 /* ---- 홈: 새 게임 공간 5곳 섹션 ---- */
 .new-zones-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .new-zones-grid .place-card.live { grid-column: auto; min-height: 240px; }
@@ -2215,10 +2215,19 @@ body.sc-in-play .topbar { position: static; }
 @media (min-width: 981px) { .howto-card { padding: 18px 22px 14px; } .howto-title { font-size: 23px; } .howto-s-txt { font-size: 16.5px; } }
 
 /* ---- 새 게임 공간 공통 (zone · escape) ---- */
-.zn-clickhere, .es-clickhere { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 16; min-height: 60px; padding: 12px 22px; border-radius: 999px; border: 3px solid #fff3c4; background: linear-gradient(135deg, #ffd24a, #ff9a2a); color: #3a1c00; font-weight: 900; font-size: 17px; box-shadow: 0 10px 26px rgba(255, 150, 40, .5); cursor: pointer; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; font-family: inherit; animation: znBounce 1s ease-in-out infinite; }
+.zn-clickhere, .es-clickhere { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 16; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 2px solid #fff3c4; background: rgba(255, 210, 74, .95); color: #3a1c00; font-weight: 900; font-size: 14px; box-shadow: 0 4px 14px rgba(255, 150, 40, .4); cursor: pointer; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; font-family: inherit; transition: opacity .45s ease, transform .45s ease; }
+.zn-clickhere.is-faded, .es-clickhere.is-faded { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(6px); }
 .zn-clickhere[hidden], .es-clickhere[hidden] { display: none !important; }
-@keyframes znBounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
-@media (max-width: 980px) { .zn-clickhere, .es-clickhere { bottom: 70px; font-size: 15px; padding: 10px 16px; min-height: 54px; } }
+@media (max-width: 980px) { .zn-clickhere, .es-clickhere { bottom: 16px; font-size: 13px; padding: 7px 14px; min-height: 36px; } }
+
+/* ---------- 20261228-bgm1: 상단 바 🎵/🔇 배경음악 토글 ---------- */
+.bgm-toggle { flex: 0 0 auto; width: 36px; height: 36px; min-width: 36px; padding: 0; border-radius: 999px; border: 1.5px solid rgba(30, 70, 130, .28); background: #f4f9ff; color: #0f2547; font-size: 17px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; box-shadow: 0 2px 6px rgba(15, 37, 71, .12); }
+.bgm-toggle:hover { background: #e8f3ff; }
+.bgm-toggle.off { opacity: .72; background: #eef1f5; }
+.topbar .bgm-toggle { margin-right: 2px; }
+.sal-top .bgm-toggle, .play-top .bgm-toggle { border-color: rgba(255, 255, 255, .24); background: rgba(255, 255, 255, .1); color: #ffe9c4; box-shadow: none; }
+.sal-top .bgm-toggle.off, .play-top .bgm-toggle.off { opacity: .65; }
+
 .zn-st-list { display: flex; flex-direction: column; gap: 5px; margin: 6px 0 8px; }
 .zn-st-row { display: flex; align-items: center; gap: 8px; border: 2px solid #eadfc8; border-radius: 14px; padding: 6px 9px; background: #fbf6ea; font-size: 13.5px; font-weight: 800; color: #4a3520; }
 .zn-st-row.cur { border-color: #ffb347; background: #fff3d6; }

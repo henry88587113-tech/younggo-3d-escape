@@ -1,31 +1,32 @@
 // 영고학원 3D 영어 방탈출 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/verbs, #/tidy)
-import { mountHome } from './screens/home.js?v=20261228-tidy3';
-import { mountMore } from './screens/more.js?v=20261228-tidy3';
-import { mountCreate } from './screens/create.js?v=20261228-tidy3';
-import { mountAdmin } from './screens/admin.js?v=20261228-tidy3';
-import { mountPlay } from './screens/play.js?v=20261228-tidy3';
-import { mountQuizOnly } from './screens/quiz.js?v=20261228-tidy3';
-import { mountVerbs } from './screens/verbs.js?v=20261228-tidy3';
-import { mountScramble } from './screens/scramble.js?v=20261228-tidy3';
-import { mountSpeak } from './screens/speak.js?v=20261228-tidy3';
+import { mountHome } from './screens/home.js?v=20261228-bgm1';
+import { mountMore } from './screens/more.js?v=20261228-bgm1';
+import { mountCreate } from './screens/create.js?v=20261228-bgm1';
+import { mountAdmin } from './screens/admin.js?v=20261228-bgm1';
+import { mountPlay } from './screens/play.js?v=20261228-bgm1';
+import { mountQuizOnly } from './screens/quiz.js?v=20261228-bgm1';
+import { mountVerbs } from './screens/verbs.js?v=20261228-bgm1';
+import { mountScramble } from './screens/scramble.js?v=20261228-bgm1';
+import { mountSpeak } from './screens/speak.js?v=20261228-bgm1';
 // 🎮 2026-12-26 — 새 게임 공간 5곳 (#/studio · #/classroom · #/arcade · #/gallery · #/talk · #/escape)
-import { mountZone } from './screens/zone.js?v=20261228-tidy3';
-import { mountEscape } from './screens/escape.js?v=20261228-tidy3';
+import { mountZone } from './screens/zone.js?v=20261228-bgm1';
+import { mountEscape } from './screens/escape.js?v=20261228-bgm1';
 // 🧹 2026-12-28 — 싹 정리 단어 퍼즐 (#/tidy) · 11방 30세트 360장 · 영어 성우 음성 · 쉬움/도전 60초 타이머
-import { mountTidy } from './screens/tidy.js?v=20261228-tidy3';
-import { mountSalon } from './screens/salon.js?v=20261228-tidy3';
-import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261228-tidy3';
-import { mountRestaurant } from './screens/restaurant.js?v=20261228-tidy3';
-import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261228-tidy3';
-import { mountAirport } from './screens/airport.js?v=20261228-tidy3';
-import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261228-tidy3';
+import { mountTidy } from './screens/tidy.js?v=20261228-bgm1';
+import { mountSalon } from './screens/salon.js?v=20261228-bgm1';
+import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261228-bgm1';
+import { mountRestaurant } from './screens/restaurant.js?v=20261228-bgm1';
+import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261228-bgm1';
+import { mountAirport } from './screens/airport.js?v=20261228-bgm1';
+import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261228-bgm1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
-import { initAuth } from './core/auth.js?v=20261228-tidy3';
+import { initAuth } from './core/auth.js?v=20261228-bgm1';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
 import * as store from './core/store.js';
-import * as tutorial from './core/tutorial-overlay.js?v=20261228-tidy3';
+import * as tutorial from './core/tutorial-overlay.js?v=20261228-bgm1';
+import * as bgm from './core/bgm.js?v=20261228-bgm1';
 
 const root = document.getElementById('app');
 let cleanup = null;
@@ -79,6 +80,10 @@ function render() {
   document.body.classList.remove('play-mode');
   const route = parseHash();
   current = route;
+  // 🎵 배경음악 분위기: 방탈출 3D(#/escape)는 라이트 미스터리, 나머지(카페·마을·싹 정리 등)는 밝은 캐주얼 루프
+  //    + 새 화면의 상단 바에 🎵/🔇 토글을 다시 붙인다
+  try { bgm.setMood(route.name === 'escape' ? 'mystery' : 'bright'); } catch (_) {}
+  setTimeout(() => { try { bgm.syncToggle(); } catch (_) {} }, 0);
   const rerender = () => render();
   let fallbackRoom = null;
 
@@ -227,6 +232,9 @@ function render() {
 window.addEventListener('hashchange', render);
 window.__ygTutorial = tutorial; // QA·디버그용 (튜토리얼 모듈)
 render();
+
+// 🎵 2026-12-28: ₩0 Web Audio 절차적 배경음악 + TTS 덕킹 + 마이크 음소거 + 상단 바 🎵/🔇 토글 (localStorage yg3d_bgm_v1)
+try { bgm.initBgm({ storageKey: 'yg3d_bgm_v1' }); } catch (e) { console.warn('[bgm]', e && e.message); }
 
 // 🌐 2026-12-26 gostop1: PLAY ON 3D 허브로 돌아가는 링크(← PLAY ON 3D)에 지금 화면 언어를 붙여 보낸다.
 //   → 허브도 사용자가 고른 언어 그대로 열린다 (허브 ↔ 하위 3D 월드 언어 동기화).

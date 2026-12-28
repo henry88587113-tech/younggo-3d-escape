@@ -13,14 +13,16 @@
 import { t, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
 import { createEngine, THREE } from '../three/engine.js';
-import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261226-zones1';
-import { speak, stopSpeak } from '../core/tts.js?v=20261226-zones1';
+import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js?v=20261228-bgm1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261228-bgm1';
 import * as sfx from '../core/sfx.js';
-import { readLookPref } from '../core/verbs-habit.js?v=20261226-zones1';
+import * as bgm from '../core/bgm.js?v=20261228-bgm1';
+import { initialSuggestions, pickSuggestions } from '../core/speak-suggest.js?v=20261228-bgm1';
+import { readLookPref } from '../core/verbs-habit.js?v=20261228-bgm1';
 import {
   focusIdsFromQuery, loadFocusVerbs, buildFocusStarter, buildFocusSeed, focusWordList,
-} from '../core/loop-focus.js?v=20261226-zones1';
-import { STUDY_DASHBOARD_URL } from '../data/study-links.js?v=20261226-zones1';
+} from '../core/loop-focus.js?v=20261228-bgm1';
+import { STUDY_DASHBOARD_URL } from '../data/study-links.js?v=20261228-bgm1';
 import { toast, copyText, siteBase } from '../core/ui.js';
 import {
   SPEAK_HISTORY_KEY, SPEAK_DEFAULT_RATE,
@@ -28,7 +30,7 @@ import {
   loadSpeakRate, saveSpeakRate, rateLabel, nextRate,
   loadSpeakLang, saveSpeakLang,
   callSpeakTutor,
-} from '../core/speak-core.js?v=20261226-zones1';
+} from '../core/speak-core.js?v=20261228-bgm1';
 
 // 운전·산책할 땐 단독 앱 (쌍둥이) — 유입 추적 ?from=younggo3d
 export const DRIVE_TIKITAKA_URL = 'https://henry88587113-tech.github.io/drive-tikitaka/?from=younggo3d';
@@ -78,7 +80,13 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     focusVerbs: [],
     focusWords: [],
     focusOpening: false,
+    // 💬 '이렇게 말해 봐요' 보기 3개 — 매 턴 AI 질문·주제에 맞춰 새로 바뀜
+    suggest: initialSuggestions(loadSpeakLang()),
+    suggestTurn: 0,
   };
+  let ttsHold = null; // 🎵 BGM 덕킹(3.5%) 해제 함수 — 성우 TTS/듣기 재생 중에만 유지
+  function releaseBgmTts() { if (ttsHold) { const r = ttsHold; ttsHold = null; try { r(); } catch (_) {} } }
+  function stopAllTts() { try { stopSpeak(); } catch (_) {} releaseBgmTts(); }
   const initFocusIds = focusIdsFromQuery(query);
   state.messages = initFocusIds.length
     ? [{ role: 'sys', text: t('sp.focusOpening'), opening: true }]
@@ -307,8 +315,16 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
   function renderChips() {
     const box = root.querySelector('#sp-chips');
     if (!box) return;
-    const list = STARTERS[state.lang] || STARTERS.en;
+    const list = (Array.isArray(state.suggest) && state.suggest.length) ? state.suggest : initialSuggestions(state.lang);
+    box.dataset.turn = String(state.suggestTurn || 0);
     box.innerHTML = list.map((s, i) => `<button type="button" class="sp-chip" data-testid="sp-chip" data-chip="${i}">${esc(s)}</button>`).join('');
+  }
+  // 💬 이번 턴 AI 질문·주제에 맞춰 보기 3개를 새로 고른다 (AI chips 1순위 → 주제 키워드 폴백 → said/직전 3개 제외)
+  function applySuggest(aiText, aiChips, said) {
+    const prev = Array.isArray(state.suggest) ? state.suggest : [];
+    state.suggestTurn = (state.suggestTurn || 0) + 1;
+    state.suggest = pickSuggestions({ aiText, aiChips, lang: state.lang, said: said || '', prev, turn: state.suggestTurn });
+    renderChips();
   }
 
   function renderMessages() {
@@ -359,22 +375,31 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     const my = ++speakSeq;
     setStageStatus(t('sp.speaking'));
     setStatus(t('sp.speaking'));
+    // 🎵 성우 TTS/듣기 재생 중에는 BGM 을 3.5% 로 부드럽게 낮춘다 (끝나면 복귀)
+    releaseBgmTts();
+    let rel = null;
+    try { rel = bgm.holdTts(Math.min(30000, 1500 + clean.length * 400)); ttsHold = rel; } catch (_) { rel = null; }
+    const doneHold = () => { if (rel && ttsHold === rel) ttsHold = null; if (rel) { try { rel(); } catch (_) {} } };
     try {
-      speak(clean, {
+      const started = speak(clean, {
         lang: lang === 'ko' ? 'ko' : 'en',
         rate: Number(rate) || state.rate,
         onEnd: () => {
+          doneHold();
           if (cancelled || my !== speakSeq) return;
           setStageStatus(t('sp.focusHint'));
           if (!state.busy && !state.listening) setStatus('');
         },
         onError: () => {
+          doneHold();
           if (cancelled || my !== speakSeq) return;
           setStageStatus(t('sp.focusHint'));
           if (!state.busy && !state.listening) setStatus('');
         },
       });
+      if (started === false) doneHold();
     } catch (_) {
+      doneHold();
       setStageStatus(t('sp.focusHint'));
     }
   }
@@ -391,6 +416,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     if (r) {
       try { r.onstart = null; r.onresult = null; r.onerror = null; r.onend = null; if (r.abort) r.abort(); else if (r.stop) r.stop(); } catch (_) {}
     }
+    try { bgm.setMicActive(false); } catch (_) {} // 🎵 마이크 끝 → BGM 복귀
     updateMicUi();
   }
   function startListening() {
@@ -401,7 +427,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
       toast(t('sp.noMic'), 2600);
       return;
     }
-    try { stopSpeak(); } catch (_) {}
+    try { stopAllTts(); } catch (_) {}
     stopRecog();
     let rec;
     try { rec = new SR(); } catch (_) { setStatus(t('sp.micErr'), 'no'); return; }
@@ -415,6 +441,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     rec.onstart = () => {
       if (recog !== rec) return;
       state.listening = true;
+      try { bgm.setMicActive(true); } catch (_) {} // 🎵 마이크 음성 인식 중 → BGM 0%
       updateMicUi();
       setStatus(t('sp.listening'));
       setStageStatus(t('sp.listening'));
@@ -441,6 +468,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     };
     rec.onerror = (ev) => {
       if (recog !== rec) return;
+      try { bgm.setMicActive(false); } catch (_) {}
       const code = ev && ev.error;
       if (code === 'not-allowed' || code === 'service-not-allowed') setStatus(t('sp.micDenied'), 'no');
       else if (code === 'no-speech') setStatus(t('sp.micNoSpeech'), 'no');
@@ -453,6 +481,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
       recog = null;
       const said = (finalText || interim || '').trim();
       state.listening = false;
+      try { bgm.setMicActive(false); } catch (_) {} // 🎵 마이크 끝 → BGM 복귀
       updateMicUi();
       if (said) {
         const inp = root.querySelector('#sp-input');
@@ -514,6 +543,8 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
       if (result.natural) {
         state.messages.push({ role: 'corr', said, natural: result.natural, tip: result.tip || '', lang });
       }
+      // 💬 방금 AI 질문·주제에 맞춰 보기 3개를 새로 고른다
+      applySuggest(line, result.suggestions, said);
       const rec = recordSpeakTurn(state.history, { said, natural: result.natural || '', tip: result.tip || '', lang });
       state.history = rec.history;
       saveSpeakHistory(state.history);
@@ -530,6 +561,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     } else {
       const failLine = t('sp.tutorFail');
       state.messages.push({ role: 'ai', text: failLine, lang });
+      applySuggest(failLine, null, said);
       const rec = recordSpeakTurn(state.history, { said, natural: '', lang });
       state.history = rec.history;
       saveSpeakHistory(state.history);
@@ -551,7 +583,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     if (v === state.lang) return;
     turnSeq += 1;
     stopRecog();
-    try { stopSpeak(); } catch (_) {}
+    try { stopAllTts(); } catch (_) {}
     state.lang = v;
     state.busy = false;
     state.focusOpening = false;
@@ -561,6 +593,8 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
       b.setAttribute('aria-pressed', String(on));
     });
     state.messages = [{ role: 'ai', text: greetingFor(v), lang: v, greet: true }];
+    state.suggest = initialSuggestions(v);
+    state.suggestTurn = 0;
     renderChips();
     renderMessages();
     updateMicUi();
@@ -587,10 +621,12 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
   function newChat(announce = true) {
     turnSeq += 1;
     stopRecog();
-    try { stopSpeak(); } catch (_) {}
+    try { stopAllTts(); } catch (_) {}
     state.busy = false;
     state.focusOpening = false;
     state.messages = [{ role: 'ai', text: greetingFor(state.lang), lang: state.lang, greet: true }];
+    state.suggest = initialSuggestions(state.lang);
+    state.suggestTurn = 0;
     renderChips();
     renderMessages();
     updateMicUi();
@@ -636,7 +672,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
   root.querySelector('#sp-chips')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-chip]');
     if (!b) return;
-    const list = STARTERS[state.lang] || STARTERS.en;
+    const list = (Array.isArray(state.suggest) && state.suggest.length) ? state.suggest : initialSuggestions(state.lang);
     const text = list[Number(b.dataset.chip)];
     if (text) { try { sfx.sfxTap(); } catch (_) {} submitTurn(text); }
   });
@@ -717,6 +753,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     const aiLine = (result && result.ok && (result.line || result.reply)) ? String(result.line || result.reply).trim() : '';
     const line = aiLine || localLine;
     state.messages = [{ role: 'ai', text: line, lang, focus: true, localFallback: !aiLine }];
+    applySuggest(line, result && result.suggestions, '');
     renderMessages(); updateMicUi();
     setStageStatus(t('sp.focusHint'));
     setAvatarMood('happy');
@@ -742,6 +779,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     get engine() { return engine; },
     get listening() { return state.listening; },
     get focus() { return { on: state.focusOn, ids: state.focusIds, words: state.focusWords, opening: state.focusOpening }; },
+    chips() { return (state.suggest || []).slice(); },
     send(text) { return submitTurn(text); },
     setLang, setRate, newChat, share: shareSpeak,
     resetHistory() {
@@ -756,7 +794,8 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     cancelled = true;
     clearTimers();
     stopRecog();
-    try { stopSpeak(); } catch (_) {}
+    try { stopAllTts(); } catch (_) {}
+    releaseBgmTts();
     disposeStage();
     try { delete window.__ygSpeak; } catch (_) { window.__ygSpeak = null; }
   };

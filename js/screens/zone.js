@@ -2,23 +2,23 @@
 //  · 걸어 다니며 자리(스테이션)마다 다른 게임을 풀어요: 바닥 노란 화살표 → 빛나는 자리 → [👆 클릭하세요] → 게임!
 //  · 첫 진입/첫 게임마다 '어떻게 하는지' 안내 카드(howto-card.js) · [?] 버튼으로 언제든 다시 보기
 //  · 게임 13종: 영어 듣기 · 받아쓰기 · 빈칸 · 문장 변환 · 틀린 문장 · 타이핑(초·중·고) · 동사 타이핑(초·중·고) · 워드 러시 · 단어 짝 · 글자 퍼즐 · 그림 단어 · 문장 잇기 AI · 티키타카
-import { THREE } from '../three/engine.js?v=20261226-zones1';
-import { buildStudio, buildClassroom, buildArcade, buildGallery, buildTalk } from '../three/zone-rooms.js?v=20261226-zones1';
-import { createZoneStage } from '../core/zone-stage.js?v=20261226-zones1';
-import { SPACES, GAMES } from '../data/zone-data.js?v=20261226-zones1';
-import { zt } from '../data/zone-i18n.js?v=20261226-zones1';
+import { THREE } from '../three/engine.js?v=20261228-bgm1';
+import { buildStudio, buildClassroom, buildArcade, buildGallery, buildTalk } from '../three/zone-rooms.js?v=20261228-bgm1';
+import { createZoneStage } from '../core/zone-stage.js?v=20261228-bgm1';
+import { SPACES, GAMES } from '../data/zone-data.js?v=20261228-bgm1';
+import { zt } from '../data/zone-i18n.js?v=20261228-bgm1';
 import { esc, t } from '../core/i18n.js';
 import { openModal, closeModal, toast } from '../core/ui.js';
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261226-zones1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261228-bgm1';
 import * as store from '../core/store.js';
 import { HUB_URL } from './common.js';
-import { maybeShowHowTo, showHowTo, isHowToOpen } from '../core/howto-card.js?v=20261226-zones1';
+import { maybeShowHowTo, showHowTo, isHowToOpen } from '../core/howto-card.js?v=20261228-bgm1';
 import {
   loadZoneBank, makeSession, setupNext, renderBody, bindPanel, renderFeedback, renderReveal, renderPassed, chipGameName,
   pointsFor, normalizeKo, hasLatin, latinWords, askChainAI, RUSH_SECONDS,
-} from '../core/zone-games.js?v=20261226-zones1';
+} from '../core/zone-games.js?v=20261228-bgm1';
 
 const BUILDERS = { studio: buildStudio, classroom: buildClassroom, arcade: buildArcade, gallery: buildGallery, talk: buildTalk };
 const NEXT_SPACE = { studio: 'classroom', classroom: 'arcade', arcade: 'gallery', gallery: 'talk', talk: 'studio' };
@@ -199,9 +199,16 @@ export function mountZone(root, { rerender, query = {}, spaceId = 'studio' } = {
     showClickHere(`${zt('z.clickHere')} · ${st.emoji} ${zt(GAMES[st.game].nameKey)}`);
     renderGuide();
   }
-  function showClickHere(label) { clickHereBtn.textContent = label; clickHereBtn.hidden = false; }
-  function hideClickHere() { clickHereBtn.hidden = true; }
-  clickHereBtn.addEventListener('click', () => { try { clickHereBtn.blur(); } catch (_) {} try { sfx.sfxTap(); } catch (_) {} enterStation(); });
+  let clickHereTimer = 0; // 2026-12-28: 3D 화면 가림 방지 — 잠깐 보였다가 자동 페이드
+  function showClickHere(label) {
+    clickHereBtn.textContent = label;
+    clickHereBtn.hidden = false;
+    clickHereBtn.classList.remove('is-faded');
+    clearTimeout(clickHereTimer);
+    clickHereTimer = setTimeout(() => { if (!clickHereBtn.hidden) clickHereBtn.classList.add('is-faded'); }, 3200);
+  }
+  function hideClickHere() { clearTimeout(clickHereTimer); clickHereBtn.hidden = true; }
+  clickHereBtn.addEventListener('click', () => { try { clickHereBtn.blur(); } catch (_) {} try { sfx.sfxTap(); } catch (_) {} clickHereBtn.classList.add('is-faded'); enterStation(); });
 
   // ---------- 자리 진입 → (첫 1번 '어떻게 하는지' 카드) → 게임 시작 ----------
   function enterStation() {

@@ -3,8 +3,8 @@
 // · 카드 문구는 7개국어 사전(js/data/i18n-dict.js)의 more.* 키를 씁니다.
 import { t, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
-import { PLACES } from '../data/places.js?v=20261226-zones1';
-import { zt } from '../data/zone-i18n.js?v=20261226-zones1';
+import { PLACES } from '../data/places.js?v=20261228-bgm1';
+import { zt } from '../data/zone-i18n.js?v=20261228-bgm1';
 
 // 🎮 2026-12-26 — 영고학원 3D 안 새 게임 공간 5곳 + 🔐 방탈출 (1탭 직행)
 function zoneCard(p) {

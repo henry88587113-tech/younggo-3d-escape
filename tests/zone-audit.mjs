@@ -110,12 +110,12 @@ const appSrc = read('js/app.js');
 for (const r of ['studio', 'classroom', 'arcade', 'gallery', 'talk']) check('④ app.js 라우트 #/' + r, appSrc.includes('(studio|classroom|arcade|gallery|talk)') && appSrc.includes('mountZone'));
 check('④ app.js 라우트 #/escape', /\\\/escape/.test(appSrc) && appSrc.includes("route.name === 'escape'") && appSrc.includes('mountEscape'));
 const sw = read('sw.js');
-check('④ sw.js VERSION younggo3d-v40-2026-12-28-tidy3', sw.includes("'younggo3d-v40-2026-12-28-tidy3'") && sw.includes("const V = '20261228-tidy3'"));
+check('④ sw.js VERSION younggo3d-v41-2026-12-28-bgm1', sw.includes("'younggo3d-v41-2026-12-28-bgm1'") && sw.includes("const V = '20261228-bgm1'"));
 for (const f of ['screens/zone.js', 'screens/escape.js', 'three/zone-rooms.js', 'three/escape.js', 'core/zone-stage.js', 'core/zone-games.js', 'core/howto-card.js', 'data/zone-data.js', 'data/zone-i18n.js', 'data/escape-data.js', 'data/zone-bank.json', 'data/escape-bank.json', 'assets/studio-hero.svg', 'assets/escape-hero.svg', 'assets/zone-iw-12.svg']) {
   check('④ sw.js CORE 에 ' + f, sw.includes(f));
 }
 const html = read('index.html');
-check('④ index.html style/app zones1', html.includes('style.css?v=20261228-tidy3') && html.includes('app.js?v=20261228-tidy3'));
+check('④ index.html style/app zones1', html.includes('style.css?v=20261228-bgm1') && html.includes('app.js?v=20261228-bgm1'));
 check('④ 홈: 새 게임 공간 5곳 섹션', read('js/screens/home.js').includes('new-zones-section') && read('js/screens/home.js').includes('p.newZone'));
 check('④ #/more: 새 공간 목록', read('js/screens/more.js').includes('more-new-zones'));
 const placesSrc = read('js/data/places.js');

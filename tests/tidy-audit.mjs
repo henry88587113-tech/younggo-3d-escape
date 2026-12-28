@@ -174,13 +174,13 @@ for (const k of ['home.tidyBadge', 'home.tidyTitle', 'home.tidyDesc', 'home.tidy
 const badgeKo = DICT['home.tidyBadge'] ? DICT['home.tidyBadge'][0] : '';
 check('⑥ 홈 카드 배지 = 11방 30세트 · 360카드 · 성우 음성', badgeKo.includes('11방 30세트') && badgeKo.includes('360카드') && badgeKo.includes('성우 음성'), badgeKo);
 const sw = read('sw.js');
-const VERSION = TIDY_CONF.world === 'malmun' ? 'malmun3d-v47-2026-12-28-tidy3' : 'younggo3d-v40-2026-12-28-tidy3';
-check('⑥ sw.js VERSION ' + VERSION, sw.includes("'" + VERSION + "'") && sw.includes("const V = '20261228-tidy3'"));
+const VERSION = TIDY_CONF.world === 'malmun' ? 'malmun3d-v47-2026-12-28-tidy3' : 'younggo3d-v41-2026-12-28-bgm1';
+check('⑥ sw.js VERSION ' + VERSION, sw.includes("'" + VERSION + "'") && sw.includes("const V = '20261228-bgm1'"));
 for (const f of ['css/tidy.css', 'js/screens/tidy.js', 'js/core/tidy-audio.js', 'js/data/tidy-data.js', 'js/data/tidy-i18n.js', 'js/data/tidy-art.js']) {
   check('⑥ sw.js CORE ' + f, sw.includes('`./' + f + '?v=${V}`'));
 }
 const html = read('index.html');
-check('⑥ index.html tidy.css·style·app tidybig', html.includes('tidy.css?v=20261228-tidy3') && html.includes('style.css?v=20261228-tidy3') && html.includes('app.js?v=20261228-tidy3'));
+check('⑥ index.html tidy.css·style·app tidybig', html.includes('tidy.css?v=20261228-bgm1') && html.includes('style.css?v=20261228-bgm1') && html.includes('app.js?v=20261228-bgm1'));
 const css = read('css/tidy.css');
 check('⑥ css/tidy.css: td- 접두사 · 안내/보너스/복습/요약 스타일', css.includes('.td-page') && css.includes('.td-cabinet') && css.includes('.td-entry') && css.includes('.td-next-btn'));
 const howto = read('js/core/howto-card.js');

@@ -4,6 +4,7 @@
 //   (iOS Safari·Android Chrome 자동재생 정책을 첫 사용자 탭 안에서 통과시키기 위함)
 // · MP3 가 없거나 망가졌을 때만 speechSynthesis 로 조용히 대체
 // · 효과음(탭 팝 · 상자 스냅 · 오답 부프 · 상자 완성 차임 · 청소 스파클)은 Web Audio 합성
+import * as bgm from './bgm.js?v=20261228-bgm1';
 const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
 export function createTidyAudio({ base = './audio/tidy/', speechLang = 'ko-KR', muted = false } = {}) {
@@ -13,6 +14,9 @@ export function createTidyAudio({ base = './audio/tidy/', speechLang = 'ko-KR', 
   let AC = null;
   let isMuted = !!muted;
   let seqToken = 0;
+  let ttsHold = null; // 🎵 성우 MP3/낭독 재생 중 BGM 덕킹(3.5%)
+  function releaseHold() { if (ttsHold) { const r = ttsHold; ttsHold = null; try { r(); } catch (_) {} } }
+  function holdForVoice(maxMs = 20000) { releaseHold(); try { ttsHold = bgm.holdTts(maxMs); } catch (_) { ttsHold = null; } }
 
   function getPlayer() {
     if (!player) {
@@ -73,12 +77,14 @@ export function createTidyAudio({ base = './audio/tidy/', speechLang = 'ko-KR', 
     seqToken += 1;
     try { if (player) { player.onended = null; player.onerror = null; player.pause(); } } catch (_) {}
     try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+    releaseHold();
   }
 
   /* ---------- 카드 하나 재생: 성우 MP3 즉시 재생 ---------- */
   function play(id, text = '') {
     stop();
     if (isMuted) return Promise.resolve({ id, mode: 'muted', ok: false });
+    holdForVoice(); // 🎵 단어/예문 듣는 동안 BGM 낮춤
     const src = base + id + '.mp3';
     const entry = { id, src, mode: 'pending', ok: false, at: Date.now() };
     audioLog.push(entry);
@@ -88,14 +94,16 @@ export function createTidyAudio({ base = './audio/tidy/', speechLang = 'ko-KR', 
       const finish = (mode, ok) => {
         if (settled) return; settled = true;
         entry.mode = mode; entry.ok = !!ok;
-        if (!ok && text && speakFallback(text)) entry.mode = 'tts';
+        if (!ok && text && speakFallback(text)) { entry.mode = 'tts'; setTimeout(releaseHold, Math.min(12000, 1200 + String(text).length * 80)); }
+        else if (ok) { /* MP3 는 onended 에서 덕킹 해제 */ }
+        else releaseHold();
         resolve(entry);
       };
       try {
         const a = getPlayer();
         if (!a) { finish('error', false); return; }
-        a.onended = null;
-        a.onerror = null;
+        a.onended = () => releaseHold();
+        a.onerror = () => releaseHold();
         a.src = src;
         const p = a.play();
         if (p && p.then) p.then(() => finish('mp3', true)).catch(() => finish('error', false));
@@ -111,7 +119,8 @@ export function createTidyAudio({ base = './audio/tidy/', speechLang = 'ko-KR', 
     return new Promise((resolve) => {
       let i = 0;
       const next = () => {
-        if (token !== seqToken || isMuted || i >= ids.length) { resolve(); return; }
+        if (token !== seqToken || isMuted || i >= ids.length) { releaseHold(); resolve(); return; }
+        holdForVoice(15000); // 🎵 카드 하나 읽는 동안 BGM 낮춤
         const id = ids[i++];
         const src = base + id + '.mp3';
         const entry = { id, src, mode: 'pending', ok: false, at: Date.now() };
@@ -124,6 +133,7 @@ export function createTidyAudio({ base = './audio/tidy/', speechLang = 'ko-KR', 
           if (moved) return; moved = true;
           entry.mode = mode; entry.ok = !!ok;
           try { a.onended = null; a.onerror = null; } catch (_) {}
+          releaseHold();
           if (token !== seqToken) { resolve(); return; }
           setTimeout(next, waitMs);
         };

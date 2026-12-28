@@ -3,8 +3,8 @@
 // · HTML·CSS·JS(앱 껍데기)는 항상 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시 사용.
 //   (2026-12-20 more1: 옛 캐시가 폰에 남아 새 배포가 늦게 보이던 문제를 막기 위해 network-first로 전환)
 // · 나머지 요청(이미지 등)은 서비스 워커가 가로채지 않습니다.
-const VERSION = 'younggo3d-v40-2026-12-28-tidy3';
-const V = '20261228-tidy3';
+const VERSION = 'younggo3d-v41-2026-12-28-bgm1';
+const V = '20261228-bgm1';
 const CORE = [
   './',
   './index.html',
@@ -30,6 +30,9 @@ const CORE = [
   `./js/screens/scramble.js?v=${V}`,
   `./js/screens/speak.js?v=${V}`,
   `./js/core/speak-core.js?v=${V}`,
+  // 🎵 2026-12-28 — ₩0 배경음악(BGM)·덕킹 + AI 질문 맞춤 '이렇게 말해 봐요' 보기 3개
+  `./js/core/bgm.js?v=${V}`,
+  `./js/core/speak-suggest.js?v=${V}`,
   `./js/screens/home.js?v=${V}`,
   `./js/screens/play.js?v=${V}`,
   `./js/data/salon.js?v=${V}`,

@@ -262,6 +262,7 @@ export function buildSpeakPrompt(lang, focusWords) {
       '5) correction 에는 original, 바른 표현(corrected 전체 문장), issues [{from,to,why}](why는 쉬운 한국어 한 문장)를 채워라. 틀린 게 없으면 has_issues=false, corrected="" 로 둬라.',
       '6) 절대로 길게 설명하거나 훈계하지 마라. 항상 1~2문장 이내: 교정(필요할 때만 한 번) + 짧은 질문 1문장.',
       '8) 직전에 학습자가 한 말의 구체적인 낱말(장소·음식·사람·기분·계획)을 그대로 짚어 먼저 반응하고, 그 주제를 그대로 이어가라. 대화 주제를 갑자기 바꾸지 말고, 이미 물어본 질문은 다시 하지 마라. 질문은 대화를 이어 갈 때만 하나만 하라.',
+      '10) JSON에는 꼭 "chips" 키를 하나 더 넣어라: 방금 네가 reply에서 한 질문에 학습자가 바로 대답할 수 있는 짧은 1인칭 한국어 대답 3개(배열 · 각 14자 안팎 · 서로 다른 내용 · 질문이 아니라 대답). 학습자가 방금 한 말은 다시 넣지 마라.',
     ].join('\n')
     : [
       "You are the KO·EN Speak teacher in 'Younggo Academy 3D' talking with a Korean learner who is practicing English speaking by voice.",
@@ -273,6 +274,7 @@ export function buildSpeakPrompt(lang, focusWords) {
       '5) In "correction", fill original, corrected (the full natural sentence) and issues [{from,to,why}] with a short easy-English reason. If no mistake: has_issues=false, corrected="".',
       '6) Never lecture. Always stay within 1-2 sentences: one gentle correction (only if needed) + one short question.',
       '8) Pick up the exact word or detail the learner just said and react to it FIRST. Stay on the same topic and continue the same thread — never jump to an unrelated question, never repeat a question you already asked, and add a follow-up question only when it naturally keeps the talk going (not every turn).',
+      '10) JSON OUTPUT — in addition to the required keys, ALWAYS include "chips": an array of 3 short first-person English answers (each under 8 words, varied, not questions) that directly answer the question you asked in reply. Never reuse what the learner just said.',
     ].join('\n');
   const baseWithStyle = `${base}\n${naturalSpeakStyle(lang)}`;
   const words = (Array.isArray(focusWords) ? focusWords : []).map((w) => String(w || '').trim()).filter(Boolean).slice(0, 6);
@@ -331,16 +333,25 @@ export function unwrapSpoken(text) {
 }
 
 /**
- * /api/tutor 응답(canonical · raw 둘 다) → { reply, natural, hasIssues, issues, tip, nextQuestion } | null
+ * /api/tutor 응답(canonical · raw 둘 다) → { reply, natural, hasIssues, issues, tip, nextQuestion, suggestions } | null
  * · natural = AI가 고쳐 준 바른 표현 (원래 말과 정규화해서 다를 때만)
+ * · suggestions = AI가 함께 보낸 다음 답변 보기 3개 (body.extra.chips · body.chips · data.chips · reply 안의 SUGGEST: 줄)
  */
 export function parseTutorResult(body, said = '') {
   if (!body || typeof body !== 'object' || body.ok === false) return null;
   const data = body.data && typeof body.data === 'object' && !Array.isArray(body.data) ? body.data : {};
+  // 🎯 SUGGEST:/CHIPS: 줄이 reply 안에 섞여 오면 분리해서 보기 후보로 뽑는다
+  let rawReplySrc = typeof body.reply === 'string' && body.reply ? body.reply
+    : (typeof data.reply === 'string' ? data.reply : '');
+  let inlineChips = [];
+  const sm = String(rawReplySrc || '').match(/(?:^|\n)\s*(?:SUGGEST|CHIPS|보기)\s*[:：]\s*([^\n]+)/i);
+  if (sm) {
+    inlineChips = String(sm[1] || '').split(/[|｜]/).map((x) => cleanLine(x, 80)).filter(Boolean);
+    rawReplySrc = String(rawReplySrc || '').replace(sm[0], '').trim();
+  }
   const corr = body.correction && typeof body.correction === 'object' ? body.correction
     : (data.correction && typeof data.correction === 'object' ? data.correction : null);
-  let reply = softenStiffKo(cleanLine(unwrapSpoken(typeof body.reply === 'string' && body.reply ? body.reply
-    : (typeof data.reply === 'string' ? data.reply : ''))));
+  let reply = softenStiffKo(cleanLine(unwrapSpoken(rawReplySrc)));
   let corrected = '';
   let hasIssues = false;
   let issues = [];
@@ -357,9 +368,19 @@ export function parseTutorResult(body, said = '') {
   const tip = softenStiffKo(cleanLine(unwrapSpoken(body.tip || data.tip || ''), 160));
   const nextQuestion = cleanLine(unwrapSpoken(body.nextQuestion || data.nextQuestion || ''), 160);
   const natural = corrected && normText(corrected) !== normText(said) ? corrected : '';
+  // 💬 다음에 말해 볼 보기 3개 — AI 가 함께 보낸 chips 우선, 없으면 reply 안 SUGGEST: 줄
+  const chipsSrc = body.chips || body.suggestions || (body.extra && (body.extra.chips || body.extra.suggestions))
+    || data.chips || data.suggestions || inlineChips;
+  const chipArr = Array.isArray(chipsSrc) ? chipsSrc : (typeof chipsSrc === 'string' ? chipsSrc.split(/[|｜\n]/) : []);
+  const suggestions = [];
+  for (const x of chipArr) {
+    const s = cleanLine(typeof x === 'string' ? x : (x && (x.text || x.label || x.value)) || '', 80).replace(/^[\-•\d.)\s]+/, '').trim();
+    if (s && !suggestions.some((y) => normText(y) === normText(s))) suggestions.push(s);
+    if (suggestions.length >= 3) break;
+  }
   if (!reply && !natural) return null;
   if (!reply) reply = natural;
-  return { reply, natural, hasIssues: hasIssues && !!natural, issues, tip, nextQuestion };
+  return { reply, natural, hasIssues: hasIssues && !!natural, issues, tip, nextQuestion, suggestions };
 }
 
 /** 말로 들려줄 교정 문장 (reply 에 이미 들어 있지 않을 때만 덧붙임) */
