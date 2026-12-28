@@ -4,7 +4,7 @@
 //   (iOS Safari·Android Chrome 자동재생 정책을 첫 사용자 탭 안에서 통과시키기 위함)
 // · MP3 가 없거나 망가졌을 때만 speechSynthesis 로 조용히 대체
 // · 효과음(탭 팝 · 상자 스냅 · 오답 부프 · 상자 완성 차임 · 청소 스파클)은 Web Audio 합성
-import * as bgm from './bgm.js?v=20261228-lingo1';
+import * as bgm from './bgm.js?v=20261228-wave2';
 const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
 export function createTidyAudio({ base = './audio/tidy/', speechLang = 'ko-KR', muted = false } = {}) {

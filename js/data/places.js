@@ -3,19 +3,19 @@ export const PLACES = [
   // ── 🎮 2026-12-26 새 게임 공간 5곳 (13종) — 홈의 '🎮 새 게임 공간 5곳' 섹션에 큰 카드로 1탭 직행 ──
   {
     id: 'studio', emoji: '🎧', nameKey: 'place.studio', descKey: 'place.studioD',
-    img: 'assets/studio-hero.svg?v=20261228-lingo1', status: 'live', route: '#/studio', isNew: true, color: '#0e7490', newZone: true,
+    img: 'assets/studio-hero.svg?v=20261228-wave2', status: 'live', route: '#/studio', isNew: true, color: '#0e7490', newZone: true,
   },
   {
     id: 'classroom', emoji: '📚', nameKey: 'place.classroom', descKey: 'place.classroomD',
-    img: 'assets/classroom-hero.svg?v=20261228-lingo1', status: 'live', route: '#/classroom', isNew: true, color: '#2f7f6f', newZone: true,
+    img: 'assets/classroom-hero.svg?v=20261228-wave2', status: 'live', route: '#/classroom', isNew: true, color: '#2f7f6f', newZone: true,
   },
   {
     id: 'arcade', emoji: '⌨️', nameKey: 'place.arcade', descKey: 'place.arcadeD',
-    img: 'assets/arcade-hero.svg?v=20261228-lingo1', status: 'live', route: '#/arcade', isNew: true, color: '#6a2ea8', newZone: true,
+    img: 'assets/arcade-hero.svg?v=20261228-wave2', status: 'live', route: '#/arcade', isNew: true, color: '#6a2ea8', newZone: true,
   },
   {
     id: 'gallery', emoji: '🖼️', nameKey: 'place.gallery', descKey: 'place.galleryD',
-    img: 'assets/gallery-hero.svg?v=20261228-lingo1', status: 'live', route: '#/gallery', isNew: true, color: '#b0563c', newZone: true,
+    img: 'assets/gallery-hero.svg?v=20261228-wave2', status: 'live', route: '#/gallery', isNew: true, color: '#b0563c', newZone: true,
   },
   {
     id: 'talk', emoji: '☕', nameKey: 'place.talk', descKey: 'place.talkD',
@@ -36,7 +36,7 @@ export const PLACES = [
   },
   {
     id: 'escape', emoji: '🔐', nameKey: 'place.escape', descKey: 'place.escapeD',
-    img: 'assets/escape-hero.svg?v=20261228-lingo1', status: 'live', route: '#/escape', isNew: true, color: '#8c1f15',
+    img: 'assets/escape-hero.svg?v=20261228-wave2', status: 'live', route: '#/escape', isNew: true, color: '#8c1f15',
   },
   {
     id: 'booth', emoji: '🎤', nameKey: 'place.booth', descKey: 'place.boothD',

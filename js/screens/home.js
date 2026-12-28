@@ -3,14 +3,14 @@ import { t, esc, pick, numUnit } from '../core/i18n.js';
 import { header, bindHeader, sourceButton, bindSource, footer, openHowTo } from './common.js';
 import { PLACES } from '../data/places.js';
 import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
-import { openModal, closeModal } from '../core/ui.js';
+import { openModal, closeModal, toast } from '../core/ui.js';
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as store from '../core/store.js';
-import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261228-lingo1';
-import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261228-lingo1';
-import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261228-lingo1';
-import { TIDY_CONF, TIDY_TOTAL_SETS } from '../data/tidy-data.js?v=20261228-lingo1';
-import { openLingo } from '../core/lingo-overlay.js?v=20261228-lingo1';
+import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261228-wave2';
+import { STUDY_DASHBOARD_URL, SENTENCE_GUIDE_URL } from '../data/study-links.js?v=20261228-wave2';
+import { loadSpeakHistory, currentStreak } from '../core/speak-core.js?v=20261228-wave2';
+import { TIDY_CONF, TIDY_TOTAL_SETS } from '../data/tidy-data.js?v=20261228-wave2';
+import { openLingo } from '../core/lingo-overlay.js?v=20261228-wave2';
 
 export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('yg3d_level') === 'inter' ? 'inter' : 'beginner';
@@ -391,18 +391,46 @@ export function mountHome(root, { rerender }) {
     location.hash = `#/play/${code}`;
   }
 
-  // 내가 만든 방 (있으면)
-  const rooms = store.listRooms();
-  if (rooms.length) {
+  // 내가 만든 방 (있으면) — 자동 생성된 임시 방까지 여기서 🗑 삭제 · 🧹 방 정리(전체 삭제) 가능
+  //  (2026-12-28 Wave 2: 외부 감사 제보 "자동 생성된 임시 방 삭제 버튼 부재" 수리)
+  function renderRooms() {
     const box = root.querySelector('#home-rooms');
-    box.innerHTML = `<div class="wrap"><section class="section"><div class="sec-head"><div><h2>${esc(t('create.myRooms'))}</h2></div></div>
-      <div class="card">${rooms.slice(0, 4).map((r) => `
-        <div class="room-card">
+    if (!box) return;
+    const rooms = store.listRooms();
+    if (!rooms.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="wrap"><section class="section" data-testid="home-rooms-section"><div class="sec-head"><div><h2>${esc(t('create.myRooms'))}</h2></div><button type="button" class="btn btn-sm btn-white" id="rooms-clear" data-testid="rooms-clear">${esc(t('create.clearRooms'))}</button></div>
+      <div class="card">${rooms.slice(0, 6).map((r) => `
+        <div class="room-card" data-testid="home-room-${esc(r.code)}">
           <span class="code">${esc(r.code)}</span>
           <span class="rmeta">${esc(r.mode === 'quiz' ? t('quiz.titleShort') : t('place.lobby'))} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${esc(numUnit(r.goal, 'create.stampsUnit'))}</span>
           <a class="btn btn-sm btn-gold" href="#/play/${esc(r.code)}">${esc(t('home.enter'))}</a>
+          <button type="button" class="btn btn-sm btn-ghost" data-del-room="${esc(r.code)}" data-testid="room-delete-${esc(r.code)}" aria-label="${esc(t('create.deleteRoom'))}">${esc(t('create.deleteRoom'))}</button>
         </div>`).join('')}</div></section></div>`;
+    const confirmDelete = (code) => {
+      openModal(
+        `<button class="x" data-close>✕</button>
+         <h3>${esc(t('create.deleteRoom'))}</h3>
+         <p style="margin-top:6px">${esc(code ? t('create.deleteConfirm') : t('create.deleteAllConfirm'))}</p>
+         ${code ? `<div class="room-code" style="margin-top:8px">${esc(code)}</div>` : ''}
+         <div class="row" style="margin-top:12px">
+           <button type="button" class="btn btn-gold" id="room-del-yes" data-testid="room-delete-confirm">${esc(t('create.deleteYes'))}</button>
+           <button type="button" class="btn btn-white" data-close>${esc(t('create.deleteNo'))}</button>
+         </div>`,
+        {
+          onMount: (m) => m.querySelector('#room-del-yes')?.addEventListener('click', () => {
+            if (code) store.deleteRoom(code);
+            else store.listRooms().forEach((r) => store.deleteRoom(r.code));
+            closeModal();
+            toast(t('toast.roomDeleted'));
+            renderRooms();
+          }),
+        }
+      );
+    };
+    box.querySelectorAll('[data-del-room]').forEach((b) => b.addEventListener('click', () => confirmDelete(b.dataset.delRoom)));
+    box.querySelector('#rooms-clear')?.addEventListener('click', () => confirmDelete(''));
   }
+  renderRooms();
 }
 
 function placeCard(p) {

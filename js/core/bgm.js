@@ -2,14 +2,15 @@
 //
 // · 외부 음원 파일·다운로드·유료 API 0건. 브라우저 Web Audio API 로 그 자리에서 따뜻한 마림바/칼림바 + 패드 루프를 합성한다.
 // · 분위기 2종: 'bright' (카페·마을·싹 정리 등 밝고 경쾌한 캐주얼 루프) / 'mystery' (방탈출 3D 라이트 미스터리 루프)
-// · 볼륨(마스터): 평소 14% · 성우 TTS/듣기 재생 중 3.5% (자동 덕킹) · 마이크 음성 인식 중 0% (에코·오인식 방지)
+// · 볼륨(마스터 · 2026-12-28 Wave 2 3배 증폭): bright 36% · mystery 28% · 성우 TTS/듣기 재생 중 6% (자동 덕킹) · 마이크 음성 인식 중 0% (에코·오인식 방지)
+//   → master 앞에 DynamicsCompressorNode(리미터) — 폰 스피커에서 확실히 들리도록 3배 올려도 클리핑 없이 평균 음량(RMS)을 올린다
 //   → 상황이 끝나면 setTargetAtTime 으로 부드럽게 원래 볼륨으로 복귀
 // · 상단 바 🎵 / 🔇 원클릭 토글 버튼 (localStorage 기억) · 모바일 자동재생 제한 → 첫 터치/클릭/키 입력 때 자연스럽게 페이드인
 // · QA 훅: window.__bgm.state() / isOn() / setOn() / toggle() / beginTts() / endTts() / setMicActive() / setMood()
 //
 // 이 파일은 말문 월드(malmun-3d-town)와 영고학원 3D(younggo-3d-escape)에 같은 내용으로 들어갑니다.
 
-export const BGM_VOL = { normal: 0.14, duck: 0.035, mic: 0 };
+export const BGM_VOL = { bright: 0.36, mystery: 0.28, duck: 0.06, mic: 0 }; // 2026-12-28 Wave 2: 3배 증폭(배틀링고·플레이온·읽기클릭·말문클릭·영고 공용 기준)
 export const BGM_FADE = 0.12; // setTargetAtTime 시상수(초) — 0.3초 남짓 부드럽게
 export const BGM_MOODS = ['bright', 'mystery'];
 export const BGM_STORAGE_KEY = 'mm3d_bgm_v1';
@@ -21,6 +22,7 @@ let mood = 'bright';
 let ctx = null;
 let master = null;
 let bus = null;
+let comp = null;
 let started = false;
 let schedTimer = 0;
 let uiTimer = 0;
@@ -58,7 +60,7 @@ const BRIGHT = {
     [[0, 72, .85], [1, 69, .8], [2, 67, .75], [3, 69, .8]],
     [[0, 67, .8], [1.5, 71, .8], [2, 74, .85], [3, 79, .8]],
   ],
-  padVol: 0.2, leadVol: 0.42, leadDur: 0.9, bassVol: 0.34, bassBeat2: true, padEvery2: false, pulse: false,
+  padVol: 0.22, leadVol: 0.48, leadDur: 0.9, bassVol: 0.38, bassBeat2: true, padEvery2: false, pulse: false, // 2026-12-28 Wave 2 실측 RMS 맞춤 상향
 };
 
 // mystery — A 단조 라이트 미스터리 루프 · 8마디 · 80 BPM · 낮은 펄스 + 성긴 멜로디
@@ -79,7 +81,7 @@ const MYSTERY = {
     [[0, 74, .7], [1.5, 77, .6], [2.5, 81, .65]],
     [[0, 80, .65], [1.5, 76, .6], [2.5, 71, .55]],
   ],
-  padVol: 0.24, leadVol: 0.36, leadDur: 1.3, bassVol: 0.28, bassBeat2: false, padEvery2: true, pulse: true, pulseFreq: 62, pulseVol: 0.11,
+  padVol: 0.32, leadVol: 0.48, leadDur: 1.3, bassVol: 0.38, bassBeat2: false, padEvery2: true, pulse: true, pulseFreq: 62, pulseVol: 0.16, // 2026-12-28 Wave 2 실측 RMS 맞춤 상향
 };
 
 const MOOD_DEFS = { bright: BRIGHT, mystery: MYSTERY };
@@ -106,7 +108,7 @@ function playMallet(t, freq, vol, dur) {
   o2.frequency.setValueAtTime(freq * 4, t);
   const g2 = a.createGain();
   g2.gain.setValueAtTime(0.0001, t);
-  g2.gain.exponentialRampToValueAtTime(v * 0.14, t + 0.006);
+  g2.gain.exponentialRampToValueAtTime(v * 0.22, t + 0.006);
   g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
   o2.connect(g2); g2.connect(bus);
   o2.start(t); o2.stop(t + 0.2);
@@ -179,18 +181,26 @@ function ensureCtx() {
     master = ctx.createGain();
     master.gain.value = 0;
     master.connect(ctx.destination);
+    // 가벼운 리미터(컴프레서) — master 바로 앞에서 피크를 누르고 평균 음량(RMS)을 올린다
+    comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 12;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.005;
+    comp.release.value = 0.15;
+    comp.connect(master);
     bus = ctx.createGain();
     bus.gain.value = 1;
     const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 4200; lp.Q.value = 0.4;
-    bus.connect(lp); lp.connect(master);
+    lp.type = 'lowpass'; lp.frequency.value = 5600; lp.Q.value = 0.4;
+    bus.connect(lp); lp.connect(comp);
     // 은은한 공간감 (짧은 피드백 딜레이)
     const d = ctx.createDelay(0.8); d.delayTime.value = 0.31;
     const fb = ctx.createGain(); fb.gain.value = 0.2;
     const wet = ctx.createGain(); wet.gain.value = 0.16;
-    bus.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(master);
+    bus.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(comp);
   } catch (_) {
-    ctx = null; master = null; bus = null;
+    ctx = null; master = null; bus = null; comp = null;
     return null;
   }
   return ctx;
@@ -254,7 +264,7 @@ function targetGain() {
   if (!enabled || !started || hidden) return 0;
   if (micOn) return BGM_VOL.mic;
   if (ttsCount > 0) return BGM_VOL.duck;
-  return BGM_VOL.normal;
+  return BGM_VOL[mood] != null ? BGM_VOL[mood] : BGM_VOL.bright;
 }
 
 function applyGain() {
@@ -433,6 +443,7 @@ function expose() {
         ctxState: ctx ? ctx.state : 'none',
         gainTarget,
         gain: master && ctx ? Number(master.gain.value.toFixed(4)) : 0,
+        compressor: !!comp,
         ttsCount, micOn, barsScheduled,
         volume: { ...BGM_VOL },
         storageKey: cfg.storageKey,
@@ -461,7 +472,7 @@ export function _shutdownBgm() {
   ttsTimers.forEach((tm) => clearTimeout(tm));
   ttsTimers.clear();
   try { if (ctx && ctx.close) ctx.close(); } catch (_) {}
-  ctx = null; master = null; bus = null; started = false; ttsCount = 0; micOn = false;
+  ctx = null; master = null; bus = null; comp = null; started = false; ttsCount = 0; micOn = false;
 }
 
 const api = { initBgm, isOn, setOn, toggle, setMood, getMood, holdTts, beginTts, endTts, setMicActive, syncToggle, state: () => (typeof window !== 'undefined' && window.__bgm ? window.__bgm.state() : null) };

@@ -208,6 +208,9 @@ export function mountCreate(root, { rerender }) {
           <a class="btn btn-green btn-big" href="#/play/${esc(code)}">${esc(t('create.goRoom'))}</a>
           <button class="btn btn-white" id="remake">${esc(t('create.remake'))}</button>
         </div>
+        <div class="row" style="margin-top:6px">
+          <button type="button" class="btn btn-sm btn-ghost" id="room-delete-now" data-testid="create-room-delete">${esc(t('create.deleteRoom'))}</button>
+        </div>
         <div class="mission-hint" style="margin-top:10px">${esc(t('create.shareHint'))}</div>
       </div>`;
     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -216,5 +219,12 @@ export function mountCreate(root, { rerender }) {
       toast(ok ? t('toast.copied') : link, 2200);
     });
     root.querySelector('#remake').addEventListener('click', () => { box.innerHTML = ''; step = 1; paintGuide(); });
+    root.querySelector('#room-delete-now')?.addEventListener('click', () => {
+      store.deleteRoom(code);
+      box.innerHTML = '';
+      step = 1;
+      paintGuide();
+      toast(t('toast.roomDeleted'));
+    });
   });
 }

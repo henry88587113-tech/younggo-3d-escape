@@ -8,7 +8,7 @@
 // · 유료 API 0원 · 외부 요청 0 (같은 출처 정적 파일만).
 import { toast } from './ui.js';
 import * as store from './store.js';
-import { recordLingoHistory, connectKeyFromAuth } from './lingo-history.js?v=20261228-lingo1';
+import { recordLingoHistory, connectKeyFromAuth } from './lingo-history.js?v=20261228-wave2';
 
 const SITE = 'younggo'; // 'malmun' (말문클릭 3D) | 'younggo' (영고학원 3D)
 const GAMES = {

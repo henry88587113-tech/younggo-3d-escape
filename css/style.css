@@ -2164,7 +2164,7 @@ body.sc-in-play .topbar { position: static; }
   .sal-arrive-cta .ac-text { font-size: 16.5px; }
 }
 
-/* ================= 🎮 20261228-lingo1(영고): 누락된 공용 sal-* 클래스 (말문 3D 와 동일) ================= */
+/* ================= 🎮 20261228-wave2(영고): 누락된 공용 sal-* 클래스 (말문 3D 와 동일) ================= */
 .sal-qnum { flex: 0 0 auto; font-size: 12px; font-weight: 900; color: #3f2206; background: linear-gradient(135deg, #ffe066, #ffb347); border-radius: 999px; padding: 4px 9px; white-space: nowrap; letter-spacing: -.2px; }
 .sal-steps { flex: 0 0 auto; display: flex; gap: 2px; align-items: center; }
 .sal-step { display: block; width: 7px; height: 8px; border-radius: 3px; background: rgba(255, 255, 255, .16); }
@@ -2180,7 +2180,7 @@ body.sc-in-play .topbar { position: static; }
   .sal-qnum { font-size: 10.5px; padding: 3px 7px; }
 }
 
-/* ================= 🎮 20261228-lingo1: 새 게임 공간 5곳 · 게임 13종 · 방탈출 3D · '어떻게 하는지' 첫 안내 카드 ================= */
+/* ================= 🎮 20261228-wave2: 새 게임 공간 5곳 · 게임 13종 · 방탈출 3D · '어떻게 하는지' 첫 안내 카드 ================= */
 /* ---- 홈: 새 게임 공간 5곳 섹션 ---- */
 .new-zones-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .new-zones-grid .place-card.live { grid-column: auto; min-height: 240px; }
@@ -2220,7 +2220,7 @@ body.sc-in-play .topbar { position: static; }
 .zn-clickhere[hidden], .es-clickhere[hidden] { display: none !important; }
 @media (max-width: 980px) { .zn-clickhere, .es-clickhere { bottom: 16px; font-size: 13px; padding: 7px 14px; min-height: 36px; } }
 
-/* ---------- 20261228-lingo1: 상단 바 🎵/🔇 배경음악 토글 ---------- */
+/* ---------- 20261228-wave2: 상단 바 🎵/🔇 배경음악 토글 ---------- */
 .bgm-toggle { flex: 0 0 auto; width: 36px; height: 36px; min-width: 36px; padding: 0; border-radius: 999px; border: 1.5px solid rgba(30, 70, 130, .28); background: #f4f9ff; color: #0f2547; font-size: 17px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; box-shadow: 0 2px 6px rgba(15, 37, 71, .12); }
 .bgm-toggle:hover { background: #e8f3ff; }
 .bgm-toggle.off { opacity: .72; background: #eef1f5; }

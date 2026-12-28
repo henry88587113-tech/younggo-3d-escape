@@ -30,7 +30,7 @@ export const BOSS_SIZE = 3; // 마지막 보스 문: 3문제 연속
 let bankPromise = null;
 export function loadEscapeBank() {
   if (!bankPromise) {
-    bankPromise = fetch(new URL('../data/escape-bank.json?v=20261228-lingo1', import.meta.url).href)
+    bankPromise = fetch(new URL('../data/escape-bank.json?v=20261228-wave2', import.meta.url).href)
       .then((r) => { if (!r.ok) throw new Error('escape-bank ' + r.status); return r.json(); })
       .then((b) => {
         const bad = [];

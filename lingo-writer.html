@@ -13,7 +13,7 @@
      · github.io(이 페이지 · 허용 referrer)에서 대신 써 준다. 우리 도메인에서 온 postMessage 만 허용 · 돌려주는 건 ok 불리언뿐.
      · 같은 sess.id 는 addToStudent 가 중복으로 넣지 않는다. -->
 <script type="module">
-import { recordUnifiedSession } from './js/core/lingo-history.js?v=20261228-lingo1';
+import { recordUnifiedSession } from './js/core/lingo-history.js?v=20261228-wave2';
 const ALLOW = new Set(['https://malmoonclick.com', 'https://younggo.kr']);
 window.addEventListener('message', async (e) => {
   if (!ALLOW.has(e.origin)) return;

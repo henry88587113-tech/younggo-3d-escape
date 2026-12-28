@@ -11,11 +11,11 @@ import { esc, getLang } from '../core/i18n.js';
 import {
   TIDY_CONF, TIDY_CATS, TIDY_CAT_ORDER, TIDY_ROOMS, TIDY_TOTAL_SETS,
   tidyRoom, tidySet, tidyNextSet,
-} from '../data/tidy-data.js?v=20261228-lingo1';
-import { tt, tPick } from '../data/tidy-i18n.js?v=20261228-lingo1';
-import { TIDY_ICON, TIDY_BG } from '../data/tidy-art.js?v=20261228-lingo1';
-import { createTidyAudio } from '../core/tidy-audio.js?v=20261228-lingo1';
-import { maybeShowHowTo, showHowTo, closeHowToCard, hasSeenHowTo } from '../core/howto-card.js?v=20261228-lingo1';
+} from '../data/tidy-data.js?v=20261228-wave2';
+import { tt, tPick } from '../data/tidy-i18n.js?v=20261228-wave2';
+import { TIDY_ICON, TIDY_BG } from '../data/tidy-art.js?v=20261228-wave2';
+import { createTidyAudio } from '../core/tidy-audio.js?v=20261228-wave2';
+import { maybeShowHowTo, showHowTo, closeHowToCard, hasSeenHowTo } from '../core/howto-card.js?v=20261228-wave2';
 
 const HUB_URL = 'https://henry88587113-tech.github.io/playon-3d/#/';
 const TRAY_MAX = 7;

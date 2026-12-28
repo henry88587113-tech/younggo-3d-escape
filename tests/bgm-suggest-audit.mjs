@@ -25,7 +25,7 @@ const bgmSrc = read('js/core/bgm.js');
 check('① bgm.js 외부 URL 0 (₩0 · 외부 음원 0)', !/https?:\/\//.test(bgmSrc));
 check('① Web Audio AudioContext 사용', /AudioContext/.test(bgmSrc) && /createOscillator/.test(bgmSrc));
 check('① 분위기 2종 bright·mystery', B.BGM_MOODS.includes('bright') && B.BGM_MOODS.includes('mystery') && /const BRIGHT/.test(bgmSrc) && /const MYSTERY/.test(bgmSrc));
-check('① 볼륨: 평소 14% · TTS 덕킹 3.5% · 마이크 0%', B.BGM_VOL.normal === 0.14 && B.BGM_VOL.duck === 0.035 && B.BGM_VOL.mic === 0);
+check('① 볼륨: bright 36% · mystery 28% · TTS 덕킹 6% · 마이크 0% + 리미터(컴프레서)', B.BGM_VOL.bright === 0.36 && B.BGM_VOL.mystery === 0.28 && B.BGM_VOL.duck === 0.06 && B.BGM_VOL.mic === 0 && /createDynamicsCompressor/.test(bgmSrc));
 check('① localStorage 기억(토글)', /localStorage\.setItem/.test(bgmSrc) && /localStorage\.getItem/.test(bgmSrc));
 check('① 🎵/🔇 토글 버튼', /🎵/.test(bgmSrc) && /🔇/.test(bgmSrc) && /bgm-toggle/.test(bgmSrc));
 check('① 첫 제스처 페이드인(pointerdown/touchstart/keydown)', /pointerdown/.test(bgmSrc) && /touchstart/.test(bgmSrc) && /keydown/.test(bgmSrc));
@@ -47,7 +47,7 @@ check('② app.js bgm import·initBgm·storageKey', /core\/bgm\.js/.test(app) &&
 check('② app.js 방탈출(#/escape) → mystery, 나머지 bright', /route\.name === 'escape' \? 'mystery' : 'bright'/.test(app));
 check('② app.js 화면 바뀔 때 토글 다시 붙임(syncToggle)', /bgm\.syncToggle\(\)/.test(app));
 check('② sw.js CORE 에 bgm.js·speak-suggest.js', sw.includes('js/core/bgm.js') && sw.includes('js/core/speak-suggest.js'));
-check('② index.html 새 버전 태그 bgm1', html.includes('style.css?v=20261228-lingo1') && html.includes('app.js?v=20261228-lingo1'));
+check('② index.html 새 버전 태그 bgm1', html.includes('style.css?v=20261228-wave2') && html.includes('app.js?v=20261228-wave2'));
 check('② CSS .bgm-toggle 스타일', read('css/style.css').includes('.bgm-toggle'));
 
 // ───────── 3) 덕킹 연결 (TTS 재생 중 3.5% · 마이크 중 0%) ─────────
